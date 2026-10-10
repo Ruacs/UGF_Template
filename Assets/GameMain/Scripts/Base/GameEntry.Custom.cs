@@ -45,6 +45,7 @@ namespace Lokas
             FloatingText = UnityGameFramework.Runtime.GameEntry.GetComponent<FloatingTextComponent>();
             Task = UnityGameFramework.Runtime.GameEntry.GetComponent<TaskComponent>();
             TMPFont = UnityGameFramework.Runtime.GameEntry.GetComponent<TMPFontComponent>();
+            TMPFont?.Configure(new TMPFontProjectHost());
             RedDot = UnityGameFramework.Runtime.GameEntry.GetComponent<RedDotComponent>();
             Shop = UnityGameFramework.Runtime.GameEntry.GetComponent<ShopComponent>();
             Rank = UnityGameFramework.Runtime.GameEntry.GetComponent<RankComponent>();

@@ -4,6 +4,11 @@
 
 职责、接入与限制依据当前实现；本文的验收项不代表本轮已执行运行验证。
 
+
+当前实现已改为 UPM 包 `com.ruacs.tmpfont-system`。在 Package Manager 使用 Git URL 安装，现有脚本 GUID 与配置路径保留。项目必须先提供 GameFramework / UnityGameFramework.Runtime 程序集，并配置 ITMPFontHost 与 Editor 字体路径接入；正式字体、字符集和语言配置仍在 Assets。安装/升级步骤见[包入口](../../../../../Packages/com.ruacs.tmpfont-system/README.md)和[迁移说明](../../../../../Packages/com.ruacs.tmpfont-system/MIGRATION.md)。
+
+当前工程的接入层是 [TMPFontProjectHost](../../../../GameMain/Scripts/Base/TMPFontProjectHost.cs) 与 [TMPFontProjectEditorBridge](../../../../GameMain/Editor/TMPFontProjectEditorBridge.cs)。GameEntry 在取到 TMPFontComponent 后先 Configure，再沿用预加载 SetLanguageConfig。包通过 host 同步 UI 主字体；工具通过 FontCharsetProjectBridge 使用项目原有 AssetUtility 解析路径。
+
 ## 1. 职责与配置关系
 
 TMPFont 负责为语言选择字体、配置字形回退，并按样式预设创建/复用材质。它不翻译文本、不保存语言选择、不重载字典，也不决定页面排版和按钮业务。
@@ -38,7 +43,7 @@ TMPFontComponent 加载字体、选择 Profile、缓存材质
 
 | 内容 | 位置 / 菜单 |
 | --- | --- |
-| 字体模块脚本 | [TMPFontSystem](../../../../GameMain/CustomComponents/TMPFontSystem) |
+| 字体模块脚本 | [TMPFontSystem](../../../../../Packages/com.ruacs.tmpfont-system) |
 | 当前语言配置 | [TMPLanguageFontConfig.asset](../../../../GameMain/ScriptableObjects/TMPLanguageFontConfig.asset) |
 | 各语言配置项 | [TMPLanguageEntries](../../../../GameMain/ScriptableObjects/TMPLanguageEntries) |
 | 运行时 SDF | [Assets/GameMain/Fonts](../../../../GameMain/Fonts) |
@@ -72,13 +77,13 @@ TMPFontComponent 加载字体、选择 Profile、缓存材质
 
 ### 2.3 运行时链路与回退
 
-`ProcedurePreload` 加载配置后调用 `SetLanguageConfig(config, onComplete)`，其内部按当前 Localization.Language 调用 SwitchLanguage。
+项目 GameEntry 已配置 ITMPFontHost 后，`ProcedurePreload` 加载配置调用 `SetLanguageConfig(config, onComplete)`，其内部按当前 Localization.Language 调用 SwitchLanguage。
 
 1. 找目标 LanguageEntry，找不到条目时尝试 English；目标条目存在但 fontAssetName 为空时直接报错，不再替它找英文资源。
 2. 选择条目的 fontProfile，为空时用 defaultProfile。
-3. 先加载 `_DefaultFontName`（脚本默认 MFont_BASE），再加载目标字体。通过 `AssetUtility.GetTMPFontAsset(name, true)` 解析为 `Assets/GameMain/Fonts/{name}.asset`，不自动加 `_CN` / `_EN` 后缀。
+3. 先加载 `_DefaultFontName`（脚本默认 MFont_BASE），再加载目标字体。通过项目 host 调用 `AssetUtility.GetTMPFontAsset(name, true)`，当前工程解析为 `Assets/GameMain/Fonts/{name}.asset`，不自动加 `_CN` / `_EN` 后缀。
 4. 若目标字体与基础字体不同，将基础字体追加到目标字体 fallback 列表。这是“目标字体缺字时找基础字体”，不是把所有语言字库都互设为 fallback。
-5. ApplyProfile 在 Profile 非空时设置 UGuiForm 主字体并发出 OnFontProfileChanged；TMPStyleApplier 接收后更新文本。
+5. ApplyProfile 在 Profile 非空时经 host 设置 UGuiForm 主字体并发出 OnFontProfileChanged；TMPStyleApplier 接收后更新文本。
 
 字体加载失败会记录日志，不会自动换另一套字体重新加载。缺语言条目的 English 回退、defaultProfile 样式回退、基础字体字形回退分别处理不同问题。
 
@@ -115,7 +120,7 @@ TMPFontComponent 加载字体、选择 Profile、缓存材质
 2. 新样式通过 Create → TMP → FontStylePreset 创建 SO，或在已有预设 Inspector 点击“复制为新预设”。选择预览字体、输入测试文字，边看效果边设置 Face、Outline、Underlay，完成后点击“保存此预设”。参数为当前 Shader 支持的属性，缺少的 Shader 属性不会因创建 Preset 自动出现。
 3. 在目标 Profile 的 styles 中添加唯一 key 与 preset；跨语言共用或分别调样式按实际外观决定。
 4. 在 TMP_Text 节点挂 TMPStyleApplier，填写完全一致的 styleKey。组件负责字体/材质，文本内容通过本地化设置，字号、对齐、换行和 RectTransform 由页面布局控制。
-5. 保存 Prefab 后读回字段；Play 中等字体/配置就绪后检查，与编辑态直接指定材质的外观分别对照。
+5. 在 TMPStyleApplier 中预览、调整草稿并保存预设 / 另存为新样式，再保存 Prefab 读回字段；Play 中等字体/配置就绪后检查真实语言 Profile 的效果。
 
 ```csharp
 // applier 是已绑定的 TMPStyleApplier；当前 Profile 有 Default 键。
@@ -124,6 +129,15 @@ applier.SetStyleKey("Default");
 ```
 
 空 styleKey 或找不到对应 Preset 时使用当前字体的原始材质。空键不会自动选择名为 Default 的条目；要用 Default 预设必须填写该键。
+
+#### 直接在 TMPStyleApplier 调整页面样式（UPM 0.3.0 起）
+
+- 选中 Scene / Prefab 中的文本，选择 Style Key。编辑态预览默认开启，使用该文本当前的 TMP 字体，不提前执行运行时语言加载。
+- 展开“样式参数（草稿）”调整 Face、Outline、Underlay。草稿只预览当前对象；切换对象/Key 时未保存草稿会丢弃。保存预设更新共享 SO；另存为保留原预设，创建新 SO、登记所选 Profile 的新 Key，并绑定当前文本。
+- 另存为后新 Preset / Profile 已保存，仍需保存 Prefab / 场景以保存绑定；其他语言使用独立 Profile 时需按使用范围同步 Key。默认材质使用另存为创建预设，不覆盖字体原始材质。
+- 同一 Key 对应不同 Preset 时指定“预览 Profile”。此项仅影响编辑器，不修改运行时语言配置；多选可设置 Key，参数请单独调整。
+
+临时预览材质不写入页面，已保存的字体/材质引用保持不变。支持 UGUI 遮罩与继承主材质的 fallback 子网格；显式富文本材质和 Sprite 覆盖保留原设置。进入 Play Mode、停用组件或关闭预览时恢复。验证菜单为 `Game Framework/字体与字符集/运行页面样式预览验证`，报告在 `Library/FontCharset/ScenePreviewValidation/`。
 
 预设 Inspector 上方提供实时预览、预览字号、深/浅/自定义背景，以及“当前预设 / 默认材质 / 左右对照”。下方参数直接编辑当前 SO，支持 Undo；调独立效果前先复制，复制不会自动注册 Profile 或修改页面引用。预览字号、文字和背景不写入 Preset，也不改变页面字号或布局。
 
@@ -178,7 +192,7 @@ UGuiForm.InitLocalization 会遍历子 TMP 文本设置主字体，并将 fontSt
 
 本次只核对配置/代码及文档，不代表上述运行验收已完成。
 
-依据：[TMPFontComponent](../../../../GameMain/CustomComponents/TMPFontSystem/TMPFontComponent.cs)、[TMPLanguageFontConfig](../../../../GameMain/CustomComponents/TMPFontSystem/TMPLanguageFontConfig.cs)、[LanguageEntry](../../../../GameMain/CustomComponents/TMPFontSystem/LanguageEntry.cs)、[TMPFontProfile](../../../../GameMain/CustomComponents/TMPFontSystem/TMPFontProfile.cs)、[FontStylePreset](../../../../GameMain/CustomComponents/TMPFontSystem/FontStylePreset.cs)、[TMPStyleApplier](../../../../GameMain/CustomComponents/TMPFontSystem/TMPStyleApplier.cs)、[TMPFontProfileEditor](../../../../GameMain/Editor/TMPFontProfileEditor.cs)。
+依据：[TMPFontComponent](../../../../../Packages/com.ruacs.tmpfont-system/Runtime/TMPFontComponent.cs)、[TMPLanguageFontConfig](../../../../../Packages/com.ruacs.tmpfont-system/Runtime/TMPLanguageFontConfig.cs)、[LanguageEntry](../../../../../Packages/com.ruacs.tmpfont-system/Runtime/LanguageEntry.cs)、[TMPFontProfile](../../../../../Packages/com.ruacs.tmpfont-system/Runtime/TMPFontProfile.cs)、[FontStylePreset](../../../../../Packages/com.ruacs.tmpfont-system/Runtime/FontStylePreset.cs)、[TMPStyleApplier](../../../../../Packages/com.ruacs.tmpfont-system/Runtime/TMPStyleApplier.cs)、[TMPFontProfileEditor](../../../../../Packages/com.ruacs.tmpfont-system/Editor/Styles/TMPFontProfileEditor.cs)。
 
 ## 制作与更新入口
 

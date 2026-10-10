@@ -548,7 +548,6 @@ GameObject:
   - component: {fileID: 2475349267452317471}
   - component: {fileID: 7297661154622850984}
   - component: {fileID: 4609365227146321302}
-  - component: {fileID: 7468819954969637255}
   - component: {fileID: 8069540975631068211}
   m_Layer: 5
   m_Name: BG
@@ -614,157 +613,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7468819954969637255
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1335391317543025269}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 938fce054c42f40a3969e27a88d9bdd8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_ToneFilter: 0
-  m_ToneIntensity: 0.826
-  m_ColorFilter: 0
-  m_ColorIntensity: 0.213
-  m_Color: {r: 0.16862746, g: 0, b: 0.12038653, a: 1}
-  m_ColorGlow: 0
-  m_SamplingFilter: 0
-  m_SamplingIntensity: 0.287
-  m_SamplingWidth: 1
-  m_SamplingScale: 1
-  m_TransitionFilter: 8
-  m_TransitionRate: 0
-  m_TransitionReverse: 0
-  m_TransitionTex: {fileID: 2800000, guid: 375e90bb4498e43f9a11b81a2ee2d9fe, type: 3}
-  m_TransitionTexScale: {x: 1, y: 1}
-  m_TransitionTexOffset: {x: 0, y: 0}
-  m_TransitionTexSpeed: {x: 0, y: 0}
-  m_TransitionRotation: 45
-  m_TransitionKeepAspectRatio: 1
-  m_TransitionWidth: 0.724
-  m_TransitionSoftness: 0.475
-  m_TransitionRange:
-    m_Min: 0
-    m_Max: 0.4870041
-  m_TransitionColorFilter: 1
-  m_TransitionColor: {r: 0.7798742, g: 0.7798742, b: 0.7798742, a: 0.5019608}
-  m_TransitionColorGlow: 0
-  m_TransitionPatternReverse: 1
-  m_TransitionAutoPlaySpeed: 0.74
-  m_TransitionGradient:
-    serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 1, b: 1, a: 1}
-    key2: {r: 0, g: 0, b: 0, a: 0}
-    key3: {r: 0.74901956, g: 0.25014794, b: 0.22258599, a: 0}
-    key4: {r: 2.1185474, g: 1.5979097, b: 1.0492805, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
-    key6: {r: 0, g: 0, b: 0, a: 0}
-    key7: {r: 0, g: 0, b: 0, a: 0}
-    ctime0: 0
-    ctime1: 65535
-    ctime2: 32768
-    ctime3: 36044
-    ctime4: 65535
-    ctime5: 0
-    ctime6: 0
-    ctime7: 0
-    atime0: 0
-    atime1: 65535
-    atime2: 65535
-    atime3: 0
-    atime4: 0
-    atime5: 0
-    atime6: 0
-    atime7: 0
-    m_Mode: 0
-    m_ColorSpace: -1
-    m_NumColorKeys: 2
-    m_NumAlphaKeys: 2
-  m_TargetMode: 0
-  m_TargetColor: {r: 1, g: 0.7298756, b: 0, a: 1}
-  m_TargetRange: 1
-  m_TargetSoftness: 0.53
-  m_BlendType: 1
-  m_SrcBlendMode: 1
-  m_DstBlendMode: 10
-  m_ShadowMode: 0
-  m_ShadowDistance: {x: 1, y: -1}
-  m_ShadowIteration: 1
-  m_ShadowFade: 0.9
-  m_ShadowMirrorScale: 0.5
-  m_ShadowBlurIntensity: 1
-  m_ShadowColorFilter: 4
-  m_ShadowColor: {r: 1, g: 1, b: 1, a: 1}
-  m_ShadowColorGlow: 0
-  m_GradationMode: 11
-  m_GradationIntensity: 0.505
-  m_GradationColorFilter: 1
-  m_GradationColor1: {r: 0.40251565, g: 0.40251565, b: 0.40251565, a: 1}
-  m_GradationColor2: {r: 1, g: 1, b: 1, a: 1}
-  m_GradationColor3: {r: 1, g: 1, b: 1, a: 1}
-  m_GradationColor4: {r: 0.9622642, g: 0.8932044, b: 0.7655749, a: 1}
-  m_GradationGradient:
-    serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 1, b: 1, a: 1}
-    key2: {r: 0.9646866, g: 0.12743771, b: 0.09758735, a: 0}
-    key3: {r: 0.42869055, g: 0.76052475, b: 0.21223079, a: 0}
-    key4: {r: 0.052860655, g: 0.45078585, b: 0.2086369, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
-    key6: {r: 0, g: 0, b: 0, a: 0}
-    key7: {r: 0, g: 0, b: 0, a: 0}
-    ctime0: 0
-    ctime1: 65535
-    ctime2: 33470
-    ctime3: 47906
-    ctime4: 64385
-    ctime5: 0
-    ctime6: 0
-    ctime7: 0
-    atime0: 0
-    atime1: 65535
-    atime2: 0
-    atime3: 0
-    atime4: 0
-    atime5: 0
-    atime6: 0
-    atime7: 0
-    m_Mode: 0
-    m_ColorSpace: 0
-    m_NumColorKeys: 2
-    m_NumAlphaKeys: 2
-  m_GradationOffset: 0.242
-  m_GradationScale: 0.5653303
-  m_GradationRotation: 0
-  m_GradationWrapMode: 0
-  m_GradationReverse: 0
-  m_AllowToModifyMeshShape: 1
-  m_EdgeMode: 0
-  m_EdgeWidth: 0.299
-  m_EdgeColorFilter: 4
-  m_EdgeColor: {r: 1, g: 1, b: 1, a: 1}
-  m_EdgeColorGlow: 0
-  m_EdgeShinyRate: 0.5
-  m_EdgeShinyWidth: 0.5
-  m_EdgeShinyAutoPlaySpeed: 1
-  m_PatternArea: 1
-  m_DetailFilter: 0
-  m_DetailIntensity: 1
-  m_DetailThreshold:
-    m_Min: 0
-    m_Max: 1
-  m_DetailColor: {r: 1, g: 1, b: 1, a: 1}
-  m_DetailTex: {fileID: 0}
-  m_DetailTexScale: {x: 1, y: 1}
-  m_DetailTexOffset: {x: 0, y: 0}
-  m_DetailTexSpeed: {x: 0, y: 0}
-  m_CustomRoot: {fileID: 0}
-  m_Flip: 0
 --- !u!114 &8069540975631068211
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1651,6 +1499,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CollectorHomeWidget
       objectReference: {fileID: 0}
+    - target: {fileID: 754975034938705929, guid: 97459f5c832537f40961f42f4fd4d32d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5248064006426878826, guid: 97459f5c832537f40961f42f4fd4d32d, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2037,6 +1889,14 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5212031135184964898, guid: 03a33703d35d1ce439ba53ebe30d54ee, type: 3}
+      propertyPath: _styleKey
+      value: Outline_Shadow_Blue
+      objectReference: {fileID: 0}
+    - target: {fileID: 5212031135184964898, guid: 03a33703d35d1ce439ba53ebe30d54ee, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6804900030883408222, guid: 03a33703d35d1ce439ba53ebe30d54ee, type: 3}
       propertyPath: stateConfigs.Array.data[0].Sprite
       value: 
@@ -2365,6 +2225,10 @@ PrefabInstance:
     - target: {fileID: 1877608439409850848, guid: 03a33703d35d1ce439ba53ebe30d54ee, type: 3}
       propertyPath: m_Enabled
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5212031135184964898, guid: 03a33703d35d1ce439ba53ebe30d54ee, type: 3}
+      propertyPath: _styleKey
+      value: Outline_Black
       objectReference: {fileID: 0}
     - target: {fileID: 6804900030883408222, guid: 03a33703d35d1ce439ba53ebe30d54ee, type: 3}
       propertyPath: stateConfigs.Array.data[0].OnStateChanged.m_PersistentCalls.m_Calls.Array.size

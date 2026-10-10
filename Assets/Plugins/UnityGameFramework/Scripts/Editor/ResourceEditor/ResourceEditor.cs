@@ -17,6 +17,27 @@ namespace UnityGameFramework.Editor.ResourceTools
     /// </summary>
     internal sealed partial class ResourceEditor : EditorWindow
     {
+        private const string ResourceVariantHelp = "变体可留空；仅支持小写字母、数字、下划线和连字符，例如 high / low。\n同名资源不能同时存在无变体和有变体版本；请先重命名现有资源，再添加另一变体。";
+        private const float SplitterWidth = 6f;
+        private const float PanelMargin = 4f;
+        private const float MinResourceListWidth = 420f;
+        private const float MinResourceContentWidth = 280f;
+        private const float MinSourceAssetsWidth = 480f;
+
+        [SerializeField]
+        private float m_FirstSplitterRatio = 0.25f;
+        [SerializeField]
+        private float m_SecondSplitterRatio = 0.5f;
+        [SerializeField]
+        private LoadType m_BatchLoadType = LoadType.LoadFromFile;
+
+        private string m_BatchLoadTypeStatus = "应用到全部资源包及变体；修改后点击 Save 保存。";
+
+        private float m_SplitterDragOffset = 0f;
+        private float m_ResourceListWidth = 0f;
+        private float m_ResourceContentWidth = 0f;
+        private float m_SourceAssetsWidth = 0f;
+
         private ResourceEditorController m_Controller = null;
         private MenuState m_MenuState = MenuState.Normal;
         private Resource m_SelectedResource = null;
@@ -102,63 +123,139 @@ namespace UnityGameFramework.Editor.ResourceTools
 
         private void OnGUI()
         {
-            EditorGUILayout.BeginHorizontal(GUILayout.Width(position.width), GUILayout.Height(position.height));
+            float availableWidth = position.width - 2f * (PanelMargin + SplitterWidth);
+            m_ResourceListWidth = Mathf.Clamp(availableWidth * m_FirstSplitterRatio, MinResourceListWidth, availableWidth - MinResourceContentWidth - MinSourceAssetsWidth);
+            float secondSplit = Mathf.Clamp(availableWidth * m_SecondSplitterRatio, m_ResourceListWidth + MinResourceContentWidth, availableWidth - MinSourceAssetsWidth);
+            m_ResourceContentWidth = secondSplit - m_ResourceListWidth;
+            m_SourceAssetsWidth = availableWidth - secondSplit;
+
+            Rect firstSplitter = new Rect(PanelMargin + m_ResourceListWidth, 0f, SplitterWidth, position.height);
+            Rect secondSplitter = new Rect(PanelMargin + SplitterWidth + secondSplit, 0f, SplitterWidth, position.height);
+            float splitPosition;
+            if (DrawSplitter(firstSplitter, "ResourceListSplitter".GetHashCode(), PanelMargin + MinResourceListWidth, PanelMargin + secondSplit - MinResourceContentWidth, out splitPosition))
             {
-                GUILayout.Space(2f);
-                EditorGUILayout.BeginVertical(GUILayout.Width(position.width * 0.25f));
-                {
-                    GUILayout.Space(5f);
-                    EditorGUILayout.LabelField(Utility.Text.Format("Resource List ({0})", m_Controller.ResourceCount), EditorStyles.boldLabel);
-                    EditorGUILayout.BeginHorizontal("box", GUILayout.Height(position.height - 52f));
-                    {
-                        DrawResourcesView();
-                    }
-                    EditorGUILayout.EndHorizontal();
-                    EditorGUILayout.BeginHorizontal();
-                    {
-                        GUILayout.Space(5f);
-                        DrawResourcesMenu();
-                    }
-                    EditorGUILayout.EndHorizontal();
-                }
-                EditorGUILayout.EndVertical();
-                EditorGUILayout.BeginVertical(GUILayout.Width(position.width * 0.25f));
-                {
-                    GUILayout.Space(5f);
-                    EditorGUILayout.LabelField(Utility.Text.Format("Resource Content ({0})", m_CurrentResourceContentCount), EditorStyles.boldLabel);
-                    EditorGUILayout.BeginHorizontal("box", GUILayout.Height(position.height - 52f));
-                    {
-                        DrawResourceView();
-                    }
-                    EditorGUILayout.EndHorizontal();
-                    EditorGUILayout.BeginHorizontal();
-                    {
-                        GUILayout.Space(5f);
-                        DrawResourceMenu();
-                    }
-                    EditorGUILayout.EndHorizontal();
-                }
-                EditorGUILayout.EndVertical();
-                EditorGUILayout.BeginVertical(GUILayout.Width(position.width * 0.5f - 16f));
-                {
-                    GUILayout.Space(5f);
-                    EditorGUILayout.LabelField("Asset List", EditorStyles.boldLabel);
-                    EditorGUILayout.BeginHorizontal("box", GUILayout.Height(position.height - 52f));
-                    {
-                        DrawSourceAssetsView();
-                    }
-                    EditorGUILayout.EndHorizontal();
-                    EditorGUILayout.BeginHorizontal();
-                    {
-                        GUILayout.Space(5f);
-                        DrawSourceAssetsMenu();
-                    }
-                    EditorGUILayout.EndHorizontal();
-                }
-                EditorGUILayout.EndVertical();
-                GUILayout.Space(5f);
+                m_FirstSplitterRatio = (splitPosition - PanelMargin) / availableWidth;
+                m_SecondSplitterRatio = secondSplit / availableWidth;
+                return;
             }
-            EditorGUILayout.EndHorizontal();
+            if (DrawSplitter(secondSplitter, "ResourceContentSplitter".GetHashCode(), firstSplitter.xMax + MinResourceContentWidth, position.width - PanelMargin - SplitterWidth - MinSourceAssetsWidth, out splitPosition))
+            {
+                m_FirstSplitterRatio = m_ResourceListWidth / availableWidth;
+                m_SecondSplitterRatio = (splitPosition - PanelMargin - SplitterWidth) / availableWidth;
+                return;
+            }
+
+            float resourcesViewHeight = position.height - 52f
+                - 2f * (EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing) - 4f;
+            if (m_MenuState == MenuState.Add || m_MenuState == MenuState.Rename)
+            {
+                float helpWidth = Mathf.Max(100f, m_ResourceListWidth - 20f);
+                GUIContent helpContent = new GUIContent(ResourceVariantHelp, EditorGUIUtility.IconContent("console.infoicon").image);
+                resourcesViewHeight -= 2f * (EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing)
+                    + EditorStyles.helpBox.CalcHeight(helpContent, helpWidth) + 10f;
+            }
+
+            GUILayout.BeginArea(new Rect(PanelMargin, 0f, m_ResourceListWidth, position.height));
+            {
+                GUILayout.Space(5f);
+                EditorGUILayout.LabelField(Utility.Text.Format("Resource List ({0})", m_Controller.ResourceCount), EditorStyles.boldLabel);
+                DrawBatchLoadTypeMenu();
+                EditorGUILayout.BeginHorizontal("box", GUILayout.Height(resourcesViewHeight));
+                {
+                    DrawResourcesView();
+                }
+                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.BeginHorizontal();
+                {
+                    GUILayout.Space(5f);
+                    DrawResourcesMenu();
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+            GUILayout.EndArea();
+
+            GUILayout.BeginArea(new Rect(firstSplitter.xMax, 0f, m_ResourceContentWidth, position.height));
+            {
+                GUILayout.Space(5f);
+                EditorGUILayout.LabelField(Utility.Text.Format("Resource Content ({0})", m_CurrentResourceContentCount), EditorStyles.boldLabel);
+                EditorGUILayout.BeginHorizontal("box", GUILayout.Height(position.height - 52f));
+                {
+                    DrawResourceView();
+                }
+                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.BeginHorizontal();
+                {
+                    GUILayout.Space(5f);
+                    DrawResourceMenu();
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+            GUILayout.EndArea();
+
+            GUILayout.BeginArea(new Rect(secondSplitter.xMax, 0f, m_SourceAssetsWidth, position.height));
+            {
+                GUILayout.Space(5f);
+                EditorGUILayout.LabelField("Asset List", EditorStyles.boldLabel);
+                EditorGUILayout.BeginHorizontal("box", GUILayout.Height(position.height - 52f));
+                {
+                    DrawSourceAssetsView();
+                }
+                EditorGUILayout.EndHorizontal();
+                EditorGUILayout.BeginHorizontal();
+                {
+                    GUILayout.Space(5f);
+                    DrawSourceAssetsMenu();
+                }
+                EditorGUILayout.EndHorizontal();
+            }
+            GUILayout.EndArea();
+        }
+
+        private bool DrawSplitter(Rect rect, int controlHint, float minPosition, float maxPosition, out float splitPosition)
+        {
+            int controlId = GUIUtility.GetControlID(controlHint, FocusType.Passive);
+            Event current = Event.current;
+            splitPosition = rect.x;
+            EditorGUIUtility.AddCursorRect(rect, MouseCursor.ResizeHorizontal, controlId);
+
+            switch (current.GetTypeForControl(controlId))
+            {
+                case EventType.Repaint:
+                    EditorGUI.DrawRect(rect, EditorGUIUtility.isProSkin ? new Color(0.16f, 0.16f, 0.16f) : new Color(0.7f, 0.7f, 0.7f));
+                    EditorGUI.DrawRect(new Rect(rect.center.x, rect.y + 5f, 1f, rect.height - 10f), new Color(0.45f, 0.45f, 0.45f));
+                    break;
+
+                case EventType.MouseDown:
+                    if (current.button == 0 && rect.Contains(current.mousePosition) && GUIUtility.hotControl == 0)
+                    {
+                        GUI.FocusControl(null);
+                        GUIUtility.hotControl = controlId;
+                        m_SplitterDragOffset = current.mousePosition.x - rect.x;
+                        current.Use();
+                    }
+                    break;
+
+                case EventType.MouseDrag:
+                    if (GUIUtility.hotControl == controlId)
+                    {
+                        splitPosition = Mathf.Clamp(current.mousePosition.x - m_SplitterDragOffset, minPosition, maxPosition);
+                        current.Use();
+                        Repaint();
+                        return true;
+                    }
+                    break;
+
+                case EventType.MouseUp:
+                    if (current.button == 0 && GUIUtility.hotControl == controlId)
+                    {
+                        GUIUtility.hotControl = 0;
+                        current.Use();
+                        Repaint();
+                    }
+                    break;
+            }
+
+            return false;
         }
 
         private void DrawResourcesView()
@@ -169,6 +266,22 @@ namespace UnityGameFramework.Editor.ResourceTools
                 DrawResourceFolder(m_ResourceRoot);
             }
             EditorGUILayout.EndScrollView();
+        }
+
+        private void DrawBatchLoadTypeMenu()
+        {
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("统一加载", "设置全部资源包的加载模式，包含所有变体。"), GUILayout.Width(60f));
+            m_BatchLoadType = (LoadType)EditorGUILayout.EnumPopup(m_BatchLoadType);
+            EditorGUI.BeginDisabledGroup(m_Controller.ResourceCount == 0 || m_MenuState != MenuState.Normal);
+            if (GUILayout.Button(Utility.Text.Format("应用全部 ({0})", m_Controller.ResourceCount), GUILayout.Width(110f)))
+            {
+                SetAllResourceLoadTypes(m_BatchLoadType);
+            }
+            EditorGUI.EndDisabledGroup();
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.LabelField(m_BatchLoadTypeStatus, EditorStyles.miniLabel);
+            GUILayout.Space(4f);
         }
 
         private void DrawResourceFolder(ResourceFolder folder)
@@ -224,7 +337,7 @@ namespace UnityGameFramework.Editor.ResourceTools
                     title = "[Packed] " + title;
                 }
 
-                float emptySpace = position.width;
+                float emptySpace = m_ResourceListWidth;
                 if (EditorGUILayout.Toggle(m_SelectedResource == resourceItem.Resource, GUILayout.Width(emptySpace - 12f)))
                 {
                     ChangeSelectedResource(resourceItem.Resource);
@@ -315,10 +428,8 @@ namespace UnityGameFramework.Editor.ResourceTools
 
         private void DrawResourcesMenu_Add()
         {
-            GUI.SetNextControlName("NewResourceNameTextField");
-            m_InputResourceName = EditorGUILayout.TextField(m_InputResourceName);
-            GUI.SetNextControlName("NewResourceVariantTextField");
-            m_InputResourceVariant = EditorGUILayout.TextField(m_InputResourceVariant, GUILayout.Width(60f));
+            EditorGUILayout.BeginVertical();
+            DrawResourceNameAndVariant("NewResourceNameTextField", "NewResourceVariantTextField");
 
             if (GUI.GetNameOfFocusedControl() == "NewResourceNameTextField" || GUI.GetNameOfFocusedControl() == "NewResourceVariantTextField")
             {
@@ -331,17 +442,20 @@ namespace UnityGameFramework.Editor.ResourceTools
                 }
             }
 
-            if (GUILayout.Button("Add", GUILayout.Width(50f)))
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Add", GUILayout.Width(65f)))
             {
                 EditorUtility.DisplayProgressBar("Add Resource", "Processing...", 0f);
                 AddResource(m_InputResourceName, m_InputResourceVariant, true);
                 EditorUtility.ClearProgressBar();
             }
 
-            if (GUILayout.Button("Back", GUILayout.Width(50f)))
+            if (GUILayout.Button("Back", GUILayout.Width(65f)))
             {
                 m_MenuState = MenuState.Normal;
             }
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.EndVertical();
         }
 
         private void DrawResourcesMenu_Rename()
@@ -352,10 +466,8 @@ namespace UnityGameFramework.Editor.ResourceTools
                 return;
             }
 
-            GUI.SetNextControlName("RenameResourceNameTextField");
-            m_InputResourceName = EditorGUILayout.TextField(m_InputResourceName);
-            GUI.SetNextControlName("RenameResourceVariantTextField");
-            m_InputResourceVariant = EditorGUILayout.TextField(m_InputResourceVariant, GUILayout.Width(60f));
+            EditorGUILayout.BeginVertical();
+            DrawResourceNameAndVariant("RenameResourceNameTextField", "RenameResourceVariantTextField");
 
             if (GUI.GetNameOfFocusedControl() == "RenameResourceNameTextField" || GUI.GetNameOfFocusedControl() == "RenameResourceVariantTextField")
             {
@@ -368,17 +480,37 @@ namespace UnityGameFramework.Editor.ResourceTools
                 }
             }
 
-            if (GUILayout.Button("OK", GUILayout.Width(50f)))
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("OK", GUILayout.Width(65f)))
             {
                 EditorUtility.DisplayProgressBar("Rename Resource", "Processing...", 0f);
                 RenameResource(m_SelectedResource, m_InputResourceName, m_InputResourceVariant);
                 EditorUtility.ClearProgressBar();
             }
 
-            if (GUILayout.Button("Back", GUILayout.Width(50f)))
+            if (GUILayout.Button("Back", GUILayout.Width(65f)))
             {
                 m_MenuState = MenuState.Normal;
             }
+            EditorGUILayout.EndHorizontal();
+            EditorGUILayout.EndVertical();
+        }
+
+        private void DrawResourceNameAndVariant(string nameControlName, string variantControlName)
+        {
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("资源名 (Name)", "资源包名称，例如 Audio。变体请填写在下方。"), GUILayout.Width(102f));
+            GUI.SetNextControlName(nameControlName);
+            m_InputResourceName = EditorGUILayout.TextField(m_InputResourceName, GUILayout.MinWidth(80f), GUILayout.ExpandWidth(true));
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.BeginHorizontal();
+            GUILayout.Label(new GUIContent("变体 (Variant)", "可选，例如 high 或 low。留空表示无变体。"), GUILayout.Width(102f));
+            GUI.SetNextControlName(variantControlName);
+            m_InputResourceVariant = EditorGUILayout.TextField(m_InputResourceVariant, GUILayout.MinWidth(80f), GUILayout.ExpandWidth(true));
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.HelpBox(ResourceVariantHelp, MessageType.Info);
         }
 
         private void DrawResourcesMenu_Remove()
@@ -420,7 +552,7 @@ namespace UnityGameFramework.Editor.ResourceTools
                         string assetName = sourceAsset != null ? (m_Controller.AssetSorter == AssetSorterType.Path ? sourceAsset.Path : (m_Controller.AssetSorter == AssetSorterType.Name ? sourceAsset.Name : sourceAsset.Guid)) : asset.Guid;
                         EditorGUILayout.BeginHorizontal();
                         {
-                            float emptySpace = position.width;
+                            float emptySpace = m_ResourceContentWidth;
                             bool select = IsSelectedAssetInSelectedResource(asset);
                             if (select != EditorGUILayout.Toggle(select, GUILayout.Width(emptySpace - 12f)))
                             {
@@ -626,7 +758,7 @@ namespace UnityGameFramework.Editor.ResourceTools
 
             EditorGUILayout.BeginHorizontal();
             {
-                float emptySpace = position.width;
+                float emptySpace = m_SourceAssetsWidth;
                 bool select = IsSelectedSourceAsset(sourceAsset);
                 if (select != EditorGUILayout.Toggle(select, GUILayout.Width(emptySpace - 12f)))
                 {
@@ -644,7 +776,7 @@ namespace UnityGameFramework.Editor.ResourceTools
 #endif
                 EditorGUILayout.LabelField(sourceAsset.Name);
                 Asset asset = m_Controller.GetAsset(sourceAsset.Guid);
-                EditorGUILayout.LabelField(asset != null ? GetResourceFullName(asset.Resource.Name, asset.Resource.Variant) : string.Empty, GUILayout.Width(position.width * 0.15f));
+                EditorGUILayout.LabelField(asset != null ? GetResourceFullName(asset.Resource.Name, asset.Resource.Variant) : string.Empty, GUILayout.Width(m_SourceAssetsWidth * 0.3f));
             }
             EditorGUILayout.EndHorizontal();
             m_CurrentSourceRowOnDraw++;
@@ -750,6 +882,58 @@ namespace UnityGameFramework.Editor.ResourceTools
             {
                 Debug.LogWarning(Utility.Text.Format("Set resource '{0}' load type to '{1}' failure.", fullName, loadType));
             }
+        }
+
+        private void SetAllResourceLoadTypes(LoadType loadType)
+        {
+            Resource[] resources = m_Controller.GetResources();
+            bool binaryLoadType = loadType == LoadType.LoadFromBinary
+                || loadType == LoadType.LoadFromBinaryAndQuickDecrypt
+                || loadType == LoadType.LoadFromBinaryAndDecrypt;
+            LoadType[] previousLoadTypes = new LoadType[resources.Length];
+            for (int i = 0; i < resources.Length; i++)
+            {
+                previousLoadTypes[i] = resources[i].LoadType;
+                if (binaryLoadType && resources[i].GetAssets().Length > 1)
+                {
+                    m_BatchLoadTypeStatus = "未应用：Binary 模式仅支持单资源包，详见 Console。";
+                    Debug.LogWarning(Utility.Text.Format("Cannot set all resource load types to '{0}': resource '{1}' contains multiple assets. No resources were changed.", loadType, resources[i].FullName));
+                    return;
+                }
+            }
+
+            int changedCount = 0;
+            for (int i = 0; i < resources.Length; i++)
+            {
+                Resource resource = resources[i];
+                if (previousLoadTypes[i] == loadType)
+                {
+                    continue;
+                }
+
+                if (!m_Controller.SetResourceLoadType(resource.Name, resource.Variant, loadType))
+                {
+                    for (int j = 0; j < i; j++)
+                    {
+                        if (previousLoadTypes[j] != loadType)
+                        {
+                            m_Controller.SetResourceLoadType(resources[j].Name, resources[j].Variant, previousLoadTypes[j]);
+                        }
+                    }
+
+                    m_BatchLoadTypeStatus = "设置失败，已恢复原加载模式，详见 Console。";
+                    Debug.LogWarning(Utility.Text.Format("Set all resource load types to '{0}' failure at resource '{1}'. Previous changes were reverted.", loadType, resource.FullName));
+                    return;
+                }
+
+                changedCount++;
+            }
+
+            m_BatchLoadTypeStatus = changedCount > 0
+                ? Utility.Text.Format("已修改 {0} 个包；点击 Save 保存。", changedCount)
+                : "全部资源包已是所选模式，无需修改。";
+            Debug.Log(Utility.Text.Format("Set all {0} resource load types to '{1}' success, {2} changed.", resources.Length, loadType, changedCount));
+            Repaint();
         }
 
         private void SetResourcePacked(bool packed)

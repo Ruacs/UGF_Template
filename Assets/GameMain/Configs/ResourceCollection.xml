@@ -1,14 +1,14 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <UnityGameFramework>
   <ResourceCollection>
     <Resources>
-      <Resource Name="Audio" LoadType="1" Packed="True" />
-      <Resource Name="Configs" LoadType="1" Packed="True" />
-      <Resource Name="Entities" LoadType="1" Packed="True" />
-      <Resource Name="Localization" LoadType="1" Packed="True" />
-      <Resource Name="Scenes" LoadType="1" Packed="True" />
-      <Resource Name="ScriptableObjects" LoadType="1" Packed="True" />
-      <Resource Name="UI" LoadType="1" Packed="True" />
+      <Resource Name="Audio" LoadType="0" Packed="True" />
+      <Resource Name="Configs" LoadType="0" Packed="True" />
+      <Resource Name="Entities" LoadType="0" Packed="True" />
+      <Resource Name="Localization" LoadType="0" Packed="True" />
+      <Resource Name="Scenes" LoadType="0" Packed="True" />
+      <Resource Name="ScriptableObjects" LoadType="0" Packed="True" />
+      <Resource Name="UI" LoadType="0" Packed="True" />
     </Resources>
     <Assets>
       <Asset Guid="019b2826ddceb9246a563a0ecb5585f7" ResourceName="Audio" />
@@ -103,7 +103,6 @@
       <Asset Guid="762fe8c3f91a52545b144c905f2d4d73" ResourceName="Scenes" />
       <Asset Guid="763498ad251ddbc46839b44b2ea8639e" ResourceName="Audio" />
       <Asset Guid="7686111e253553b4cb83d57b02174f51" ResourceName="Configs" />
-      <Asset Guid="76ba37117c9a27b4f95e22d1c9e0f660" ResourceName="Configs" />
       <Asset Guid="76c1faf2656daa54ea3361b3aca9f8aa" ResourceName="Configs" />
       <Asset Guid="76d49d50c2d248c7b11b4989559a7ca3" ResourceName="ScriptableObjects" />
       <Asset Guid="7736f8644d5dd624886d89805dbb2565" ResourceName="Configs" />
@@ -139,7 +138,6 @@
       <Asset Guid="99a3cd23d38a0e74aab0dbbfe7aadae3" ResourceName="ScriptableObjects" />
       <Asset Guid="9b6d97ffcbbb8ec4386268faedddada1" ResourceName="UI" />
       <Asset Guid="9dace74a64fbadb4aafdd74f86b3cf5a" ResourceName="Configs" />
-      <Asset Guid="9db905018484cb44983630514a20d120" ResourceName="Configs" />
       <Asset Guid="9e3a4467b3e89c04aa636e9a344b2d2d" ResourceName="UI" />
       <Asset Guid="9fc9afade85894c47ac87ba5d8a3e599" ResourceName="ScriptableObjects" />
       <Asset Guid="a0bcf4248a3b6f44e8d6a87a98fd41aa" ResourceName="Configs" />
@@ -153,15 +151,12 @@
       <Asset Guid="a69f89e4ec50bc84cb1d7a0381365c93" ResourceName="ScriptableObjects" />
       <Asset Guid="a9af24c821fb01742bbc9e59772f8414" ResourceName="Audio" />
       <Asset Guid="aa12b569daba8944fad09be5639ec2c0" ResourceName="Audio" />
-      <Asset Guid="abc21c88da38cbe4990904df6943d771" ResourceName="Configs" />
       <Asset Guid="ac25497db42c4574bdeef569716b5c9f" ResourceName="ScriptableObjects" />
       <Asset Guid="aef09d2565cf4114a9d29ca74ce79295" ResourceName="Audio" />
-      <Asset Guid="b0aaed6a649c71d469796bda21673172" ResourceName="Configs" />
       <Asset Guid="b0c63402f2ae4de0b01976ba63a5eb6b" ResourceName="Localization" />
       <Asset Guid="b0fa1b948342537419daf73d4edb94ca" ResourceName="Audio" />
       <Asset Guid="b26f9fa5dbb6fe2469c534775be3c911" ResourceName="ScriptableObjects" />
       <Asset Guid="b38d91f2b403f2e41bca4f17311ba6d5" ResourceName="Audio" />
-      <Asset Guid="b3a9ee42bc1b001438fe5763673b1bee" ResourceName="Configs" />
       <Asset Guid="b5ae7f7f7f614337b238ab4b9f901000" ResourceName="Localization" />
       <Asset Guid="b68502c9011f45347abce1ece62fd5d2" ResourceName="Audio" />
       <Asset Guid="b7539ad1a9724714aad22dc9bacee2d0" ResourceName="ScriptableObjects" />

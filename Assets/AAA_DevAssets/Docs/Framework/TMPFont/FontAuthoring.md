@@ -50,7 +50,7 @@
 
 备份位于项目根 `Backups/FontCharset/<时间与标识>/`，包含本批次字体、字符集、受影响材质、制作配置及其 meta，并保留清单。保留主资产和子资产 GUID/fileID，不删除重建字体；同步引用图集的材质尺寸及 GradientScale，保留配色、描边、阴影等样式参数与 fallback。发生恢复失败时保留事务记录和备份，停止后续更新。
 
-人工窗口与自动化共用 [FontCharsetService](../../../Editor/FontCharset/FontCharsetService.cs)。AI 可以调用以下真实菜单：
+人工窗口与自动化共用 [FontCharsetService](../../../../../Packages/com.ruacs.tmpfont-system/Editor/FontCharset/FontCharsetService.cs)。AI 可以调用以下真实菜单：
 
 - `Game Framework/字体与字符集/扫描全部`：读取默认配置，只扫描，写入本机诊断报告。
 - `Game Framework/字体与字符集/更新选中语言`：使用当前加载配置中的选中项；与窗口共用自动保存与更新流程。报告的 `savedAssetPaths` 列出本次自动保存的资产。后续取消或回滚仍保留这些原有编辑。

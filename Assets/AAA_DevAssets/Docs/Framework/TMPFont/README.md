@@ -130,6 +130,14 @@ applier.SetStyleKey("Default");
 
 空 styleKey 或找不到对应 Preset 时使用当前字体的原始材质。空键不会自动选择名为 Default 的条目；要用 Default 预设必须填写该键。
 
+#### 艺术字与独立覆盖（UPM 0.4.0 起）
+
+`TMPStyleApplier` 仍是统一入口。草稿新增字面上下渐变和“整段分层”；分层仅用于 UGUI，按 Underlay -2 → Outline -1 → Face 0 绘制，共享弯曲后的同一份网格。弧形开关、方向和半径倍数保存在当前文字上，不写入共享 Preset；已有启用的 `TMPCurvedText` / `TMPLayeredText` 保留职责，避免重复处理。
+
+“保存共享预设”更新 SO 的所有引用方；“保存到当前文字”将独立参数快照随场景/Prefab 保存，换语言时仍同步字体。点击“清除当前覆盖”恢复 Profile 样式。“另存为新样式”沿用创建 SO 与注册 Key 的流程；另存时自动清除原本地覆盖，改为跟随新 Key。旧页面不自动启用新功能，不需要批量迁移。
+
+仅退包可重新安装 Git URL `https://github.com/Ruacs/GF-TMPFontSystem.git#v0.3.2`。若要精确恢复升级前外观，同时恢复升级后修改过的 Preset/Profile、场景/Prefab；降级前保留新版资产副本，旧序列化器重新保存时可能丢弃新字段。艺术字验证入口与限制见包 README。当前工程修改前包源码与依赖备份在根目录 `Backups/TMPFont-before-0.4.0-20261027/`。
+
 #### 直接在 TMPStyleApplier 调整页面样式（UPM 0.3.0 起）
 
 - 选中 Scene / Prefab 中的文本，选择 Style Key。编辑态预览默认开启，使用该文本当前的 TMP 字体，不提前执行运行时语言加载。

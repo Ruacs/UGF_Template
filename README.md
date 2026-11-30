@@ -10,7 +10,7 @@
 2. 等待 Unity 完成 Package 导入，并先处理 Console 中的编译错误；不要在编译未完成时修改 Prefab 或场景。
 3. 打开 `Assets/GameMain/Scenes/GameLauncher.unity`，它也是当前 Build Settings 的第一个场景。
 4. 进入 Play Mode。正常路径应为启动预加载，再进入主菜单；从主菜单可进入已注册的子游戏。
-5. 首次验证以“无新增编译错误、可进入主菜单、可从主菜单进入一个子游戏并返回”为最低标准。
+5. 默认主玩法为 None。零示例时可打开公共菜单和设置，玩法入口随安装状态显示。
 
 如果资源、UI 或配置没有加载，不要先在业务代码中硬编码路径。先查看 [注册映射](Assets/AAA_DevAssets/Docs/Framework/RegistrationMap.md) 和 [当前样例新增子游戏流程](Assets/AAA_DevAssets/Docs/Framework/SubGame/Integration.md)。
 
@@ -36,20 +36,26 @@
 
 ## 示例子游戏与新项目初始化
 
-模板提供两个可选示例子游戏：`HexaAway` 与 `RectMatch`。实际安装状态以模块目录和注册配置为准；它们用于演示关卡、UI、资源域、存档和场景切换，不应默认成为新产品功能。
+新项目从零示例开始。六个活动的源码、页面和配置保存在 `Assets/GameMain/Activities/`，默认活动 Catalog 为空。需要启用活动时，在全局 `ActivityModuleCatalog` 添加对应定义并配置玩法来源。
 
-创建新产品时，应移除这两个示例玩法。使用 `Tools/Template/Sample SubGames` 的检查、导出、受控移除与导入功能，**不要直接删文件夹**：工具还需要同步 Launcher、流程、UI/Scene 表及生成物、Build Settings、资源索引和资源收集。导出文件位于 `Assets/AAA_DevAssets/SamplePackages~/`，每个 `.unitypackage` 必须与旁边的 `.json` 清单一起保存。通过工具的“打开示例包目录”查看文件；末尾 `~` 使 Unity 忽略该目录，因此不会出现在 Project 面板。详见 [Sample SubGames](Assets/AAA_DevAssets/Docs/Samples/SamplePackages.md)。
+需要 HexaAway 演示时，在 `Tools/Template/Sample SubGames` 选择交付的 `.unitypackage`。同名 `.unitypackage.json` 与包放在一起。导入后在 Launcher 的 GameManager 将主玩法设为 HexaAway。回到零示例时先导出当前版本，再通过同一工具移除并选择 None。[示例包说明](Assets/AAA_DevAssets/Docs/Samples/SamplePackages.md)
 
-测试页、游戏专用服务器配置和资源清单已分别归属到两个游戏目录。接入方法和公共字段边界见 [SubGame Modules](Assets/AAA_DevAssets/Docs/Framework/SubGame/Extensions.md)。
+## 单机发包
+
+打开 `File > Build Settings`，切换到已安装支持模块的目标平台，点击 `Build`。工程会先构建该平台的 GF Package。默认资源输出为工程内的 `Builds/GFResources/`。版本表和资源文件通过校验后才发布到 `Assets/StreamingAssets/`，随后生成 Player。每次切换目标或改变示例安装状态后重新构建。
 
 ## 目录速览
 
 ```text
-Assets/GameMain/Scripts/                 通用运行时代码
+Assets/GameMain/Scripts/                 公共入口、契约、流程和路径工具
+Assets/GameMain/Modules/Shop/            商城页面、组件、商品配置和专用工具
+Assets/GameMain/CustomComponents/        其他可复用功能模块及内部组件
+Assets/GameMain/Activities/              具体活动、页面及私有配置
 Assets/GameMain/SubGame/{GameName}/      子游戏脚本和专用资源域
 Assets/GameMain/Scenes/SubGame/          子游戏场景
 Assets/GameMain/Audio/{Sound,Music}/     全局音频入口
 Assets/GameMain/ScriptableObjects/       全局框架配置和注册表
+Assets/AAA_DevAssets/ArtReferences/UI/   未发现运行时引用的历史 UI 参考图
 Assets/AAA_DevAssets/Docs/               新人指南、开发规范补充及验证记录
 Assets/AAA_DevAssets/Tools/              外部辅助脚本（如 PowerShell MCP 连接）
 Assets/AAA_DevAssets/SamplePackages~/    示例包及校验清单（Unity 忽略导入）

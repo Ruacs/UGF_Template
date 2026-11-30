@@ -10,6 +10,8 @@ namespace Lokas.Activities.Collector
     public static class CollectorPageKeys
     {
         public const string Main = "main";
+        public const string Rules = "rules";
+        public const string Start = "start";
     }
 
     public sealed class CollectorTaskSnapshot
@@ -55,7 +57,7 @@ namespace Lokas.Activities.Collector
 
         internal CollectorSnapshot(CollectorActivityConfig config, bool active, bool unlocked, int collectedCount,
             IReadOnlyList<CollectorTaskSnapshot> tasks, CollectorTaskSnapshot currentTask,
-            CollectorTaskSnapshot nextTask, float progress01)
+            CollectorTaskSnapshot nextTask, float progress01, DateTimeOffset endUtc)
         {
             CollectorId = config.CollectorId;
             DisplayName = config.DisplayName;
@@ -64,7 +66,7 @@ namespace Lokas.Activities.Collector
             CollectedCount = collectedCount;
             TargetCount = currentTask != null ? currentTask.RequiredCount : config.TargetCount;
             Progress01 = Mathf.Clamp01(progress01);
-            EndUtc = config.EndUtc;
+            EndUtc = endUtc;
             Tasks = tasks ?? Array.Empty<CollectorTaskSnapshot>();
             CurrentTask = currentTask;
             NextTask = nextTask;
@@ -74,11 +76,12 @@ namespace Lokas.Activities.Collector
     [Serializable]
     internal sealed class CollectorPersistedState
     {
+        public string periodKey;
+        public string rewardPeriodKey;
         public string collectorId;
-        // Progress belongs to the active task only. Completing a task advances the index
-        // and resets collectedCount instead of carrying overflow into the next task.
         public int currentTaskIndex;
         public int collectedCount;
+        public long pendingHomeTiles;
         public List<int> claimedTiers = new List<int>();
         public List<string> processedFactIds = new List<string>();
     }
@@ -87,7 +90,7 @@ namespace Lokas.Activities.Collector
     /// Collector 活动模块：从目标游戏的通关事实收集当前档数量，提供首页摘要和主页面数据。
     /// 规则状态、去重记录和领取状态均由本模块存储，公共宿主只管理生命周期。
     /// </summary>
-    public sealed class CollectorActivityModule : IActivityModule, IActivityEntryProvider
+    public sealed class CollectorActivityModule : IActivityModule, IActivityEntryProvider, IActivityEntrySchedule
     {
         public const string Id = "collector";
         private const string StateKey = "state";
@@ -98,15 +101,29 @@ namespace Lokas.Activities.Collector
         private readonly HashSet<int> m_ClaimedTiers = new HashSet<int>();
         private readonly HashSet<string> m_ProcessedFactIds = new HashSet<string>(StringComparer.Ordinal);
         private IActivityContext m_Context;
-        private IDisposable m_LevelCompletedSubscription;
+        private IDisposable m_TilesClearedSubscription;
         private CollectorPersistedState m_State;
         private bool m_IsInitialized;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private int m_PendingClaims;
+        private long m_HomeCollectionRevision;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
         private CollectorTestModeModule m_TestModeModule;
 #endif
 
         public string ModuleId => Id;
         public CollectorActivityConfig Config => m_Config;
+        internal Func<int> ServerUnlockLevel { private get; set; }
+        private int UnlockLevel => ServerUnlockLevel?.Invoke() ?? m_Config.UnlockLevel;
+        public bool IsOpen
+        {
+            get
+            {
+                EnsurePeriod();
+                return m_Config.IsActiveAt(m_Context?.Clock.UtcNow ?? DateTimeOffset.UtcNow);
+            }
+        }
+        public DateTimeOffset? NextEntryRefreshUtc => m_Config.GetPeriod(
+            m_Context?.Clock.UtcNow ?? DateTimeOffset.UtcNow).NextBoundaryUtc;
         public event Action EntriesChanged;
         public event Action StateChanged;
 
@@ -124,9 +141,11 @@ namespace Lokas.Activities.Collector
             cancellationToken.ThrowIfCancellationRequested();
 
             await LoadStateAsync(cancellationToken);
-            m_LevelCompletedSubscription = m_Context.GameFacts.Subscribe<ActivityLevelCompletedFact>(OnLevelCompleted);
+            EnsurePeriod();
+            m_HomeCollectionRevision++;
+            m_TilesClearedSubscription = m_Context.GameFacts.Subscribe<ActivityTilesClearedFact>(RecordClearedTiles);
             m_IsInitialized = true;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             RegisterTestModeModule();
 #endif
             NotifyChanged();
@@ -134,9 +153,9 @@ namespace Lokas.Activities.Collector
 
         public async UniTask ShutdownAsync()
         {
-            m_LevelCompletedSubscription?.Dispose();
-            m_LevelCompletedSubscription = null;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            m_TilesClearedSubscription?.Dispose();
+            m_TilesClearedSubscription = null;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             UnregisterTestModeModule();
 #endif
             if (m_Context != null && m_State != null)
@@ -147,13 +166,13 @@ namespace Lokas.Activities.Collector
 
         public IReadOnlyList<ActivityEntryInfo> GetEntries()
         {
-            if (!m_IsInitialized) return Array.Empty<ActivityEntryInfo>();
+            if (!m_IsInitialized || !IsOpen) return Array.Empty<ActivityEntryInfo>();
 
             CollectorSnapshot snapshot = GetSnapshot();
             string unavailableReason = !snapshot.IsActive
-                ? "活动未开启或已结束"
+                ? LocalizationKeys.Activity_Unavailable
                 : !snapshot.IsUnlocked
-                    ? $"达到第 {m_Config.UnlockLevel} 关后开启"
+                    ? $"达到第 {UnlockLevel} 关后开启"
                     : null;
             return new[]
             {
@@ -167,23 +186,47 @@ namespace Lokas.Activities.Collector
                     badgeCount: GetAvailableClaimCount(snapshot),
                     order: 80,
                     countdownEndUtc: snapshot.EndUtc)
+                { LockedUntilLevel = snapshot.IsUnlocked ? (int?)null : UnlockLevel }
             };
         }
 
         public async UniTask OpenEntryAsync(string entryId, CancellationToken cancellationToken)
         {
-            if (!string.Equals(entryId, "main", StringComparison.Ordinal))
+            if (!string.Equals(entryId, CollectorPageKeys.Main, StringComparison.Ordinal))
                 throw new ArgumentException("Unknown collector entry.", nameof(entryId));
             EnsureCanOpen();
-            await OpenPageAsync(CollectorPageKeys.Main, cancellationToken);
+            ActivityUiOpenResult result = await TryOpenStartAsync(cancellationToken);
+            if (result.Status == ActivityUiOpenStatus.Unavailable)
+                await OpenMainAsync(cancellationToken);
+            else if (result.Status == ActivityUiOpenStatus.Failed)
+                throw new InvalidOperationException(result.Reason ?? "The collector start page could not be opened.");
+        }
+
+        internal UniTask<ActivityUiOpenResult> TryOpenStartAsync(CancellationToken cancellationToken) =>
+            ActivityStartPage.OpenAsync(m_Context, CollectorPageKeys.Start, this, GetOpenStartPeriod, cancellationToken);
+
+        private ActivityPeriod? GetOpenStartPeriod() =>
+            m_IsInitialized && IsOpen && IsUnlocked() ? m_Config.GetPeriod(m_Context.Clock.UtcNow) : (ActivityPeriod?)null;
+
+        internal UniTask OpenMainAsync(CancellationToken cancellationToken)
+        {
+            EnsureCanOpen();
+            return OpenPageAsync(CollectorPageKeys.Main, cancellationToken);
+        }
+
+        public UniTask OpenRulesAsync(CancellationToken cancellationToken = default)
+        {
+            EnsureCanOpen();
+            return OpenPageAsync(CollectorPageKeys.Rules, cancellationToken);
         }
 
         public CollectorSnapshot GetSnapshot()
         {
+            EnsurePeriod();
             DateTimeOffset now = m_Context?.Clock.UtcNow ?? DateTimeOffset.UtcNow;
             bool active = m_Config.IsActiveAt(now);
             bool unlocked = IsUnlocked();
-            int taskCount = m_Config.Tasks?.Count ?? 0;
+            int taskCount = m_Config.Tasks.Count;
             int activeTaskIndex = Mathf.Clamp(m_State?.currentTaskIndex ?? 0, 0, taskCount);
             bool allTasksCompleted = activeTaskIndex >= taskCount;
             int collected = GetCurrentCollectedCount(activeTaskIndex);
@@ -194,7 +237,6 @@ namespace Lokas.Activities.Collector
             for (int index = 0; index < taskCount; index++)
             {
                 CollectorTaskDefinition definition = m_Config.Tasks[index];
-                if (definition == null) continue;
                 bool claimed = m_ClaimedTiers.Contains(definition.Tier);
                 bool reached = index < activeTaskIndex;
                 bool canClaim = active && unlocked && reached && !claimed && CanGrantAll(definition.Rewards);
@@ -217,7 +259,7 @@ namespace Lokas.Activities.Collector
                 ? Mathf.Clamp01(collected / (float)required)
                 : 0f;
             return new CollectorSnapshot(m_Config, active, unlocked, displayedCollected, tasks.AsReadOnly(), current, next,
-                progress);
+                progress, m_Config.GetPeriod(now).EndUtc);
         }
 
         /// <summary>领取一个已达成的里程碑；具体经济入账由活动奖励网关负责。</summary>
@@ -235,7 +277,7 @@ namespace Lokas.Activities.Collector
             CollectorTaskSnapshot taskSnapshot = null;
             foreach (CollectorTaskSnapshot task in snapshot.Tasks)
             {
-                if (task != null && task.Tier == tier)
+                if (task.Tier == tier)
                 {
                     taskSnapshot = task;
                     break;
@@ -252,18 +294,28 @@ namespace Lokas.Activities.Collector
             foreach (RewardEntry reward in definition.Rewards)
                 items.Add(new ActivityRewardItem(reward.ResourceKey, reward.Unit, reward.RequestAmount));
 
-            ActivityRewardReceipt receipt = await m_Context.Rewards.GrantAsync(
-                new ActivityRewardRequest(grantId, m_Config.CollectorId, "profile", items), cancellationToken);
-            if (receipt.Status == ActivityRewardStatus.Granted || receipt.Status == ActivityRewardStatus.AlreadyGranted)
+            m_PendingClaims++;
+            try
             {
-                m_ClaimedTiers.Add(tier);
-                await SaveStateAsync(cancellationToken);
+                ActivityRewardReceipt receipt = await m_Context.Rewards.GrantAsync(
+                    new ActivityRewardRequest(grantId, m_Config.CollectorId, "profile", items), cancellationToken);
+                if (receipt.Status == ActivityRewardStatus.Granted || receipt.Status == ActivityRewardStatus.AlreadyGranted)
+                {
+                    m_ClaimedTiers.Add(tier);
+                    await SaveStateAsync(cancellationToken);
+                    NotifyChanged();
+                }
+                return receipt;
+            }
+            finally
+            {
+                m_PendingClaims--;
+                EnsurePeriod();
                 NotifyChanged();
             }
-            return receipt;
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
         internal string GetTestModeGameId()
         {
             foreach (string gameId in m_GameIds)
@@ -281,44 +333,84 @@ namespace Lokas.Activities.Collector
 
 #endif
 
-        /// <summary>
-        /// 测试面板批量注入通关事实时只保存和通知一次。一次模拟多局不会让首页
-        /// 每个事实都重启进度/奖励动画，也不会在同一帧创建几十条 DOTween 序列。
-        /// </summary>
-        internal void ProcessTestFacts(IReadOnlyList<ActivityLevelCompletedFact> facts)
+        private ActivityPeriod GetCurrentPeriod() => m_Config.GetPeriod(m_Context.Clock.UtcNow);
+
+        internal (long Count, long Revision) GetPendingHomeCollection()
         {
-            if (!m_IsInitialized || facts == null || facts.Count == 0) return;
-            bool accepted = false;
-            foreach (ActivityLevelCompletedFact fact in facts)
-                accepted |= ApplyLevelCompletedFact(fact);
-            if (accepted) PersistStateAndNotify();
+            EnsurePeriod();
+            return CanCollectNow() ? (m_State.pendingHomeTiles, m_HomeCollectionRevision) : default;
         }
 
-        private void OnLevelCompleted(ActivityLevelCompletedFact fact)
+        private bool CanCollectNow()
         {
-            if (ApplyLevelCompletedFact(fact)) PersistStateAndNotify();
+            if (!m_IsInitialized || m_State == null || !IsUnlocked()) return false;
+            DateTimeOffset now = m_Context.Clock.UtcNow;
+            ActivityPeriod period = m_Config.GetPeriod(now);
+            return period.Contains(now) && (!m_Config.WeeklySchedule.Enabled || m_State.periodKey == period.Key);
         }
 
-        private bool ApplyLevelCompletedFact(ActivityLevelCompletedFact fact)
+        internal async UniTask<bool> CompleteHomeCollectionAsync(long amount, long revision)
         {
-            if (!m_IsInitialized || m_State == null || fact == null || !fact.Won ||
-                !IsGameSource(fact.GameId) || !m_Config.IsActiveAt(m_Context.Clock.UtcNow)) return false;
-            int taskCount = m_Config.Tasks?.Count ?? 0;
-            if (m_State.currentTaskIndex >= taskCount) return false;
-            if (!m_ProcessedFactIds.Add(fact.FactId)) return false;
+            EnsurePeriod();
+            if (!CanCollectNow() || revision != m_HomeCollectionRevision ||
+                amount <= 0 || amount > m_State.pendingHomeTiles) return false;
 
-            CollectorTaskDefinition currentTask = m_Config.Tasks[m_State.currentTaskIndex];
-            int amount = Mathf.Max(1, m_Config.CollectionPerWin);
-            // A win can finish the current task, but overflow is intentionally discarded.
-            // The next task always starts from 0 as required by the activity rules.
-            m_State.collectedCount = Mathf.Min(currentTask.RequiredCount,
-                m_State.collectedCount + amount);
-            if (m_State.collectedCount >= currentTask.RequiredCount)
+            m_HomeCollectionRevision++;
+            m_State.pendingHomeTiles -= amount;
+            while (amount > 0 && m_State.currentTaskIndex < m_Config.Tasks.Count)
             {
+                int required = GetRequiredCount(m_State.currentTaskIndex);
+                int credited = (int)Math.Min(required - m_State.collectedCount, amount);
+                m_State.collectedCount += credited;
+                amount -= credited;
+                if (m_State.collectedCount < required) break;
                 m_State.currentTaskIndex++;
                 m_State.collectedCount = 0;
             }
+            if (m_State.currentTaskIndex >= m_Config.Tasks.Count) m_State.pendingHomeTiles = 0;
+
+            try { await SaveStateAsync(m_Context.LifetimeToken); }
+            finally { NotifyChanged(); }
             return true;
+        }
+
+        internal bool HasClaimableRewards()
+        {
+            EnsurePeriod();
+            return CanCollectNow() && m_State.currentTaskIndex > m_ClaimedTiers.Count &&
+                GetAvailableClaimCount(GetSnapshot()) > 0;
+        }
+
+        internal async UniTask<bool> ClaimReachedRewardsAsync(CancellationToken cancellationToken,
+            Func<CollectorTaskSnapshot, UniTask<ActivityRewardReceipt>> claim = null)
+        {
+            if (!HasClaimableRewards()) return false;
+            var state = m_State;
+            bool granted = false;
+            foreach (CollectorTaskSnapshot task in GetSnapshot().Tasks)
+            {
+                if (!task.CanClaim) continue;
+                EnsurePeriod();
+                if (cancellationToken.IsCancellationRequested || !ReferenceEquals(state, m_State) || !CanCollectNow())
+                    break;
+
+                ActivityRewardReceipt receipt = await (claim != null ? claim(task) : ClaimAsync(task.Tier));
+                granted |= receipt.Status == ActivityRewardStatus.Granted;
+            }
+            return granted;
+        }
+
+        internal void RecordClearedTiles(ActivityTilesClearedFact fact)
+        {
+            EnsurePeriod();
+            if (fact == null || !CanCollectNow() || !IsGameSource(fact.GameId) ||
+                !GetCurrentPeriod().Contains(fact.OccurredAtUtc) ||
+                m_State.currentTaskIndex >= m_Config.Tasks.Count ||
+                !m_ProcessedFactIds.Add(fact.FactId)) return;
+
+            long room = long.MaxValue - m_State.pendingHomeTiles;
+            m_State.pendingHomeTiles += Math.Min(room, fact.Count);
+            SaveStateAsync(m_Context.LifetimeToken).Forget(Debug.LogException);
         }
 
         private bool IsGameSource(string gameId)
@@ -362,12 +454,13 @@ namespace Lokas.Activities.Collector
                 return;
             }
 
-            int taskCount = m_Config.Tasks?.Count ?? 0;
+            int taskCount = m_Config.Tasks.Count;
             m_State.currentTaskIndex = Mathf.Clamp(m_State.currentTaskIndex, 0, taskCount);
             int required = GetRequiredCount(m_State.currentTaskIndex);
             m_State.collectedCount = required > 0
                 ? Mathf.Clamp(m_State.collectedCount, 0, required)
                 : 0;
+            m_State.pendingHomeTiles = required > 0 ? Math.Max(0, m_State.pendingHomeTiles) : 0;
             m_State.claimedTiers ??= new List<int>();
             m_State.processedFactIds ??= new List<string>();
             foreach (int tier in m_State.claimedTiers)
@@ -376,8 +469,25 @@ namespace Lokas.Activities.Collector
                 if (!string.IsNullOrWhiteSpace(factId)) m_ProcessedFactIds.Add(factId);
         }
 
+        // Old saves adopt this period without losing progress or changing existing reward receipts.
+        // Later periods reset through the module's existing reset path and get distinct grant IDs.
+        private void EnsurePeriod()
+        {
+            if (m_Context == null || m_State == null || !m_Config.WeeklySchedule.Enabled || m_PendingClaims > 0) return;
+            ActivityPeriod period = m_Config.GetPeriod(m_Context.Clock.UtcNow);
+            if (string.Equals(m_State.periodKey, period.Key, StringComparison.Ordinal)) return;
+            if (!string.IsNullOrEmpty(m_State.periodKey))
+            {
+                ResetState();
+                m_State.rewardPeriodKey = period.Key;
+            }
+            m_State.periodKey = period.Key;
+            SaveStateAsync(CancellationToken.None).Forget(Debug.LogException);
+        }
+
         private void ResetState()
         {
+            m_HomeCollectionRevision++;
             m_ClaimedTiers.Clear();
             m_ProcessedFactIds.Clear();
             m_State = new CollectorPersistedState
@@ -401,24 +511,19 @@ namespace Lokas.Activities.Collector
             await m_Context.Storage.FlushAsync(cancellationToken);
         }
 
-        private bool IsUnlocked()
+        internal bool IsUnlocked()
         {
 #if UNITY_EDITOR
-            if (m_Config.EditorAlwaysUnlocked) return true;
+            if (m_Config.EditorAlwaysUnlocked && (ServerUnlockLevel == null || !Application.isPlaying)) return true;
 #endif
-            if (m_Config.UnlockLevel <= 0) return true;
-            GameMode primaryMode = GameEntry.GameManager?.PrimaryGameMode ?? GameMode.None;
-            return GameEntry.SubGames?.Get(primaryMode)?.CurrentLevel >= m_Config.UnlockLevel;
+            return Ads.AdsServerConfig.IsPrimaryStageUnlocked(UnlockLevel);
         }
 
         private bool CanGrantAll(IReadOnlyList<RewardEntry> rewards)
         {
-            if (m_Context == null || rewards == null || rewards.Count == 0) return false;
+            if (m_Context == null || rewards.Count == 0) return false;
             foreach (RewardEntry reward in rewards)
             {
-                if (reward == null || reward.RequestAmount <= 0) return false;
-                try { reward.Validate(); }
-                catch (InvalidOperationException) { return false; }
                 if (!m_Context.Rewards.CanGrant(reward.ResourceKey, "profile")) return false;
             }
             return true;
@@ -426,10 +531,10 @@ namespace Lokas.Activities.Collector
 
         private int GetAvailableClaimCount(CollectorSnapshot snapshot)
         {
-            if (snapshot == null || !snapshot.IsActive || !snapshot.IsUnlocked) return 0;
+            if (!snapshot.IsActive || !snapshot.IsUnlocked) return 0;
             int count = 0;
             foreach (CollectorTaskSnapshot task in snapshot.Tasks)
-                if (task != null && task.CanClaim) count++;
+                if (task.CanClaim) count++;
             return count;
         }
 
@@ -442,15 +547,7 @@ namespace Lokas.Activities.Collector
 
         private int GetRequiredCount(int taskIndex)
         {
-            if (taskIndex < 0 || m_Config.Tasks == null || taskIndex >= m_Config.Tasks.Count) return 0;
-            CollectorTaskDefinition task = m_Config.Tasks[taskIndex];
-            return task == null ? 0 : task.RequiredCount;
-        }
-
-        private void PersistStateAndNotify()
-        {
-            SaveStateAsync(m_Context.LifetimeToken).Forget(Debug.LogException);
-            NotifyChanged();
+            return taskIndex == m_Config.Tasks.Count ? 0 : m_Config.Tasks[taskIndex].RequiredCount;
         }
 
         private async UniTask OpenPageAsync(string pageKey, CancellationToken cancellationToken)
@@ -464,14 +561,14 @@ namespace Lokas.Activities.Collector
         private void EnsureCanOpen()
         {
             if (!m_IsInitialized) throw new InvalidOperationException("Collector is not initialized.");
-            if (!m_Config.IsActiveAt(m_Context.Clock.UtcNow)) throw new InvalidOperationException("Collector is not active.");
-            if (!IsUnlocked()) throw new InvalidOperationException($"Collector unlocks at level {m_Config.UnlockLevel}.");
+            if (!IsOpen) throw new InvalidOperationException("Collector is not active.");
+            if (!IsUnlocked()) throw new InvalidOperationException($"Collector unlocks at level {UnlockLevel}.");
         }
 
         private string BuildGrantId(int tier) =>
-            string.Concat(Id, "/", m_Config.CollectorId, "/tier/", tier.ToString(CultureInfo.InvariantCulture));
+            string.Concat(Id, "/", m_Config.CollectorId, "/tier/", tier.ToString(CultureInfo.InvariantCulture), ActivityWeeklySchedule.GrantSuffix(m_State?.rewardPeriodKey));
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
         private void RegisterTestModeModule()
         {
             if (GameEntry.TestMode == null || m_TestModeModule != null) return;

@@ -31,6 +31,14 @@ namespace Lokas
         public ActivityModuleCatalogConfig InstalledCatalog { get; private set; }
 
         private bool m_IsGameEntryHost;
+        private float m_NextScheduleCheck;
+
+        private void Update()
+        {
+            if (Host == null || Time.unscaledTime < m_NextScheduleCheck) return;
+            m_NextScheduleCheck = Time.unscaledTime + 1f;
+            Host.RefreshScheduledEntries();
+        }
 
         // protected override void Awake()
         // {
@@ -56,6 +64,8 @@ namespace Lokas
             IActivityRewardReceiver receiver = CreateRewardReceiver();
             Host = new ActivityModuleHost("local", new LocalActivityServicesFactory(storage, facts,
                 rewardReceiver: _ => receiver), Debug.LogException);
+            // 由 GameEntry 初始化的组件拥有该宿主，退出时必须执行现有清理流程。
+            m_IsGameEntryHost = true;
         }
 
         /// <summary>由预加载流程调用；公共层只读取定义，不引用任何具体活动类型。</summary>

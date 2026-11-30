@@ -19,6 +19,42 @@ namespace Lokas.Editor
             public string metaHash;
             public bool folder;
         }
+        // Unity on macOS emits platform-specific tar metadata. Normalize only our own fresh export.
+        // Imported archives still go through the original strict GUID/member checks.
+        internal static void NormalizeMacExport(string package)
+        {
+            string normalized = package + ".tmp";
+            try
+            {
+                using (var source = new GZipStream(File.OpenRead(package), CompressionMode.Decompress))
+                using (var output = new GZipStream(File.Create(normalized), CompressionMode.Compress))
+                {
+                    byte[] header = new byte[512], buffer = new byte[65536];
+                    while (ReadBlock(source, header) && header.Any(value => value != 0))
+                    {
+                        ValidateHeader(header);
+                        string name = Text(header, 0, 100).TrimEnd('/');
+                        char type = (char)header[156];
+                        long size = Convert.ToInt64(Text(header, 124, 12).Trim(), 8);
+                        bool metadata = type == 'x' || (name == "." && type == '5') ||
+                            Path.GetFileName(name).StartsWith("._", StringComparison.Ordinal);
+                        if (!metadata) output.Write(header, 0, header.Length);
+                        long remaining = (size + 511) / 512 * 512;
+                        while (remaining > 0)
+                        {
+                            int read = source.Read(buffer, 0, (int)Math.Min(remaining, buffer.Length));
+                            if (read == 0) throw new EndOfStreamException();
+                            if (!metadata) output.Write(buffer, 0, read);
+                            remaining -= read;
+                        }
+                    }
+                    output.Write(new byte[1024], 0, 1024);
+                }
+                File.Replace(normalized, package, null);
+            }
+            finally { if (File.Exists(normalized)) File.Delete(normalized); }
+        }
+
         public static SamplePackageFile[] Inspect(string package, SamplePackageManifest manifest)
         {
             var entries = new Dictionary<string, Entry>(StringComparer.Ordinal);

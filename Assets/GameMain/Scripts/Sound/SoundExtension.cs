@@ -88,8 +88,9 @@ namespace Lokas
         /// <returns></returns>
         public static int? PlayUISound(this SoundComponent soundComponent, int uiSoundId, object userData = null)
         {
-            IDataTable<DRSound> dtUISound = GameEntry.DataTable.GetDataTable<DRSound>();
-            DRSound drUISound = dtUISound.GetDataRow(uiSoundId);
+            if (soundComponent == null) return null;
+            IDataTable<DRSound> dtUISound = GameEntry.DataTable?.GetDataTable<DRSound>();
+            DRSound drUISound = dtUISound?.GetDataRow(uiSoundId);
             if (drUISound == null)
             {
                 Log.Warning("Can not load UI sound '{0}' from data table.", uiSoundId.ToString());

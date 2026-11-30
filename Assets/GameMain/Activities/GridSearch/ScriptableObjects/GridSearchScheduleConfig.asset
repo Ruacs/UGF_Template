@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ec33b60f6e38a84a8270189072b86ed, type: 3}
+  m_Name: GridSearchScheduleConfig
+  m_EditorClassIdentifier: 
+  m_EventId: 1
+  m_StartUtcUnixSeconds: 1793462400
+  m_EndUtcUnixSeconds: 1796054400
+  m_WeeklySchedule:
+    Enabled: 1
+    Windows:
+    - StartDay: 0
+      StartSecond: 0
+      EndDay: 4
+      EndSecond: 0
+      IncludeEndSecond: 0
+  m_ContentSelection:
+    Enabled: 1
+    Rules:
+    - MinStageLevel: 1
+      MaxStageLevel: 100
+      EventIds: 01000000
+    - MinStageLevel: 101
+      MaxStageLevel: -1
+      EventIds: 02000000

@@ -9,6 +9,16 @@ namespace Lokas
         private bool m_startGame = false;
         private int m_NextGameSceneId;
 
+        private bool m_ShopEntrancePlayed;
+        internal float ShopScrollPosition { get; set; } = -1f;
+
+        internal bool TryConsumeShopEntrance()
+        {
+            if (m_ShopEntrancePlayed) return false;
+            m_ShopEntrancePlayed = true;
+            return true;
+        }
+
         private MainUIPanel m_mainUIPanel;
 
 
@@ -24,6 +34,8 @@ namespace Lokas
             GameEntry.UI.OpenUIForm(UIFormId.MainUIPanel, this);
 
             m_startGame = false;
+            m_ShopEntrancePlayed = false;
+            ShopScrollPosition = -1f;
             m_NextGameSceneId = 0;
 
         }

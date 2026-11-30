@@ -1,4 +1,14 @@
 {
+    "files.associations": {
+        "**/Assets/GameMain/DataTables/**/*.txt": "tsv"
+    },
+    "rainbow_csv.virtual_alignment_mode": "always",
+    "rainbow_csv.virtual_alignment_char": "space",
+    "rainbow_csv.double_width_alignment": true,
+    "[tsv]": {
+        "editor.fontFamily": "'Hiragino Sans GB', 'Hiragino Sans', monospace",
+        "editor.fontLigatures": "'hwid'"
+    },
     "files.exclude": {
         "**/.DS_Store": true,
         "**/.git": true,
@@ -51,5 +61,5 @@
         "temp/": true,
         "Temp/": true
     },
-    "dotnet.defaultSolution": "GF_Template.sln"
+    "dotnet.defaultSolution": "UGF_Template.sln"
 }

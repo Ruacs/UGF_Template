@@ -15,7 +15,7 @@ namespace Lokas.Activities.WinStreak.Editor
     public static class WinStreakAssetInstaller
     {
         private const string RootPath = "Assets/GameMain/Activities/WinStreak";
-        private const string ConfigPath = RootPath + "/ScriptableObjects/Config/HexaWinStreak202609.asset";
+        private const string ConfigPath = RootPath + "/ScriptableObjects/Config/WinStreakDefault.asset";
         private const string DefinitionPath = RootPath + "/ScriptableObjects/Registry/WinStreakActivityDefinition.asset";
         private const string RewardBundlesPath = RootPath + "/ScriptableObjects/Rewards/Event2";
         private const string UiPath = RootPath + "/UI";
@@ -24,7 +24,7 @@ namespace Lokas.Activities.WinStreak.Editor
         private const string UiFormTextPath = "Assets/GameMain/DataTables/UIForm.txt";
         private const string UiPanelTemplatePath = "Assets/GameMain/UI/Template/UIPanel_Template.prefab";
         private const string PopupTemplatePath = "Assets/GameMain/UI/Template/PopupUIPanel_Template.prefab";
-        private const string SharedRewardPath = "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Rewards/Definitions";
+        private const string SharedRewardPath = "Assets/GameMain/ScriptableObjects/Reward/Definitions";
         private const string SharedChestPath = "Assets/GameMain/ScriptableObjects/Reward/Chests";
 
         private const int StartUiFormId = UIFormIdRanges.WinStreakStartPage;
@@ -57,11 +57,11 @@ namespace Lokas.Activities.WinStreak.Editor
             EnsureFolder(UiPath);
             ConfigureUiTextures();
 
-            RewardDefinitionSO money = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/currency_money.asset");
-            RewardDefinitionSO life = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/effect_unlimited_life.asset");
-            RewardDefinitionSO hammer = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/game_hammer.asset");
-            RewardDefinitionSO drill = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/game_drill.asset");
-            RewardDefinitionSO bomb = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/game_bomb.asset");
+            RewardDefinitionSO money = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/Common_Coins.asset");
+            RewardDefinitionSO life = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/Common_Power.asset");
+            RewardDefinitionSO hammer = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/HexaAway_Hammer.asset");
+            RewardDefinitionSO drill = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/HexaAway_Drill.asset");
+            RewardDefinitionSO bomb = RequiredAsset<RewardDefinitionSO>(SharedRewardPath + "/HexaAway_TNT.asset");
             RewardChestStyleSO commonChest = RequiredAsset<RewardChestStyleSO>(SharedChestPath + "/Chest_Common.asset");
             RewardChestStyleSO rareChest = RequiredAsset<RewardChestStyleSO>(SharedChestPath + "/Chest_Rare.asset");
             RewardChestStyleSO epicChest = RequiredAsset<RewardChestStyleSO>(SharedChestPath + "/Chest_Epic.asset");
@@ -109,7 +109,7 @@ namespace Lokas.Activities.WinStreak.Editor
                 config.SetInstallationData(
                     eventId: 2,
                     streakId: "hexa_win_streak_event_2_202609",
-                    displayName: "HEXA STREAK",
+                    displayName: "Win Streak",
                     entryLabel: "STREAK",
                     startUtcUnixSeconds: 1788393600,
                     endUtcUnixSeconds: 1790812800,
@@ -140,7 +140,7 @@ namespace Lokas.Activities.WinStreak.Editor
             WinStreakPrefabLayoutBuilder.EnsureAllLayouts();
 
             WinStreakActivityDefinition definition = LoadOrCreate<WinStreakActivityDefinition>(DefinitionPath, out _);
-            definition.SetInstallationData(config, new[] { GameMode.Game.ToString() }, pages);
+            definition.SetInstallationData(config, new[] { GameMode.HexaAway.ToString() }, pages);
             EditorUtility.SetDirty(definition);
 
             ActivityModuleCatalogConfig catalog = RequiredAsset<ActivityModuleCatalogConfig>(CatalogPath);
@@ -191,7 +191,7 @@ namespace Lokas.Activities.WinStreak.Editor
             WinStreakRewardDefinition bundle = LoadOrCreate<WinStreakRewardDefinition>(
                 RewardBundlesPath + "/" + fileName + ".asset", out _);
             EnsureConfigId(bundle, ref nextConfigId);
-            bundle.ConfigureEntries(entries, entries != null && entries.Length > 1 ? chestStyle : null);
+            bundle.ConfigureEntries(entries, chestStyle);
             EditorUtility.SetDirty(bundle);
             return bundle;
         }
@@ -289,11 +289,13 @@ namespace Lokas.Activities.WinStreak.Editor
             foreach (string path in paths)
             {
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter importer)) continue;
+                SpriteImportMode spriteMode = path.EndsWith("/Atlas_WinStreak.png", StringComparison.Ordinal)
+                    ? SpriteImportMode.Multiple : SpriteImportMode.Single;
                 bool changed = importer.textureType != TextureImporterType.Sprite ||
-                    importer.spriteImportMode != SpriteImportMode.Single;
+                    importer.spriteImportMode != spriteMode;
                 if (!changed) continue;
                 importer.textureType = TextureImporterType.Sprite;
-                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spriteImportMode = spriteMode;
                 importer.alphaIsTransparency = true;
                 importer.mipmapEnabled = false;
                 importer.SaveAndReimport();

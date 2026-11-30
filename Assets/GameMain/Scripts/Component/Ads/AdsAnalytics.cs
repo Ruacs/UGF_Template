@@ -23,7 +23,7 @@ namespace Ads
         {
             if (showAd)
             {
-                YzAdComponent.YzUtils.adManager.showIntersititialAd(YzAdComponent.YzAdLocation.Over);
+                YzAdComponent.YzUtils.adManager?.showIntersititialAd(YzAdComponent.YzAdLocation.Over);
             }
         }
 

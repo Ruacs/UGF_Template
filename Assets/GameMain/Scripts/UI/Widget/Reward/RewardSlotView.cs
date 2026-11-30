@@ -9,9 +9,13 @@ namespace Lokas
     {
         [SerializeField] private RewardItemView m_ItemView;
         [SerializeField] private RewardChestView m_ChestView;
+        private RewardDataSO m_Bundle;
+
+        internal RewardItemView SingleItemView => m_ItemView;
 
         public void Bind(RewardDataSO bundle)
         {
+            m_Bundle = bundle;
             if (m_ChestView != null) m_ChestView.HidePreview();
             SetActive(m_ItemView, false);
             SetActive(m_ChestView, false);
@@ -36,6 +40,14 @@ namespace Lokas
             {
                 Debug.LogError(error.Message, bundle);
             }
+        }
+
+        public void RefreshLocalization()
+        {
+            if (m_Bundle == null) return;
+            var items = RewardPresentation.Build(m_Bundle);
+            if (items.Count == 1 && m_ItemView != null) m_ItemView.Bind(items[0]);
+            else if (items.Count > 1 && m_ChestView != null) m_ChestView.RefreshPresentation(items);
         }
 
         private static void SetActive(Component component, bool active)

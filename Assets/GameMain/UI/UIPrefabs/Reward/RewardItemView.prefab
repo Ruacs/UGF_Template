@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 86938179663946380, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
       propertyPath: _styleKey
-      value: Outline_Black
+      value: Number_Reward_OutlineBrown
       objectReference: {fileID: 0}
     - target: {fileID: 1685811079024703278, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
       propertyPath: m_AnchorMax.x
@@ -118,19 +118,31 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4935610954226950454, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
       propertyPath: m_text
-      value: 1000
+      value: x1000
       objectReference: {fileID: 0}
     - target: {fileID: 4935610954226950454, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
       propertyPath: m_fontSize
-      value: 28
+      value: 24.85
       objectReference: {fileID: 0}
+    - target: {fileID: 4935610954226950454, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 978f2278ad43fa448bb642ea98daa933, type: 2}
     - target: {fileID: 4935610954226950454, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
       propertyPath: m_fontSizeMax
       value: 28
       objectReference: {fileID: 0}
     - target: {fileID: 4935610954226950454, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 3424247439872810084, guid: 978f2278ad43fa448bb642ea98daa933, type: 2}
+    - target: {fileID: 4935610954226950454, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
       propertyPath: m_HorizontalAlignment
       value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4935610954226950454, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6622857720036875139, guid: 816ee01957bfc184d87600e5417581f1, type: 3}
       propertyPath: m_Pivot.x

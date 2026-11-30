@@ -1,11 +1,9 @@
-﻿using UnityGameFramework.Runtime.RedDot;
 using GameEntry = Lokas.GameEntry;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using GF_Mahjong.RedDot;
 
-namespace GF_Mahjong.UI
+namespace Lokas
 {
     public enum RedDotDisplayType
     {
@@ -69,7 +67,7 @@ namespace GF_Mahjong.UI
             get => GetResolvedPath();
             set
             {
-                if (m_Path == value)
+                if (m_Path == value && m_ConfigDatabase == null)
                     return;
 
                 Unsubscribe();
@@ -113,6 +111,15 @@ namespace GF_Mahjong.UI
             AutoBindReferences();
         }
 
+        private RedDotComponent m_Source;
+
+        private void Update()
+        {
+            if (m_Source == GameEntry.RedDot) return;
+            Subscribe();
+            Refresh();
+        }
+
         private void OnEnable()
         {
             Subscribe();
@@ -130,7 +137,11 @@ namespace GF_Mahjong.UI
             if (m_RedDotRoot == null || GameEntry.RedDot == null || string.IsNullOrWhiteSpace(path))
                 return;
 
-            int count = GameEntry.RedDot.GetCount(path);
+            DisplayCount(GameEntry.RedDot.GetCount(path));
+        }
+
+        internal void DisplayCount(int count)
+        {
             bool active = count > 0;
             bool rootActive = m_HideWhenZero ? active : true;
             bool rootIsBinderObject = m_RedDotRoot == gameObject;
@@ -149,24 +160,22 @@ namespace GF_Mahjong.UI
 
         private void Subscribe()
         {
-            if (GameEntry.RedDot == null)
-                return;
-
-            GameEntry.RedDot.Changed -= OnRedDotChanged;
-            GameEntry.RedDot.Changed += OnRedDotChanged;
+            Unsubscribe();
+            if (!isActiveAndEnabled) return;
+            m_Source = GameEntry.RedDot;
+            if (m_Source != null) m_Source.Changed += OnRedDotChanged;
         }
 
         private void Unsubscribe()
         {
-            if (GameEntry.RedDot == null)
-                return;
-
-            GameEntry.RedDot.Changed -= OnRedDotChanged;
+            if (m_Source != null) m_Source.Changed -= OnRedDotChanged;
+            m_Source = null;
         }
 
         private void OnRedDotChanged(RedDotChange change)
         {
-            if (change.Path == GetResolvedPath())
+            string path = GetResolvedPath();
+            if (!string.IsNullOrWhiteSpace(path) && change.Path == RedDotTree.NormalizePath(path))
                 Refresh();
         }
 
@@ -282,9 +291,9 @@ namespace GF_Mahjong.UI
                 m_CountRoot = FindChildGameObject("Count", "Num", "Number", "Text");
             if (m_CountBackground == null)
                 m_CountBackground = FindChildGameObject("Bg", "BG", "Background", "Num_bg", "CountBg");
-            if (m_CountText == null)
+            if (m_DisplayType != RedDotDisplayType.DotOnly && m_CountText == null)
                 m_CountText = GetComponentInChildren<Text>(true);
-            if (m_TMPCountText == null)
+            if (m_DisplayType != RedDotDisplayType.DotOnly && m_TMPCountText == null)
                 m_TMPCountText = GetComponentInChildren<TextMeshProUGUI>(true);
         }
 
@@ -342,8 +351,6 @@ namespace GF_Mahjong.UI
             ApplyDisplayObjects(showDot, showCount, showBackground);
             if (showCount)
                 SetCountText(FormatCount(m_MaxDisplayCount + 1));
-            else
-                SetCountText(string.Empty);
         }
 
         private void OnValidate()

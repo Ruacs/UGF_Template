@@ -14,20 +14,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_ModuleId: season_pass
   m_GameIds:
-  - Game
+  - HexaAway
   m_Pages:
   - m_PageKey: main
     m_UIFormId: 300
     m_AssetName: SeasonPassMainPanel
     m_PrefabAssetPath: Assets/GameMain/Activities/SeasonPass/UI/SeasonPassMainPanel.prefab
+    m_AssetNameAliases: []
   - m_PageKey: rules
     m_UIFormId: 301
     m_AssetName: SeasonPassRulesPanel
     m_PrefabAssetPath: Assets/GameMain/Activities/SeasonPass/UI/SeasonPassRulesPanel.prefab
+    m_AssetNameAliases: []
   - m_PageKey: gold_pass_purchase
     m_UIFormId: 302
     m_AssetName: SeasonPassGoldPassPurchasePanel
     m_PrefabAssetPath: Assets/GameMain/Activities/SeasonPass/UI/SeasonPassGoldPassPurchasePanel.prefab
-    m_AssetNameAliases:
-    - SeasonPassRewardPanel
+    m_AssetNameAliases: []
+  - m_PageKey: start
+    m_UIFormId: 303
+    m_AssetName: SeasonPassStartUIPanel
+    m_PrefabAssetPath: Assets/GameMain/Activities/SeasonPass/UI/SeasonPassStartUIPanel.prefab
+    m_AssetNameAliases: []
+  - m_PageKey: end
+    m_UIFormId: 304
+    m_AssetName: SeasonPassEndUIPanel
+    m_PrefabAssetPath: Assets/GameMain/Activities/SeasonPass/UI/SeasonPassEndUIPanel.prefab
+    m_AssetNameAliases: []
   m_Config: {fileID: 11400000, guid: e0d29d6a916d8874589f250b61fa90ec, type: 2}

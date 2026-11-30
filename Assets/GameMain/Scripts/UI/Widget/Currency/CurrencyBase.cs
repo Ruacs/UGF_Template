@@ -16,9 +16,9 @@ public abstract class CurrencyBase: MonoBehaviour,ICurrency
 
     protected virtual void Awake()
     {
-        rt_icon = transform.Find("Icon").GetComponent<RectTransform>();
-        tmp_Amount = transform.Find("Amount").GetComponent<TMP_Text>();
-        Icon = rt_icon.GetComponent<Image>().sprite;
+        if (rt_icon == null) rt_icon = transform.Find("Icon")?.GetComponent<RectTransform>();
+        if (tmp_Amount == null) tmp_Amount = transform.Find("Amount")?.GetComponent<TMP_Text>();
+        if (rt_icon != null) Icon = rt_icon.GetComponent<Image>()?.sprite;
     }
 
     public abstract void Refresh();

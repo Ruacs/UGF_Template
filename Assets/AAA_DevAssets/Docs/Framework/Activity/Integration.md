@@ -140,7 +140,7 @@ context.GameFacts.Subscribe<ActivityLevelCompletedFact>(fact =>
 - 不同模块/代次的关闭请求会被忽略。取消后才完成的开页，会在返回取消前关闭它返回的旧页面句柄。
 - 项目传入的 UI 适配器必须按 scope 独立创建，`CloseAllAsync()` 必须处理已打开以及仍在加载的页面；不能将一个跨模块关闭器直接共享给所有上下文。
 - `GameFrameworkActivityUI` 将活动页面键解析为 Catalog 声明的 UIForm ID，并通过 `ActivityPageRegistry` 给 `AssetUtility` 提供模块内 Prefab 路径。它只关闭自己的 ModuleId + Generation + GF SerialId 页面实例。
-- 活动页面按 `UIFormIdRanges` 分区，每个活动预留 20 个号：Season Pass 300–319、Race 320–339、Collector 340–359、Win Streak 360–379、Mining 380–399、Galaxy Challenge 400–419。现有通行证三页使用 300–302；后续页面只能在本活动区间内追加，不能占用示例或其他活动区间。变更页面名后通过安装入口同步 `UIForm.txt`、`UIForm.bytes` 和 `UIFormId.cs`。
+- 活动页面按 `UIFormIdRanges` 分区，每个活动预留 20 个号：Season Pass 300–319、Race 320–339、Collector 340–359、Win Streak 360–379、GridSearch 380–399、Galaxy Challenge 400–419。现有通行证三页使用 300–302；后续页面只能在本活动区间内追加，不能占用示例或其他活动区间。变更页面名后通过安装入口同步 `UIForm.txt`、`UIForm.bytes` 和 `UIFormId.cs`。
 - 通行证页面视觉由 `Activities/SeasonPass/UI/` 的设计师 Prefab 持有。绑定约定见 [通行证 UI Prefab 接口](../../../../GameMain/Activities/SeasonPass/Docs/UIPrefabContract.md)。
 
 ## 7. 各活动自己的业务服务与奖励

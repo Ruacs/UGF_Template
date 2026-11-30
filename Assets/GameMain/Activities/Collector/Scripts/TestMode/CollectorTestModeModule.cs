@@ -1,6 +1,5 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using Cysharp.Threading.Tasks;
 using Lokas;
@@ -11,7 +10,7 @@ namespace Lokas.Activities.Collector
     /// <summary>Collector 专属测试页：模拟目标游戏通关事实，验证首页与任务列表刷新。</summary>
     public sealed class CollectorTestModeModule : ITestModeModule
     {
-        private const int MaxSimulatedWins = 99;
+        private const int MaxSimulatedTiles = 999;
 
         private readonly CollectorActivityModule m_Collector;
         private readonly string m_SessionId = "collector-debug-" + Guid.NewGuid().ToString("N");
@@ -23,35 +22,35 @@ namespace Lokas.Activities.Collector
         }
 
         public string OwnerId => CollectorActivityModule.Id;
-        public string PageName => "Collector";
+        public string PageName => "收集活动";
         public string ModuleName => "Progress";
         public int Order => 105;
 
         public void Build(TestModePage page, TestModeModuleContext context)
         {
             page.AddItem<TestModeInfoItem>("CollectorProgress")
-                .SetLabel("Collector Progress")
+                .SetLabel("收集进度")
                 .SetValueGetter(() => FormatProgress(m_Collector.GetSnapshot()));
 
-            TestModeIntStepperItem wins = page.AddItem<TestModeIntStepperItem>("SimulateWinCount");
-            wins.SetLabel("Wins To Simulate")
-                .SetRange(1, MaxSimulatedWins)
-                .SetValue(1)
+            TestModeIntStepperItem tiles = page.AddItem<TestModeIntStepperItem>("SimulateTileCount");
+            tiles.SetLabel("模拟本局消除数量")
+                .SetRange(1, MaxSimulatedTiles)
+                .SetValue(10)
                 .SetNotifyOnStepButtonOrInputEnd(true);
 
-            TestModeButtonItem simulateWins = page.AddItem<TestModeButtonItem>("SimulateWins")
-                .SetLabel("Collector Progress")
-                .SetButtonText("Simulate +1 Win")
-                .OnClick(() => SimulateWins(wins.Value, context));
-            wins.OnValueChanged(value => simulateWins.SetButtonText($"Simulate +{value} Win"));
+            TestModeButtonItem simulate = page.AddItem<TestModeButtonItem>("SimulateTileCollection")
+                .SetLabel("收集进度")
+                .SetButtonText("模拟消除 10 个")
+                .OnClick(() => SimulateCollection(tiles.Value, context));
+            tiles.OnValueChanged(value => simulate.SetButtonText($"模拟消除 {value} 个"));
 
             page.AddItem<TestModeButtonItem>("ResetCollectorData")
-                .SetLabel("Collector Data")
-                .SetButtonText("Reset Collector Data")
+                .SetLabel("收集器数据")
+                .SetButtonText("重置收集器数据")
                 .OnClick(() => ResetCollectorData(context));
         }
 
-        private void SimulateWins(int count, TestModeModuleContext context)
+        private void SimulateCollection(int count, TestModeModuleContext context)
         {
             if (!IsActive(context)) return;
 
@@ -65,19 +64,12 @@ namespace Lokas.Activities.Collector
             GameMode gameMode = GameEntry.GameManager?.PrimaryGameMode ?? GameMode.None;
             string levelId = (GameEntry.SubGames?.Get(gameMode)?.CurrentLevel ?? 0)
                 .ToString(CultureInfo.InvariantCulture);
-            int amount = Mathf.Clamp(count, 1, MaxSimulatedWins);
-            var facts = new List<ActivityLevelCompletedFact>(amount);
-            for (int index = 0; index < amount; index++)
-            {
-                long sequence = ++m_Sequence;
-                string factId = string.Concat(m_SessionId, ":", sequence.ToString(CultureInfo.InvariantCulture));
-                facts.Add(new ActivityLevelCompletedFact(factId, gameId, m_SessionId, sequence,
-                    DateTimeOffset.UtcNow, levelId, won: true));
-            }
-            // Apply the whole test batch through the module so it persists and notifies once.
-            // Firing one framework event per simulated win made the home widget restart its
-            // tweens for every item and caused visible stutter in the test panel.
-            m_Collector.ProcessTestFacts(facts);
+            long sequence = ++m_Sequence;
+            string factId = string.Concat(m_SessionId, ":", sequence.ToString(CultureInfo.InvariantCulture));
+            var completion = new ActivityLevelCompletedFact(factId, gameId, m_SessionId, sequence,
+                DateTimeOffset.UtcNow, levelId, won: true);
+            m_Collector.RecordClearedTiles(new ActivityTilesClearedFact(completion,
+                Mathf.Clamp(count, 1, MaxSimulatedTiles)));
             context.RequestRefresh();
         }
 

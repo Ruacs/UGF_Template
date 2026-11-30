@@ -35,6 +35,7 @@ namespace Lokas
             if (m_icon != null)
             {
                 m_icon.sprite = data?.Icon;
+
                 m_icon.enabled = data?.Icon != null;
             }
             if (m_content != null) m_content.text = data?.Text ?? string.Empty;
@@ -46,9 +47,17 @@ namespace Lokas
             m_icon.enabled = icon != null;
             if (IsSetNativeSize)
             {
-                m_icon.SetNativeSize();
+
             }
 
+        }
+
+        public void Bind(RewardItemViewData data, Vector2 iconSize)
+        {
+            Bind(data);
+            if (m_icon == null) return;
+            m_icon.rectTransform.sizeDelta = iconSize;
+            m_icon.preserveAspect = true;
         }
 
 

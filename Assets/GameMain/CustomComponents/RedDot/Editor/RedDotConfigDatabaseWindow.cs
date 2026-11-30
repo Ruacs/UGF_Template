@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
-using GF_Mahjong.RedDot;
 using UnityEditor;
 using UnityEngine;
-using UnityGameFramework.Runtime.RedDot;
 
-public sealed class RedDotConfigDatabaseWindow : EditorWindow
+namespace Lokas.Editor
+{
+public sealed class RedDotConfigDatabaseWindow : UnityEditor.EditorWindow
 {
     private RedDotConfigDatabase m_Database;
     private SerializedObject m_SerializedDatabase;
@@ -258,7 +258,7 @@ public sealed class RedDotConfigDatabaseWindow : EditorWindow
         builder.AppendLine("// Edit RedDotConfigDatabase.asset, then click Write RedDotPath.cs.");
         builder.AppendLine("// </auto-generated>");
         builder.AppendLine();
-        builder.AppendLine("namespace GF_Mahjong.RedDot");
+        builder.AppendLine("namespace Lokas");
         builder.AppendLine("{");
         builder.AppendLine("    public static class RedDotPath");
         builder.AppendLine("    {");
@@ -296,4 +296,6 @@ public sealed class RedDotConfigDatabaseWindow : EditorWindow
     }
 
     private static string RedDotPathFilePath => "Assets/GameMain/CustomComponents/RedDot/Core/RedDotPath.cs";
+}
+
 }

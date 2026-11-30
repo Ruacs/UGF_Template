@@ -17,10 +17,9 @@ namespace Lokas.Activities.Race.Editor
     public static class RaceAssetInstaller
     {
         private const string RootPath = "Assets/GameMain/Activities/Race";
-        private const string ConfigPath = RootPath + "/ScriptableObjects/Config/HexaRace202609.asset";
+        private const string ConfigPath = RootPath + "/ScriptableObjects/Config/RaceDefault.asset";
         private const string DefinitionPath = RootPath + "/ScriptableObjects/Registry/RaceActivityDefinition.asset";
-        private const string RewardDefinitionsPath = RootPath + "/ScriptableObjects/Rewards/Definitions";
-        private const string RewardBundlesPath = RootPath + "/ScriptableObjects/Rewards/HexaRace202609";
+        private const string RewardBundlesPath = RootPath + "/ScriptableObjects/Rewards/RaceDefault";
         private const string UiPath = RootPath + "/UI";
         private const string UiPanelTemplatePath = "Assets/GameMain/UI/Template/UIPanel_Template.prefab";
         private const string PopupTemplatePath = "Assets/GameMain/UI/Template/PopupUIPanel_Template.prefab";
@@ -47,12 +46,12 @@ namespace Lokas.Activities.Race.Editor
         {
             EnsureFolder(RootPath + "/ScriptableObjects/Config");
             EnsureFolder(RootPath + "/ScriptableObjects/Registry");
-            EnsureFolder(RewardDefinitionsPath);
             EnsureFolder(RewardBundlesPath);
             EnsureFolder(UiPath);
 
-            RewardDefinitionSO money = LoadOrCreateRewardDefinition(RewardDefinitionsPath + "/currency_money.asset",
-                "common", "currency.money", "金币", RewardResourceKind.Currency);
+            RewardDefinitionSO money = AssetDatabase.LoadAssetAtPath<RewardDefinitionSO>(
+                "Assets/GameMain/ScriptableObjects/Reward/Definitions/Common_Coins.asset");
+            if (money == null) throw new InvalidOperationException("Missing common coin reward definition.");
             RaceRewardDefinition first = LoadOrCreateBundle(RewardBundlesPath + "/Rank_01.asset", money, 500);
             RaceRewardDefinition second = LoadOrCreateBundle(RewardBundlesPath + "/Rank_02.asset", money, 300);
             RaceRewardDefinition thirdToFifth = LoadOrCreateBundle(RewardBundlesPath + "/Rank_03_05.asset", money, 150);
@@ -62,7 +61,7 @@ namespace Lokas.Activities.Race.Editor
             {
                 config.SetInstallationData(
                     "hexa_race_202609",
-                    "HEXA RACE",
+                    "Race",
                     "RACE",
                     1788220800,
                     1798761599,
@@ -75,7 +74,7 @@ namespace Lokas.Activities.Race.Editor
                     {
                         new RaceRankRewardDefinition("冠军奖励", 1, 1, first),
                         new RaceRankRewardDefinition("亚军奖励", 2, 2, second),
-                        new RaceRankRewardDefinition("完赛奖励", 3, 5, thirdToFifth)
+                        new RaceRankRewardDefinition("季军奖励", 3, 3, thirdToFifth)
                     });
                 EditorUtility.SetDirty(config);
             }
@@ -84,14 +83,16 @@ namespace Lokas.Activities.Race.Editor
             {
                 new ActivityPageDefinition(RacePageKeys.Start, UIFormIdRanges.RaceStartPage, "RaceStartUIPanel", UiPath + "/RaceStartUIPanel.prefab"),
                 new ActivityPageDefinition(RacePageKeys.Main, UIFormIdRanges.RaceMain, "RaceMainUIPanel", UiPath + "/RaceMainUIPanel.prefab"),
-                new ActivityPageDefinition(RacePageKeys.Details, UIFormIdRanges.RaceDetails, "RaceDetailUIPanel", UiPath + "/RaceDetailUIPanel.prefab")
+                new ActivityPageDefinition(RacePageKeys.Details, UIFormIdRanges.RaceDetails, "RaceDetailUIPanel", UiPath + "/RaceDetailUIPanel.prefab"),
+                new ActivityPageDefinition(RacePageKeys.Result, UIFormIdRanges.RaceResult, "RaceResultUIPanel", UiPath + "/RaceResultUIPanel.prefab")
             };
             EnsurePagePrefab<RaceStartUIPanel>(pages[0].PrefabAssetPath, PopupTemplatePath);
             EnsurePagePrefab<RaceMainUIPanel>(pages[1].PrefabAssetPath, UiPanelTemplatePath);
             EnsurePagePrefab<RaceDetailUIPanel>(pages[2].PrefabAssetPath, PopupTemplatePath);
+            EnsurePagePrefab<RaceResultUIPanel>(pages[3].PrefabAssetPath, PopupTemplatePath);
 
             RaceActivityDefinition definition = LoadOrCreate<RaceActivityDefinition>(DefinitionPath, out _);
-            definition.SetInstallationData(config, new[] { GameMode.Game.ToString() }, pages);
+            definition.SetInstallationData(config, new[] { GameMode.HexaAway.ToString() }, pages);
             EditorUtility.SetDirty(definition);
 
             ActivityModuleCatalogConfig catalog = LoadOrCreate<ActivityModuleCatalogConfig>(CatalogPath, out _);
@@ -103,15 +104,16 @@ namespace Lokas.Activities.Race.Editor
             EnsureUiFormRows(
                 new UiFormRow(UIFormIdRanges.RaceStartPage, "Race报名页面", "RaceStartUIPanel", "Dialog"),
                 new UiFormRow(UIFormIdRanges.RaceMain, "Race赛道页面", "RaceMainUIPanel", "Default"),
-                new UiFormRow(UIFormIdRanges.RaceDetails, "Race规则页面", "RaceDetailUIPanel", "Dialog"));
+                new UiFormRow(UIFormIdRanges.RaceDetails, "Race规则页面", "RaceDetailUIPanel", "Dialog"),
+                new UiFormRow(UIFormIdRanges.RaceResult, "Race结算页面", "RaceResultUIPanel", "Dialog"));
             UIFormPanelGeneratorWindow.SynchronizeRegistrationFiles();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log("[Race] Local MVP installed: module, three page registrations, configuration, rank rewards, and base Prefabs.");
+            Debug.Log("[Race] Local MVP installed: module, four page registrations, configuration, rank rewards, and base Prefabs.");
         }
 
         /// <summary>
-        /// Recreates only the three Race page shells from the project's standard UI panel template.
+        /// Recreates the four Race page shells from the project's standard UI panel template.
         /// Use this to repair the early bare Prefabs created before template-based generation was added.
         /// </summary>
         [MenuItem("Tools/Activity/Race/Rebuild UI Prefabs From Template")]
@@ -121,22 +123,11 @@ namespace Lokas.Activities.Race.Editor
             EnsureTemplatePagePrefab<RaceStartUIPanel>(UiPath + "/RaceStartUIPanel.prefab", PopupTemplatePath);
             EnsureTemplatePagePrefab<RaceMainUIPanel>(UiPath + "/RaceMainUIPanel.prefab", UiPanelTemplatePath);
             EnsureTemplatePagePrefab<RaceDetailUIPanel>(UiPath + "/RaceDetailUIPanel.prefab", PopupTemplatePath);
+            EnsureTemplatePagePrefab<RaceResultUIPanel>(UiPath + "/RaceResultUIPanel.prefab", PopupTemplatePath);
             RacePrefabLayoutBuilder.RebuildAll();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[Race] Rebuilt the documented Race hierarchy and repaired any non-template Race page roots.");
-        }
-
-        private static RewardDefinitionSO LoadOrCreateRewardDefinition(string path, string scope, string resourceKey,
-            string label, RewardResourceKind kind)
-        {
-            RewardDefinitionSO definition = LoadOrCreate<RewardDefinitionSO>(path, out bool created);
-            if (created)
-            {
-                definition.Configure(scope, resourceKey, label, null, kind);
-                EditorUtility.SetDirty(definition);
-            }
-            return definition;
         }
 
         private static RaceRewardDefinition LoadOrCreateBundle(string path, RewardDefinitionSO resource, long amount)
@@ -168,7 +159,8 @@ namespace Lokas.Activities.Race.Editor
             {
                 if (IsLegacyBarePagePrefab<T>(prefab) ||
                     (templatePath == PopupTemplatePath && prefab.transform.Find("Root") == null) ||
-                    (templatePath == UiPanelTemplatePath && prefab.transform.Find("Btn_Close") == null))
+                    (templatePath == UiPanelTemplatePath && prefab.transform.Find("Btn_Close") == null &&
+                     prefab.transform.Find("SafeArea/Btn_Close") == null))
                 {
                     RebuildPagePrefab<T>(path, templatePath);
                     RacePrefabLayoutBuilder.EnsureDocumentLayout(path);

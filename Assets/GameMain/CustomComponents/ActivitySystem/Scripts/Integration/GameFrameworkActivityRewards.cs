@@ -46,10 +46,12 @@ namespace Lokas
         private const string ReceiptKeyPrefix = "receipt/";
         private readonly IActivityStorage m_Storage;
         private readonly IActivityRewardReceiver m_Receiver;
+        private readonly string m_ReceiptScope;
         private readonly HashSet<string> m_InFlight = new HashSet<string>(StringComparer.Ordinal);
 
-        public GameFrameworkActivityRewardGateway(IActivityStorage storage, IActivityRewardReceiver receiver = null)
+        public GameFrameworkActivityRewardGateway(IActivityStorage storage, IActivityRewardReceiver receiver = null, string receiptScope = "local")
         {
+            m_ReceiptScope = receiptScope ?? throw new ArgumentNullException(nameof(receiptScope));
             m_Storage = storage ?? throw new ArgumentNullException(nameof(storage));
             m_Receiver = receiver ?? new LogActivityRewardReceiver();
         }
@@ -75,12 +77,12 @@ namespace Lokas
                 ReceiptRecord record = JsonUtility.FromJson<ReceiptRecord>(read.Payload);
                 if (record == null || !string.Equals(record.grantId, request.GrantId, StringComparison.Ordinal))
                     return new ActivityRewardReceipt(request.GrantId, ActivityRewardStatus.Failed, reason: "The local reward receipt is invalid.");
-                if (!string.Equals(record.fingerprint, fingerprint, StringComparison.Ordinal))
+                if (!string.Equals(NormalizeFingerprint(record.fingerprint), NormalizeFingerprint(fingerprint), StringComparison.Ordinal))
                     return new ActivityRewardReceipt(request.GrantId, ActivityRewardStatus.Conflict, reason: "The grant ID was reused with different rewards.");
                 ActivityRewardStatus previous = (ActivityRewardStatus)record.status;
                 if (previous == ActivityRewardStatus.Granted)
                     return new ActivityRewardReceipt(request.GrantId, ActivityRewardStatus.AlreadyGranted, record.receiptId);
-                if (previous == ActivityRewardStatus.Pending)
+                if (previous == ActivityRewardStatus.Pending && !(m_Receiver is IActivityBatchRewardReceiver))
                     return new ActivityRewardReceipt(request.GrantId, ActivityRewardStatus.Pending, record.receiptId, record.reason);
             }
 
@@ -104,7 +106,17 @@ namespace Lokas
                     reason = "Local grant checkpointed before delivery."
                 }, cancellationToken);
 
-                foreach (ActivityRewardItem item in request.Items)
+                if (m_Receiver is IActivityBatchRewardReceiver batch)
+                {
+                    string scopedId = "activity:" + m_ReceiptScope + ":" + request.GrantId.Length + ":" + request.GrantId;
+                    if (!batch.TryReceiveBatch(request, scopedId, out string failure))
+                    {
+                        await WriteReceiptAsync(new ReceiptRecord { grantId = request.GrantId, fingerprint = fingerprint,
+                            status = (int)ActivityRewardStatus.Failed, receiptId = receiptId, reason = failure }, CancellationToken.None);
+                        return new ActivityRewardReceipt(request.GrantId, ActivityRewardStatus.Failed, receiptId, failure);
+                    }
+                }
+                else foreach (ActivityRewardItem item in request.Items)
                 {
                     if (!m_Receiver.TryReceive(item, request.Target, out string reason))
                     {
@@ -126,7 +138,7 @@ namespace Lokas
                     fingerprint = fingerprint,
                     status = (int)ActivityRewardStatus.Granted,
                     receiptId = receiptId
-                }, cancellationToken);
+                }, CancellationToken.None);
                 return new ActivityRewardReceipt(request.GrantId, ActivityRewardStatus.Granted, receiptId);
             }
             finally
@@ -155,6 +167,10 @@ namespace Lokas
             await m_Storage.WriteAsync(ReceiptKeyPrefix + record.grantId, JsonUtility.ToJson(record), 1, cancellationToken);
             await m_Storage.FlushAsync(cancellationToken);
         }
+
+        private static string NormalizeFingerprint(string value) => value?
+            .Replace("|game.extra_move:", "|prop.extramove:").Replace("|game.drill:", "|prop.drill:")
+            .Replace("|game.hammer:", "|prop.hammer:").Replace("|game.bomb:", "|prop.tnt:");
 
         private static string BuildFingerprint(ActivityRewardRequest request)
         {

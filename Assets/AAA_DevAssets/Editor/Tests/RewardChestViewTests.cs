@@ -70,20 +70,21 @@ namespace Lokas.Editor.Tests
             Assert.That(m_Tooltip.IsVisible, Is.False);
             m_Button.onClick.Invoke();
             Assert.That(m_Tooltip.IsVisible, Is.True);
-            Assert.That(VisibleAmounts(), Is.EqualTo(new[] { "×2", "×3" }));
+            Assert.That(VisibleAmounts(), Is.EqualTo(new[] { "x2", "x3" }));
 
             m_Button.onClick.Invoke();
             Assert.That(m_Tooltip.IsVisible, Is.False);
             m_Chest.Bind(m_Icon, new[] { Entry("prop.add_time", 7) });
             m_Button.onClick.Invoke();
             Assert.That(m_Tooltip.IsVisible, Is.True);
-            Assert.That(VisibleAmounts(), Is.EqualTo(new[] { "×7" }));
+            Assert.That(VisibleAmounts(), Is.EqualTo(new[] { "x7" }));
             Assert.That(m_Tooltip.GetComponentsInChildren<RewardItemView>(true).Length, Is.EqualTo(2));
 
             // EditMode 下显式驱动 Unity 生命周期，验证回收/复用时的清理与重复订阅。
             InvokeLifecycle("OnDisable");
             Assert.That(m_Tooltip.IsVisible, Is.False);
-            Assert.That(m_Tooltip.transform.localScale.x, Is.Zero);
+            var visualRoot = (RectTransform)new SerializedObject(m_Tooltip).FindProperty("m_VisualRoot").objectReferenceValue;
+            Assert.That(visualRoot.localScale.x, Is.Zero);
             InvokeLifecycle("OnEnable");
             InvokeLifecycle("OnEnable");
             m_Button.onClick.Invoke();
@@ -102,7 +103,9 @@ namespace Lokas.Editor.Tests
             m_Chest.SetRewards(new[] { Entry("prop.hint", 2) });
             m_Button.onClick.Invoke();
             Assert.That(m_Tooltip.IsVisible, Is.True);
-            GameObject receiver = ExecuteEvents.ExecuteHierarchy(m_Tooltip.transform.Find("BG_1").gameObject,
+            var background = (Image)new SerializedObject(m_Tooltip).FindProperty("m_Background").objectReferenceValue;
+            Assert.That(background, Is.Not.Null);
+            GameObject receiver = ExecuteEvents.ExecuteHierarchy(background.gameObject,
                 new PointerEventData(null), ExecuteEvents.pointerClickHandler);
             Assert.That(receiver, Is.SameAs(m_Tooltip.gameObject));
             Assert.That(m_Tooltip.IsVisible, Is.True);
@@ -118,7 +121,7 @@ namespace Lokas.Editor.Tests
             m_Tooltip.Show(new[] { Entry("prop.hint", 2), Entry("prop.shuffle", 3) });
             m_Tooltip.Show(new[] { Entry("prop.add_time", 9) });
             Assert.That(m_Tooltip.IsVisible, Is.True);
-            Assert.That(VisibleAmounts(), Is.EqualTo(new[] { "×9" }));
+            Assert.That(VisibleAmounts(), Is.EqualTo(new[] { "x9" }));
 
             m_Tooltip.Show(null);
             Assert.That(m_Tooltip.IsVisible, Is.False);
@@ -126,16 +129,26 @@ namespace Lokas.Editor.Tests
         }
 
         [Test]
-        public void TooltipWidthExpandsByRewardItemWidthAfterTheSecondItem()
+        public void TooltipWrapsAdditionalItemsWhenColumnsAreLimited()
         {
+            var bindings = new SerializedObject(m_Tooltip);
+            bindings.FindProperty("m_MaxItemsPerRow").intValue = 2;
+            bindings.ApplyModifiedPropertiesWithoutUndo();
+            var tooltipRect = (RectTransform)m_Tooltip.transform;
+
             m_Tooltip.Show(new[] { Entry("prop.hint", 1), Entry("prop.shuffle", 1) });
-            Assert.That(((RectTransform)m_Tooltip.transform).rect.width, Is.EqualTo(280f));
+            Vector2 oneRowSize = tooltipRect.rect.size;
 
-            m_Tooltip.Show(new[] { Entry("prop.hint", 1), Entry("prop.shuffle", 1), Entry("prop.add_time", 1) });
-            Assert.That(((RectTransform)m_Tooltip.transform).rect.width, Is.EqualTo(360f));
-
-            m_Tooltip.Show(new[] { Entry("prop.hint", 1), Entry("prop.shuffle", 1), Entry("prop.add_time", 1), Entry("prop.hint", 1) });
-            Assert.That(((RectTransform)m_Tooltip.transform).rect.width, Is.EqualTo(440f));
+            m_Tooltip.Show(new[]
+            {
+                Entry("prop.hint", 1), Entry("prop.shuffle", 2),
+                Entry("prop.add_time", 3), Entry("prop.hint", 4)
+            });
+            Assert.That(tooltipRect.rect.height, Is.GreaterThan(oneRowSize.y));
+            var items = m_Tooltip.GetComponentsInChildren<RewardItemView>();
+            Assert.That(items.Select(item => ((RectTransform)item.transform).anchoredPosition.y).Distinct().Count(),
+                Is.EqualTo(2));
+            Assert.That(VisibleAmounts(), Is.EqualTo(new[] { "x1", "x2", "x3", "x4" }));
         }
 
         private string[] VisibleAmounts()

@@ -58,7 +58,6 @@ public class TaskDataSOEditor : Editor
             _conditions,
             "任务条件",
             _conditionTypes,
-            typeof(TaskConditionAttribute),
             t => ((TaskConditionAttribute)t.GetCustomAttribute(typeof(TaskConditionAttribute)))?.DisplayName ?? t.Name
         );
 
@@ -69,7 +68,6 @@ public class TaskDataSOEditor : Editor
             _rewards,
             "任务奖励",
             _rewardTypes,
-            typeof(TaskRewardAttribute),
             t => ((TaskRewardAttribute)t.GetCustomAttribute(typeof(TaskRewardAttribute)))?.DisplayName ?? t.Name
         );
 
@@ -80,7 +78,6 @@ public class TaskDataSOEditor : Editor
         SerializedProperty listProp,
         string label,
         List<Type> types,
-        Type attrType,
         Func<Type, string> nameGetter)
     {
         EditorGUILayout.LabelField(label, EditorStyles.boldLabel);
@@ -151,7 +148,15 @@ public class TaskDataSOEditor : Editor
     private static List<Type> FindSubTypes<TInterface, TAttr>() where TAttr : Attribute
     {
         return AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(a => { try { return a.GetTypes(); } catch { return Array.Empty<Type>(); } })
+            .SelectMany(assembly =>
+            {
+                try { return assembly.GetTypes(); }
+                catch (ReflectionTypeLoadException exception)
+                {
+                    Debug.LogException(exception);
+                    return exception.Types.Where(type => type != null);
+                }
+            })
             .Where(t => typeof(TInterface).IsAssignableFrom(t)
                      && !t.IsInterface
                      && !t.IsAbstract

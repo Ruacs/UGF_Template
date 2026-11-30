@@ -11,10 +11,10 @@
   通过 `MainPanelRequested` 交给 `MainUIPanel` 打开 Collector 主页面。
 - `UI/CollectorMainPanel.prefab`：Collector 主页面的 UIForm 空壳。
 - `UI/CollectorTaskRowView.prefab`：主页面任务行模板空壳。
-- `ScriptableObjects/Config/HexaCollector202609.asset`：活动时间、解锁条件和 19 个 Collector 档位。
+- `ScriptableObjects/Config/CollectionDefault.asset`：活动时间、解锁条件和 19 个 Collector 档位。
   每档的 `RequiredCount` 是该档自己的目标（50/50/50/50/50、100/100、150/150/150、
   200/200/200、400/400/400、800/800/800），不是跨档累计阈值。
-- `ScriptableObjects/Rewards/HexaCollector202609/`：19 个奖励包，按 Collector 奖励表配置金币、
+- `ScriptableObjects/Rewards/CollectionDefault/`：19 个奖励包，按 Collector 奖励表配置金币、
   Extra Move、Drill、无限体力、Bomb 和 Hammer；多奖励档位使用普通宝箱样式。奖励包使用公共
   `RewardEntry`/`RewardDefinitionSO`，图标从现有奖励资源复制引用，后续可在 Inspector 中替换数值或资源。
 - `Scripts/CollectorActivityModule.cs` 与 `Scripts/CollectorActivityDefinition.cs`：活动模块消费定义中配置的

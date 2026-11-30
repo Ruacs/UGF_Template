@@ -1,11 +1,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using Lokas.Activities.SeasonPass.UI;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -35,16 +39,52 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         private sealed class Storage : IActivityStorage
         {
             public string Payload;
+            public int SchemaVersion = 4;
+            public bool FailWrites;
             public UniTask<ActivityStorageReadResult> ReadAsync(string key, System.Threading.CancellationToken cancellationToken = default)
                 => UniTask.FromResult(string.IsNullOrEmpty(Payload)
                     ? new ActivityStorageReadResult(ActivityStorageReadStatus.Missing)
-                    : new ActivityStorageReadResult(ActivityStorageReadStatus.Found, Payload, 1));
+                    : new ActivityStorageReadResult(ActivityStorageReadStatus.Found, Payload, SchemaVersion));
             public UniTask WriteAsync(string key, string payload, int schemaVersion, System.Threading.CancellationToken cancellationToken = default)
             {
+                if (FailWrites) throw new IOException("Test storage is unavailable.");
                 Payload = payload;
+                SchemaVersion = schemaVersion;
                 return UniTask.CompletedTask;
             }
             public UniTask FlushAsync(System.Threading.CancellationToken cancellationToken = default) => UniTask.CompletedTask;
+        }
+
+        private sealed class Checkout
+        {
+            public int Calls;
+            public Action Succeed;
+            public Action<string> Fail;
+
+            public void Purchase(string sku, string name, Action onSuccess, Action<string> onFail)
+            {
+                Assert.That(sku, Is.EqualTo("test-gold-pass"));
+                Assert.That(name, Is.EqualTo("Gold Pass"));
+                Calls++;
+                Succeed = onSuccess;
+                Fail = onFail;
+            }
+        }
+
+        private static SeasonPassActivityModule CreatePurchaseModule(SeasonPassActivityConfig config, Checkout checkout) =>
+            (SeasonPassActivityModule)Activator.CreateInstance(typeof(SeasonPassActivityModule),
+                BindingFlags.Instance | BindingFlags.NonPublic, null,
+                new object[] { config, null, (Action<string, string, Action, Action<string>>)checkout.Purchase }, null);
+
+        private static UniTask<(ShopBuyResult Result, string Message)> PurchaseGoldPass(SeasonPassActivityModule module)
+        {
+            var product = ScriptableObject.CreateInstance<ShopProductConfigSO>();
+            product.productId = "test-gold-pass";
+            product.productName = "Gold Pass";
+            s_TestAssets.Add(product);
+            return (UniTask<(ShopBuyResult, string)>)typeof(SeasonPassActivityModule)
+                .GetMethod("PurchaseGoldPassAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(module, new object[] { product });
         }
 
         private sealed class Facts : IActivityGameFacts
@@ -71,11 +111,14 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         private sealed class Rewards : IActivityRewardGateway
         {
             public int Grants;
+            public ActivityRewardRequest LastRequest;
+            public ActivityRewardStatus ReceiptStatus = ActivityRewardStatus.Granted;
             public bool CanGrant(string resourceKey, string target) => resourceKey == "currency.money" && target == "profile";
             public UniTask<ActivityRewardReceipt> GrantAsync(ActivityRewardRequest request, System.Threading.CancellationToken cancellationToken = default)
             {
                 Grants++;
-                return UniTask.FromResult(new ActivityRewardReceipt(request.GrantId, ActivityRewardStatus.Granted, "test"));
+                LastRequest = request;
+                return UniTask.FromResult(new ActivityRewardReceipt(request.GrantId, ReceiptStatus, "test"));
             }
             public UniTask<ActivityRewardReceipt> GetReceiptAsync(string grantId, System.Threading.CancellationToken cancellationToken = default)
                 => UniTask.FromResult(new ActivityRewardReceipt(grantId, ActivityRewardStatus.NotFound));
@@ -83,12 +126,89 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
 
         private sealed class UI : IActivityUI
         {
+            public ActivityPageRequest LastRequest;
             public UniTask<ActivityUiOpenResult> OpenAsync(ActivityPageRequest request, System.Threading.CancellationToken cancellationToken = default)
-                => UniTask.FromResult(new ActivityUiOpenResult(ActivityUiOpenStatus.Opened,
+            {
+                LastRequest = request;
+                return UniTask.FromResult(new ActivityUiOpenResult(ActivityUiOpenStatus.Opened,
                     new ActivityPageHandle(SeasonPassActivityModule.Id, 1, 1)));
+            }
             public UniTask CloseAsync(ActivityPageHandle handle) => UniTask.CompletedTask;
             public UniTask CloseAllAsync() => UniTask.CompletedTask;
         }
+
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        public void EndPageSettlesSixBankTiersOnlyForPurchasedPass(bool buyGoldPass, bool alreadyGranted)
+        {
+            var config = CreateTestConfig();
+            s_TestAssets.Add(config);
+            var clock = new Clock { UtcNow = config.StartUtc.AddHours(1) };
+            var facts = new Facts();
+            var storage = new Storage();
+            var rewards = new Rewards { ReceiptStatus = alreadyGranted ? ActivityRewardStatus.AlreadyGranted : ActivityRewardStatus.Granted };
+            var checkout = new Checkout();
+            var context = new Context(clock, storage, facts, rewards);
+            var module = CreatePurchaseModule(config, checkout);
+            module.InitializeAsync(context, default).GetAwaiter().GetResult();
+
+            if (buyGoldPass)
+            {
+                var purchase = PurchaseGoldPass(module);
+                checkout.Succeed();
+                Assert.That(purchase.GetAwaiter().GetResult().Result, Is.EqualTo(ShopBuyResult.Success));
+            }
+            for (int i = 1; i <= 62; i++)
+                facts.Publish(new ActivityLevelCompletedFact("bank-win-" + i, "Game", "session", i, clock.UtcNow, "1", true));
+            Assert.That(module.GetSnapshot().BonusBankTier, Is.EqualTo(6));
+            Assert.That(OpenPassEnd(module).Status, Is.EqualTo(ActivityUiOpenStatus.Unavailable));
+            module.ShutdownAsync().GetAwaiter().GetResult();
+
+            // Load the next pass after being offline at the previous deadline.
+            clock.UtcNow = config.EndUtc;
+            var next = ScriptableObject.CreateInstance<SeasonPassActivityConfig>();
+            s_TestAssets.Add(next);
+            next.SetInstallationData("next", "Next", "2026-10-01 00:00:00 +00:00", "2026-11-01 00:00:00 +00:00",
+                0, 1, false, new[] { new SeasonPassTierDefinition(1, 0, (SeasonPassRewardDefinition)null) });
+            module = new SeasonPassActivityModule(next);
+            module.InitializeAsync(context, default).GetAwaiter().GetResult();
+            var page = OpenPassEnd(module);
+            Assert.That(page.Status, Is.EqualTo(ActivityUiOpenStatus.Opened));
+            var ui = (UI)context.UI;
+            Assert.That(ui.LastRequest.PageKey, Is.EqualTo(SeasonPassPageKeys.End));
+            Assert.That(rewards.Grants, Is.Zero);
+
+            ui.CloseAsync(page.Handle).GetAwaiter().GetResult();
+            Assert.That(OpenPassEnd(module).Status, Is.EqualTo(ActivityUiOpenStatus.Opened));
+            Assert.That(rewards.Grants, Is.Zero);
+            object arguments = ui.LastRequest.Arguments;
+            Assert.That(SettlePassEnd(module, arguments), Is.EqualTo(buyGoldPass && !alreadyGranted ? 6000L : 0L));
+            Assert.That(SettlePassEnd(module, arguments), Is.Null);
+            Assert.That(rewards.Grants, Is.EqualTo(buyGoldPass ? 1 : 0));
+            if (buyGoldPass)
+            {
+                Assert.That(rewards.LastRequest.GrantId, Is.EqualTo("season_pass/test/bonus_bank"));
+                Assert.That(rewards.LastRequest.Items[0].ResourceKey, Is.EqualTo("currency.money"));
+                Assert.That(rewards.LastRequest.Items[0].Amount, Is.EqualTo(6000));
+            }
+
+            module.ShutdownAsync().GetAwaiter().GetResult();
+            module = new SeasonPassActivityModule(next);
+            module.InitializeAsync(context, default).GetAwaiter().GetResult();
+            Assert.That(OpenPassEnd(module).Status, Is.EqualTo(ActivityUiOpenStatus.Unavailable));
+            module.ShutdownAsync().GetAwaiter().GetResult();
+        }
+
+        private static ActivityUiOpenResult OpenPassEnd(SeasonPassActivityModule module) =>
+            ((UniTask<ActivityUiOpenResult>)typeof(SeasonPassActivityModule)
+                .GetMethod("OpenPendingEndAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(module, new object[] { System.Threading.CancellationToken.None })).GetAwaiter().GetResult();
+
+        private static long? SettlePassEnd(SeasonPassActivityModule module, object arguments) =>
+            ((UniTask<long?>)typeof(SeasonPassActivityModule)
+                .GetMethod("SettleBonusBankAsync", BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(module, new[] { arguments })).GetAwaiter().GetResult();
 
         private sealed class Context : IActivityContext
         {
@@ -135,35 +255,150 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         }
 
         [Test]
-        public void InactivePassIsVisibleButCannotBeOpened()
+        public void TripleTokenConfigPreservesSavedMainTrackProgressAndDeduplication()
         {
-            var clock = new Clock { UtcNow = DateTimeOffset.FromUnixTimeSeconds(1790812800) };
-            var module = new SeasonPassActivityModule(CreateTestConfig());
-            module.InitializeAsync(new Context(clock, new Storage(), new Facts(), new Rewards()), default).GetAwaiter().GetResult();
-            ActivityEntryInfo entry = module.GetEntries()[0];
-            Assert.That(entry.Visible, Is.True);
-            Assert.That(entry.Interactable, Is.False);
-            Assert.Throws<InvalidOperationException>(() => module.OpenEntryAsync("main", default).GetAwaiter().GetResult());
+            var config = AssetDatabase.LoadAssetAtPath<SeasonPassActivityConfig>(
+                "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Config/SeasonPassDefault.asset");
+            Assert.That(config.ChargePerCompletedLevel, Is.EqualTo(3));
+            var clock = new Clock { UtcNow = config.StartUtc.AddDays(1) };
+            var storage = new Storage
+            {
+                SchemaVersion = 4,
+                Payload = "{\"passId\":\"season_pass_default\",\"charge\":141,\"premiumActivated\":true," +
+                    "\"claimedFreeTiers\":[10],\"claimedPremiumTiers\":[10],\"processedFactIds\":[\"previous-win\"]}"
+            };
+            var facts = new Facts();
+            var context = new Context(clock, storage, facts, new Rewards());
+            var module = new SeasonPassActivityModule(config);
+            module.InitializeAsync(context, default).GetAwaiter().GetResult();
+            var snapshot = module.GetSnapshot();
+            Assert.That(snapshot.Charge, Is.EqualTo(141));
+            Assert.That(snapshot.CurrentTier, Is.EqualTo(11));
+            Assert.That(snapshot.IsPremiumActivated, Is.True);
+            Assert.That(snapshot.Tiers[9].FreeClaimed, Is.True);
+            Assert.That(snapshot.Tiers[9].PremiumClaimed, Is.True);
+
+            facts.Publish(new ActivityLevelCompletedFact("previous-win", "Game", "session", 1, clock.UtcNow, "1", true));
+            Assert.That(module.GetSnapshot().Charge, Is.EqualTo(141));
+            facts.Publish(new ActivityLevelCompletedFact("new-win", "Game", "session", 2, clock.UtcNow, "2", true));
+            Assert.That(module.GetSnapshot().Charge, Is.EqualTo(144));
+            module.ShutdownAsync().GetAwaiter().GetResult();
+
+            var reloaded = new SeasonPassActivityModule(config);
+            reloaded.InitializeAsync(context, default).GetAwaiter().GetResult();
+            Assert.That(reloaded.GetSnapshot().Charge, Is.EqualTo(144));
+            reloaded.ShutdownAsync().GetAwaiter().GetResult();
+        }
+
+        [Test]
+        public void TripleTokenConfigKeepsBonusBankAtTenWinsPerTier()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<SeasonPassActivityConfig>(
+                "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Config/SeasonPassDefault.asset");
+            var clock = new Clock { UtcNow = config.StartUtc.AddDays(1) };
+            const int bankTier = 2;
+            var storage = new Storage
+            {
+                SchemaVersion = 4,
+                Payload = $"{{\"passId\":\"{config.PassId}\",\"charge\":1296," +
+                    $"\"bonusBankTier\":{bankTier},\"bonusBankProgress\":9}}"
+            };
+            var facts = new Facts();
+            var module = new SeasonPassActivityModule(config);
+            module.InitializeAsync(new Context(clock, storage, facts, new Rewards()), default).GetAwaiter().GetResult();
+            var snapshot = module.GetSnapshot();
+            Assert.That(snapshot.Charge, Is.EqualTo(1296));
+            Assert.That(snapshot.IsBasePassCompleted, Is.True);
+            Assert.That(snapshot.BonusBankTier, Is.EqualTo(bankTier));
+            Assert.That(snapshot.BonusBankTokens, Is.EqualTo(27));
+            Assert.That(snapshot.BonusBankRequiredTokens, Is.EqualTo(30));
+
+            facts.Publish(new ActivityLevelCompletedFact("bank-win", "Game", "session", 1, clock.UtcNow, "1", true));
+            snapshot = module.GetSnapshot();
+            Assert.That(snapshot.BonusBankTier, Is.EqualTo(bankTier + 1));
+            Assert.That(snapshot.BonusBankTokens, Is.Zero);
+            var getPending = typeof(SeasonPassActivityModule).GetMethod("GetPendingHomeKeys", BindingFlags.Instance | BindingFlags.NonPublic);
+            var pending = ((int Count, int Charge, long Revision))getPending.Invoke(module, null);
+            Assert.That(pending.Count, Is.EqualTo(3));
             module.ShutdownAsync().GetAwaiter().GetResult();
         }
 
         [Test]
-        public void GoldPassMockPurchaseActivatesAndPersists()
+        public void InactivePassIsHiddenAndCannotBeOpened()
         {
-            var storage = new Storage();
+            var clock = new Clock { UtcNow = DateTimeOffset.FromUnixTimeSeconds(1790812800) };
             var module = new SeasonPassActivityModule(CreateTestConfig());
+            module.InitializeAsync(new Context(clock, new Storage(), new Facts(), new Rewards()), default).GetAwaiter().GetResult();
+            Assert.That(module.GetEntries(), Is.Empty);
+            Assert.Throws<InvalidOperationException>(() => module.OpenEntryAsync("main", default).GetAwaiter().GetResult());
+            module.ShutdownAsync().GetAwaiter().GetResult();
+        }
+
+        [TestCase("User cancelled")]
+        [TestCase("Product unavailable")]
+        public void FailedGoldPassCheckoutCanBeRetriedAndSuccessfulPurchasePersists(string message)
+        {
+            var config = CreateTestConfig();
+            s_TestAssets.Add(config);
+            var storage = new Storage();
+            var checkout = new Checkout();
+            var module = CreatePurchaseModule(config, checkout);
             try
             {
                 module.InitializeAsync(new Context(new Clock(), storage, new Facts(), new Rewards()), default).GetAwaiter().GetResult();
+                var failedPurchase = PurchaseGoldPass(module);
+                Assert.That(PurchaseGoldPass(module).GetAwaiter().GetResult().Result, Is.EqualTo(ShopBuyResult.Pending));
+                Assert.That(checkout.Calls, Is.EqualTo(1));
                 Assert.That(module.GetSnapshot().IsPremiumActivated, Is.False);
-                Assert.That(module.ActivatePremiumAsync().GetAwaiter().GetResult(), Is.True);
+                checkout.Fail(message);
+                Assert.That(failedPurchase.GetAwaiter().GetResult(), Is.EqualTo((ShopBuyResult.PaymentUnavailable, message)));
+                Assert.That(module.GetSnapshot().IsPremiumActivated, Is.False);
+                Assert.That(storage.Payload ?? string.Empty, Does.Not.Contain("premiumActivated\":true"));
+
+                var retry = PurchaseGoldPass(module);
+                checkout.Succeed();
+                Assert.That(retry.GetAwaiter().GetResult().Result, Is.EqualTo(ShopBuyResult.Success));
+                Assert.That(checkout.Calls, Is.EqualTo(2));
                 Assert.That(module.GetSnapshot().IsPremiumActivated, Is.True);
-                Assert.That(storage.Payload, Does.Contain("premiumActivated\":true"));
+                Assert.That(PurchaseGoldPass(module).GetAwaiter().GetResult().Result, Is.EqualTo(ShopBuyResult.NotVisible));
             }
             finally
             {
                 module.ShutdownAsync().GetAwaiter().GetResult();
-                UnityEngine.Object.DestroyImmediate(module.Config);
+            }
+
+            var reloaded = new SeasonPassActivityModule(config);
+            reloaded.InitializeAsync(new Context(new Clock(), storage, new Facts(), new Rewards()), default).GetAwaiter().GetResult();
+            Assert.That(reloaded.GetSnapshot().IsPremiumActivated, Is.True);
+            reloaded.ShutdownAsync().GetAwaiter().GetResult();
+        }
+
+        [Test]
+        public void PaidGoldPassRetriesDeliveryWithoutASecondCheckout()
+        {
+            var config = CreateTestConfig();
+            s_TestAssets.Add(config);
+            var storage = new Storage();
+            var checkout = new Checkout();
+            var module = CreatePurchaseModule(config, checkout);
+            module.InitializeAsync(new Context(new Clock(), storage, new Facts(), new Rewards()), default).GetAwaiter().GetResult();
+            try
+            {
+                storage.FailWrites = true;
+                var purchase = PurchaseGoldPass(module);
+                checkout.Succeed();
+                Assert.That(purchase.GetAwaiter().GetResult().Result, Is.EqualTo(ShopBuyResult.RewardDeliveryFailed));
+                Assert.That(module.GetSnapshot().IsPremiumActivated, Is.False);
+
+                storage.FailWrites = false;
+                Assert.That(PurchaseGoldPass(module).GetAwaiter().GetResult().Result, Is.EqualTo(ShopBuyResult.Success));
+                Assert.That(checkout.Calls, Is.EqualTo(1));
+                Assert.That(module.GetSnapshot().IsPremiumActivated, Is.True);
+            }
+            finally
+            {
+                storage.FailWrites = false;
+                module.ShutdownAsync().GetAwaiter().GetResult();
             }
         }
 
@@ -174,22 +409,46 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
             var clock = new Clock();
             var facts = new Facts();
             var rewards = new Rewards();
-            var module = new SeasonPassActivityModule(config);
+            var checkout = new Checkout();
+            var module = CreatePurchaseModule(config, checkout);
             try
             {
                 module.InitializeAsync(new Context(clock, new Storage(), facts, rewards), default).GetAwaiter().GetResult();
                 facts.Publish(new ActivityLevelCompletedFact("gold-pass-tier-1", "Game", "session", 1, clock.UtcNow, "1", true));
+                var getPending = typeof(SeasonPassActivityModule).GetMethod("GetPendingHomeKeys",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                var completeFlight = typeof(SeasonPassActivityModule).GetMethod("CompleteHomeKeyFlight",
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                var firstFlight = ((int Count, int Charge, long Revision))getPending.Invoke(module, null);
                 facts.Publish(new ActivityLevelCompletedFact("gold-pass-tier-2", "Game", "session", 2, clock.UtcNow, "1", true));
 
                 SeasonPassTierSnapshot beforeActivation = module.GetSnapshot().Tiers[1];
                 Assert.That(beforeActivation.CanClaimPremium, Is.False);
+                Assert.That(module.GetSnapshot().Charge, Is.EqualTo(2));
+                Assert.That(module.GetEntries()[0].BadgeCount, Is.EqualTo(1));
+                var landing = new object[] { firstFlight.Count, firstFlight.Charge, firstFlight.Revision };
+                completeFlight.Invoke(module, landing);
+                completeFlight.Invoke(module, landing);
+                Assert.That(module.GetEntries()[0].BadgeCount, Is.EqualTo(1));
+                var secondFlight = ((int Count, int Charge, long Revision))getPending.Invoke(module, null);
+                Assert.That(secondFlight.Count, Is.EqualTo(1));
+                completeFlight.Invoke(module, new object[] { secondFlight.Count, secondFlight.Charge, secondFlight.Revision });
+                Assert.That(module.GetEntries()[0].BadgeCount, Is.EqualTo(2));
                 Assert.That(module.ClaimPremiumAsync(2).GetAwaiter().GetResult().Status, Is.EqualTo(ActivityRewardStatus.Failed));
 
-                module.ActivatePremiumAsync().GetAwaiter().GetResult();
+                var purchase = PurchaseGoldPass(module);
+                checkout.Succeed();
+                Assert.That(purchase.GetAwaiter().GetResult().Result, Is.EqualTo(ShopBuyResult.Success));
                 Assert.That(module.GetSnapshot().Tiers[1].CanClaimPremium, Is.True);
+                Assert.That(module.GetEntries()[0].BadgeCount, Is.EqualTo(3));
                 Assert.That(module.ClaimPremiumAsync(2).GetAwaiter().GetResult().Status, Is.EqualTo(ActivityRewardStatus.Granted));
                 Assert.That(module.ClaimPremiumAsync(2).GetAwaiter().GetResult().Status, Is.EqualTo(ActivityRewardStatus.AlreadyGranted));
                 Assert.That(module.GetSnapshot().Tiers[1].PremiumClaimed, Is.True);
+                Assert.That(module.GetEntries()[0].BadgeCount, Is.EqualTo(2));
+                Assert.That(module.ClaimFreeAsync(1).GetAwaiter().GetResult().Status, Is.EqualTo(ActivityRewardStatus.Granted));
+                Assert.That(module.GetEntries()[0].BadgeCount, Is.EqualTo(1));
+                Assert.That(module.ClaimFreeAsync(2).GetAwaiter().GetResult().Status, Is.EqualTo(ActivityRewardStatus.Granted));
+                Assert.That(module.GetEntries()[0].BadgeCount, Is.Zero);
             }
             finally
             {
@@ -217,6 +476,83 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
             Assert.That(module.ClaimFreeAsync(1).GetAwaiter().GetResult().Status, Is.EqualTo(ActivityRewardStatus.Granted));
             Assert.That(gateway.Grants, Is.EqualTo(1));
             module.ShutdownAsync().GetAwaiter().GetResult();
+        }
+
+        [UnityTest]
+        public IEnumerator ProgressPresentationCrossesTiersAndResumesAfterDisable()
+        {
+            yield return new EnterPlayMode();
+            // Create captured locals only after the domain reload; Unity does not preserve closures across it.
+            yield return ExerciseProgressPresentation();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator ExerciseProgressPresentation()
+        {
+            var clock = new Clock();
+            var facts = new Facts();
+            // This presentation test needs no reward assets or Editor-domain asset tracking.
+            var config = ScriptableObject.CreateInstance<SeasonPassActivityConfig>();
+            config.SetInstallationData("presentation-test", "Presentation", "2026-09-03 00:00:00 +00:00", "2026-10-01 00:00:00 +00:00", 0, 1, false,
+                new[]
+                {
+                    new SeasonPassTierDefinition(1, 0, (SeasonPassRewardDefinition)null),
+                    new SeasonPassTierDefinition(2, 2, (SeasonPassRewardDefinition)null),
+                    new SeasonPassTierDefinition(3, 3, (SeasonPassRewardDefinition)null),
+                    new SeasonPassTierDefinition(4, 3, (SeasonPassRewardDefinition)null)
+                });
+            var module = new SeasonPassActivityModule(config);
+            var root = new GameObject("SeasonPassProgressTest", typeof(RectTransform));
+            float previousTimeScale = Time.timeScale;
+            var displayedCharge = typeof(SeasonPassActivityModule).GetProperty("DisplayedCharge",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Func<float> readDisplayedCharge = () => (float)displayedCharge.GetValue(module);
+            try
+            {
+                module.InitializeAsync(new Context(clock, new Storage(), facts, new Rewards()), default).GetAwaiter().GetResult();
+                for (int i = 0; i < 5; i++)
+                    facts.Publish(new ActivityLevelCompletedFact("presentation-" + i, "Game", "row", i + 1, clock.UtcNow, "1", true));
+                Assert.That(readDisplayedCharge(), Is.Zero, "Earning charge must not mark it as presented.");
+                displayedCharge.SetValue(module, 1f);
+                var panel = root.AddComponent<SeasonPassMainPanel>();
+                var fillObject = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                fillObject.transform.SetParent(root.transform, false);
+                Image fill = fillObject.GetComponent<Image>();
+                fill.type = Image.Type.Filled;
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                typeof(SeasonPassMainPanel).GetField("m_Module", flags).SetValue(panel, module);
+                typeof(SeasonPassMainPanel).GetField("m_ProgressFill", flags).SetValue(panel, fill);
+                var refresh = typeof(SeasonPassMainPanel).GetMethod("Refresh", flags);
+                var tweenField = typeof(SeasonPassMainPanel).GetField("m_ProgressTween", flags);
+                refresh.Invoke(panel, null);
+                Assert.That(fill.fillAmount, Is.EqualTo(0.5f).Within(0.001f));
+                Tween tween = (Tween)tweenField.GetValue(panel);
+                tween.Pause();
+                tween.Goto(0.76f);
+                Assert.That(fill.fillAmount, Is.EqualTo(1f).Within(0.001f), "Crossing a tier must visibly fill it first.");
+                tween.Goto(0.95f);
+                Assert.That(readDisplayedCharge(), Is.GreaterThan(2f).And.LessThan(5f));
+                refresh.Invoke(panel, null);
+                Assert.That(tweenField.GetValue(panel), Is.SameAs(tween), "Unchanged state must not restart animation.");
+                float interruptedCharge = readDisplayedCharge();
+                root.SetActive(false);
+                Assert.That(tween.IsActive(), Is.False);
+                Assert.That(readDisplayedCharge(), Is.EqualTo(interruptedCharge));
+                Time.timeScale = 0f;
+                root.SetActive(true);
+                yield return new WaitForSecondsRealtime(1.1f);
+                Assert.That(readDisplayedCharge(), Is.EqualTo(5f).Within(0.001f));
+                Assert.That(fill.fillAmount, Is.Zero, "At an exact threshold the next tier starts empty.");
+                refresh.Invoke(panel, null);
+                Assert.That(tweenField.GetValue(panel), Is.Null, "Completed presentation must not replay.");
+            }
+            finally
+            {
+                Time.timeScale = previousTimeScale;
+                UnityEngine.Object.DestroyImmediate(root);
+                module.ShutdownAsync().GetAwaiter().GetResult();
+                UnityEngine.Object.DestroyImmediate(module.Config);
+            }
         }
 
         [Test]
@@ -278,13 +614,20 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         [UnityTest]
         public IEnumerator RuntimeRewardSlotsSwitchAndChestPreviewDoesNotClaim()
         {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             yield return new EnterPlayMode();
+            yield return ExerciseRewardSlotClicks();
+            yield return new ExitPlayMode();
+        }
+
+        private static IEnumerator ExerciseRewardSlotClicks()
+        {
             var canvasObject = new GameObject("RewardRuntimeTest", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 30000;
             GameObject eventObject = EventSystem.current == null ? new GameObject("RewardTestEvents", typeof(EventSystem)) : null;
-            var config = AssetDatabase.LoadAssetAtPath<SeasonPassActivityConfig>("Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Config/SchoolPass202609.asset");
+            var config = AssetDatabase.LoadAssetAtPath<SeasonPassActivityConfig>("Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Config/SeasonPassDefault.asset");
             var module = new SeasonPassActivityModule(config);
             s_RuntimeClaims = 0;
             try
@@ -296,7 +639,9 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
                 rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
                 rect.anchoredPosition = Vector2.zero;
                 rect.localScale = Vector3.one * Mathf.Min(Screen.width / 1080f, 1f);
-                row.Bind(module.GetSnapshot().Tiers[9], 100, 1f, _ => s_RuntimeClaims++);
+                SeasonPassTierSnapshot tier = module.GetSnapshot().Tiers[9];
+                int purchaseClicks = 0;
+                row.Bind(tier, 100, 1f, _ => s_RuntimeClaims++, _ => s_RuntimeClaims++, () => purchaseClicks++);
                 yield return null;
                 Canvas.ForceUpdateCanvases();
                 var slot = row.transform.Find("Root/FreeLane/RewardCard/RewardContentRoot").GetComponentInChildren<RewardSlotView>(true);
@@ -304,22 +649,46 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
                 var item = slot.transform.Find("RewardItemView");
                 Assert.That(chest.gameObject.activeInHierarchy, Is.True);
                 Assert.That(item.gameObject.activeSelf, Is.False);
-                var button = chest.GetComponent<Button>();
-                var pointer = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
-                pointer.position = RectTransformUtility.WorldToScreenPoint(null, ((RectTransform)chest.transform).TransformPoint(((RectTransform)chest.transform).rect.center));
-                var hits = new List<RaycastResult>();
-                EventSystem.current.RaycastAll(pointer, hits);
-                Assert.That(hits.Count, Is.GreaterThan(0));
-                Assert.That(hits[0].gameObject.GetComponentInParent<Button>(), Is.SameAs(button));
-                ExecuteEvents.ExecuteHierarchy(hits[0].gameObject, pointer, ExecuteEvents.pointerClickHandler);
-                Assert.That(chest.GetComponentInChildren<RewardTooltipView>(true).IsVisible, Is.True);
+                var freeTooltip = chest.GetComponentInChildren<RewardTooltipView>(true);
+                CenterRewardInTestCanvas(rect, (RectTransform)chest.transform);
+                yield return null;
+                Assert.That(ClickRewardAtCenter((RectTransform)chest.transform), Is.SameAs(chest.gameObject));
+                Assert.That(freeTooltip.IsVisible, Is.True);
                 Assert.That(s_RuntimeClaims, Is.Zero);
+
+                freeTooltip.HideImmediate();
+                Canvas.ForceUpdateCanvases();
+                Transform premiumLane = row.transform.Find("Root/PremiumLane");
+                var premiumChest = premiumLane.GetComponentInChildren<RewardChestView>();
+                Assert.That(premiumChest, Is.Not.Null);
+                var premiumTooltip = premiumChest.GetComponentInChildren<RewardTooltipView>(true);
+                CenterRewardInTestCanvas(rect, (RectTransform)premiumLane);
+                yield return null;
+                Assert.That(ClickRewardAtCenter((RectTransform)premiumChest.transform), Is.SameAs(premiumChest.gameObject));
+                Assert.That(premiumTooltip.IsVisible, Is.True, "A locked Gold Pass chest still previews its rewards.");
+                Assert.That(purchaseClicks, Is.Zero);
+                Assert.That(s_RuntimeClaims, Is.Zero);
+
+                premiumTooltip.HideImmediate();
+                Canvas.ForceUpdateCanvases();
+                var lockIcon = (RectTransform)premiumLane.Find("LockedMask/LockIcon");
+                Assert.That(ClickRewardAtCenter(lockIcon), Is.SameAs(premiumLane.gameObject));
+                Assert.That(purchaseClicks, Is.EqualTo(1));
+
+                row.Bind(tier, 100, 1f, _ => s_RuntimeClaims++, _ => s_RuntimeClaims++, () => purchaseClicks++,
+                    premiumActivated: true);
+                Canvas.ForceUpdateCanvases();
+                Assert.That(ClickRewardAtCenter((RectTransform)premiumChest.transform), Is.SameAs(premiumChest.gameObject));
+                Assert.That(premiumTooltip.IsVisible, Is.True);
+                Assert.That(purchaseClicks, Is.EqualTo(1));
                 yield return new WaitForSecondsRealtime(0.35f);
                 CaptureRewardRow(canvas);
+
                 row.Bind(module.GetSnapshot().Tiers[0], 100, 1f, _ => s_RuntimeClaims++);
                 Assert.That(item.gameObject.activeInHierarchy, Is.True);
                 Assert.That(chest.gameObject.activeSelf, Is.False);
-                Assert.That(chest.GetComponentInChildren<RewardTooltipView>(true).IsVisible, Is.False);
+                Assert.That(freeTooltip.IsVisible, Is.False);
+                Assert.That(premiumTooltip.IsVisible, Is.False);
                 Assert.That(s_RuntimeClaims, Is.Zero);
                 // 条目基底允许没有旋转背景，领奖动效仍能正常执行并随隐藏清理。
                 item.GetComponent<RewardItemView>().DoPlayMove(Vector2.zero);
@@ -332,7 +701,30 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
                 UnityEngine.Object.Destroy(canvasObject);
                 if (eventObject != null) UnityEngine.Object.Destroy(eventObject);
             }
-            yield return new ExitPlayMode();
+        }
+
+        private static void CenterRewardInTestCanvas(RectTransform row, RectTransform target)
+        {
+            // The standalone row uses the current Game View, which can be narrower than the shipped page.
+            var screenCenter = new Vector2(Screen.width, Screen.height) * .5f;
+            Vector2 targetCenter = RectTransformUtility.WorldToScreenPoint(null, target.TransformPoint(target.rect.center));
+            row.position += (Vector3)(screenCenter - targetCenter);
+            Canvas.ForceUpdateCanvases();
+        }
+
+        private static GameObject ClickRewardAtCenter(RectTransform target)
+        {
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                button = PointerEventData.InputButton.Left,
+                position = RectTransformUtility.WorldToScreenPoint(null, target.TransformPoint(target.rect.center))
+            };
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(pointer, hits);
+            Canvas canvas = target.GetComponentInParent<Canvas>().rootCanvas;
+            var hit = hits.Find(result => result.gameObject.GetComponentInParent<Canvas>()?.rootCanvas == canvas);
+            Assert.That(hit.gameObject, Is.Not.Null, $"No hit on {target.name} at {pointer.position} in {Screen.width}×{Screen.height}.");
+            return ExecuteEvents.ExecuteHierarchy(hit.gameObject, pointer, ExecuteEvents.pointerClickHandler);
         }
 
         private static void CaptureRewardRow(Canvas canvas)
@@ -379,27 +771,36 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         }
 
         [Test]
-        public void InstalledAssetsKeepThe25TierConfigAndDesignerOwnedLocalUiContracts()
+        public void ModuleAssetsKeepThe25TierConfigAndDesignerOwnedLocalUiContracts()
         {
-            var config = AssetDatabase.LoadAssetAtPath<SeasonPassActivityConfig>("Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Config/SchoolPass202609.asset");
-            var catalog = AssetDatabase.LoadAssetAtPath<ActivityModuleCatalogConfig>("Assets/GameMain/ScriptableObjects/ActivitySystem/ActivityModuleCatalog.asset");
+            var config = AssetDatabase.LoadAssetAtPath<SeasonPassActivityConfig>("Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Config/SeasonPassDefault.asset");
+            var definition = AssetDatabase.LoadAssetAtPath<SeasonPassActivityDefinition>(
+                "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Registry/SeasonPassActivityDefinition.asset");
             Assert.That(config, Is.Not.Null);
             Assert.That(config.Tiers.Count, Is.EqualTo(25));
-            Assert.That(config.GetTier(25).RequiredCharge, Is.EqualTo(70));
-            Assert.That(catalog, Is.Not.Null);
-            ActivityPageRegistry.Install(catalog);
-            Assert.That(ActivityPageRegistry.TryGetPrefabAsset("SeasonPassMainPanel", out string mainPath), Is.True);
-            Assert.That(mainPath, Is.EqualTo("Assets/GameMain/Activities/SeasonPass/UI/SeasonPassMainPanel.prefab"));
-            Assert.That(ActivityPageRegistry.TryGetPage(SeasonPassActivityModule.Id, SeasonPassPageKeys.Main, out ActivityPageDefinition mainPage), Is.True);
-            Assert.That(mainPage.UIFormId, Is.EqualTo(UIFormIdRanges.SeasonPassMain));
-            Assert.That(ActivityPageRegistry.TryGetPage(SeasonPassActivityModule.Id, SeasonPassPageKeys.Rules, out ActivityPageDefinition rulesPage), Is.True);
-            Assert.That(rulesPage.UIFormId, Is.EqualTo(UIFormIdRanges.SeasonPassRules));
-            Assert.That(ActivityPageRegistry.TryGetPage(SeasonPassActivityModule.Id, SeasonPassPageKeys.GoldPassPurchase, out ActivityPageDefinition purchasePage), Is.True);
-            Assert.That(purchasePage.UIFormId, Is.EqualTo(UIFormIdRanges.SeasonPassGoldPassPurchase));
-            Assert.That(purchasePage.AssetName, Is.EqualTo("SeasonPassGoldPassPurchasePanel"));
-            Assert.That(ActivityPageRegistry.TryGetPrefabAsset("SeasonPassRewardPanel", out string legacyPurchasePath), Is.True);
-            Assert.That(legacyPurchasePath, Is.EqualTo("Assets/GameMain/Activities/SeasonPass/UI/SeasonPassGoldPassPurchasePanel.prefab"));
-            ActivityPageRegistry.Clear();
+            Assert.That(config.ChargePerCompletedLevel, Is.EqualTo(3));
+            Assert.That(config.GetTier(25).RequiredCharge, Is.EqualTo(210));
+            Assert.That(definition, Is.Not.Null);
+            var catalog = ScriptableObject.CreateInstance<ActivityModuleCatalogConfig>();
+            try
+            {
+                catalog.SetModules(new[] { definition });
+                ActivityPageRegistry.Install(catalog);
+                Assert.That(ActivityPageRegistry.TryGetPrefabAsset("SeasonPassMainPanel", out string mainPath), Is.True);
+                Assert.That(mainPath, Is.EqualTo("Assets/GameMain/Activities/SeasonPass/UI/SeasonPassMainPanel.prefab"));
+                Assert.That(ActivityPageRegistry.TryGetPage(SeasonPassActivityModule.Id, SeasonPassPageKeys.Main, out ActivityPageDefinition mainPage), Is.True);
+                Assert.That(mainPage.UIFormId, Is.EqualTo(UIFormIdRanges.SeasonPassMain));
+                Assert.That(ActivityPageRegistry.TryGetPage(SeasonPassActivityModule.Id, SeasonPassPageKeys.Rules, out ActivityPageDefinition rulesPage), Is.True);
+                Assert.That(rulesPage.UIFormId, Is.EqualTo(UIFormIdRanges.SeasonPassRules));
+                Assert.That(ActivityPageRegistry.TryGetPage(SeasonPassActivityModule.Id, SeasonPassPageKeys.GoldPassPurchase, out ActivityPageDefinition purchasePage), Is.True);
+                Assert.That(purchasePage.UIFormId, Is.EqualTo(UIFormIdRanges.SeasonPassGoldPassPurchase));
+                Assert.That(purchasePage.AssetName, Is.EqualTo("SeasonPassGoldPassPurchasePanel"));
+            }
+            finally
+            {
+                ActivityPageRegistry.Clear();
+                UnityEngine.Object.DestroyImmediate(catalog);
+            }
         }
 
         [Test]
@@ -548,11 +949,11 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         private static SeasonPassActivityConfig CreateRowTestConfig()
         {
             var config = ScriptableObject.CreateInstance<SeasonPassActivityConfig>();
-            config.SetInstallationData("row-test", "Row Test", 1788393600, 1790812800, 0, 1, false, new[]
+            config.SetInstallationData("row-test", "Row Test", "2026-09-03 00:00:00 +00:00", "2026-10-01 00:00:00 +00:00", 0, 1, false, new[]
             {
                 new SeasonPassTierDefinition(1, 0, Bundle("金币", "currency.money", 100)),
                 new SeasonPassTierDefinition(2, 2, Bundle("金币", "currency.money", 200), Bundle("金币", "currency.money", 500)),
-                new SeasonPassTierDefinition(3, 3, Bundle("炸弹", "game.bomb", 1))
+                new SeasonPassTierDefinition(3, 3, Bundle("炸弹", "prop.tnt", 1))
             });
             return config;
         }
@@ -560,7 +961,7 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         private static SeasonPassActivityConfig CreateTierProgressConfig()
         {
             var config = ScriptableObject.CreateInstance<SeasonPassActivityConfig>();
-            config.SetInstallationData("tier-progress-test", "Tier Progress Test", 1788393600, 1790812800, 0, 1, false, new[]
+            config.SetInstallationData("tier-progress-test", "Tier Progress Test", "2026-09-03 00:00:00 +00:00", "2026-10-01 00:00:00 +00:00", 0, 1, false, new[]
             {
                 new SeasonPassTierDefinition(1, 0, Bundle("金币", "currency.money", 100)),
                 new SeasonPassTierDefinition(2, 2, Bundle("金币", "currency.money", 100)),
@@ -574,10 +975,10 @@ namespace Lokas.Activities.SeasonPass.Editor.Tests
         private static SeasonPassActivityConfig CreateTestConfig()
         {
             var config = ScriptableObject.CreateInstance<SeasonPassActivityConfig>();
-            config.SetInstallationData("test", "Test", 1788393600, 1790812800, 0, 1, false, new[]
+            config.SetInstallationData("test", "Test", "2026-09-03 00:00:00 +00:00", "2026-10-01 00:00:00 +00:00", 0, 1, false, new[]
             {
                 new SeasonPassTierDefinition(1, 0, Bundle("金币", "currency.money", 100)),
-                new SeasonPassTierDefinition(2, 2, Bundle("炸弹", "game.bomb", 1))
+                new SeasonPassTierDefinition(2, 2, Bundle("炸弹", "prop.tnt", 1))
             });
             return config;
         }

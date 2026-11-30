@@ -1,120 +1,89 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-namespace UnityGameFramework.Runtime.RedDot
+namespace Lokas
 {
     public sealed class RedDotTree
     {
         private readonly RedDotNode m_Root = new(string.Empty, string.Empty, null);
         private readonly Dictionary<string, RedDotNode> m_Nodes = new();
         private readonly HashSet<RedDotNode> m_DirtyNodes = new();
-
+        private bool m_IsRefreshing;
         public event Action<RedDotChange> Changed;
+
+        // 统一使用点号；兼容商城已有的斜杠路径，二者定位同一节点。
+        public static string NormalizePath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path)) throw new ArgumentException("Red dot path can not be empty.", nameof(path));
+            var segments = path.Replace('/', '.').Split('.').Select(s => s.Trim()).ToArray();
+            if (segments.Any(string.IsNullOrEmpty)) throw new ArgumentException($"Invalid red dot path: {path}", nameof(path));
+            return string.Join(".", segments);
+        }
 
         public RedDotNode GetOrCreate(string path)
         {
-            if (string.IsNullOrWhiteSpace(path))
-                throw new ArgumentException("Red dot path can not be empty.", nameof(path));
-
-            if (m_Nodes.TryGetValue(path, out RedDotNode cached))
-                return cached;
-
-            RedDotNode current = m_Root;
-            string[] segments = path.Split('.');
-            for (int i = 0; i < segments.Length; i++)
+            path = NormalizePath(path);
+            if (m_Nodes.TryGetValue(path, out var cached)) return cached;
+            var current = m_Root;
+            foreach (string segment in path.Split('.'))
             {
-                string segment = segments[i].Trim();
-                if (string.IsNullOrEmpty(segment))
-                    throw new ArgumentException($"Invalid red dot path: {path}", nameof(path));
-
                 current = current.GetOrAddChild(segment);
-                if (!m_Nodes.ContainsKey(current.Path))
-                    m_Nodes.Add(current.Path, current);
+                m_Nodes[current.Path] = current;
             }
-
             return current;
         }
-
         public bool TryGet(string path, out RedDotNode node)
         {
-            return m_Nodes.TryGetValue(path, out node);
+            node = null;
+            return !string.IsNullOrWhiteSpace(path) && m_Nodes.TryGetValue(NormalizePath(path), out node);
         }
-
-        public int GetCount(string path)
-        {
-            return TryGet(path, out RedDotNode node) ? node.TotalCount : 0;
-        }
-
-        public bool IsActive(string path)
-        {
-            return GetCount(path) > 0;
-        }
-
+        public int GetCount(string path) => TryGet(path, out var node) ? node.TotalCount : 0;
+        public bool IsActive(string path) => GetCount(path) > 0;
         public void SetCount(string path, int count)
         {
-            RedDotNode node = GetOrCreate(path);
-            if (!node.SetSelfCount(count))
-                return;
-
-            MarkDirty(node);
+            var node = GetOrCreate(path);
+            if (node.SetSelfCount(count)) m_DirtyNodes.Add(node);
         }
-
-        public void Clear(string path)
+        public void Clear(string path) => SetCount(path, 0);
+        public void ClearAll()
         {
-            SetCount(path, 0);
+            foreach (var node in m_Nodes.Values)
+                if (node.SetSelfCount(0)) m_DirtyNodes.Add(node);
         }
-
         public void Refresh()
         {
-            if (m_DirtyNodes.Count == 0)
-                return;
-
-            List<RedDotNode> dirtySnapshot = new(m_DirtyNodes);
-            m_DirtyNodes.Clear();
-
-            HashSet<RedDotNode> affected = new();
-            foreach (RedDotNode dirty in dirtySnapshot)
+            if (m_IsRefreshing) return;
+            m_IsRefreshing = true;
+            try
             {
-                RedDotNode current = dirty;
-                while (current != null && !string.IsNullOrEmpty(current.Path))
+                while (m_DirtyNodes.Count > 0)
                 {
-                    affected.Add(current);
-                    current = current.Parent;
+                    var affected = new HashSet<RedDotNode>();
+                    foreach (var dirty in m_DirtyNodes)
+                        for (var node = dirty; node != null && !string.IsNullOrEmpty(node.Path); node = node.Parent)
+                            affected.Add(node);
+                    m_DirtyNodes.Clear();
+                    var ordered = affected.OrderByDescending(GetDepth).ToArray();
+                    var changes = new List<RedDotChange>();
+                    // 先更新整批父子总数，再通知 UI，回调读取父节点时不会拿到半更新状态。
+                    foreach (var node in ordered)
+                    {
+                        int previous = node.TotalCount;
+                        int current = node.RecalculateTotalCount();
+                        if (previous != current) changes.Add(new RedDotChange(node.Path, previous, current));
+                    }
+                    // 回调内产生的新写入留给下一轮，避免递归刷新和集合修改异常。
+                    foreach (var change in changes) Changed?.Invoke(change);
                 }
             }
-
-            List<RedDotNode> ordered = new(affected);
-            ordered.Sort((a, b) => GetDepth(b).CompareTo(GetDepth(a)));
-
-            foreach (RedDotNode node in ordered)
-            {
-                int oldCount = node.TotalCount;
-                int newCount = node.RecalculateTotalCount();
-                if (oldCount != newCount)
-                    Changed?.Invoke(new RedDotChange(node.Path, oldCount, newCount));
-            }
+            finally { m_IsRefreshing = false; }
         }
-
-        public IEnumerable<RedDotNode> GetAllNodes()
-        {
-            return m_Nodes.Values;
-        }
-
-        private void MarkDirty(RedDotNode node)
-        {
-            m_DirtyNodes.Add(node);
-        }
-
+        public IEnumerable<RedDotNode> GetAllNodes() => m_Nodes.Values;
         private static int GetDepth(RedDotNode node)
         {
             int depth = 0;
-            RedDotNode current = node;
-            while (current != null && !string.IsNullOrEmpty(current.Path))
-            {
-                depth++;
-                current = current.Parent;
-            }
-
+            for (var current = node; current != null; current = current.Parent) depth++;
             return depth;
         }
     }

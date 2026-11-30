@@ -8,7 +8,7 @@
 
 | 入口 | 用途 | 使用限制 |
 | --- | --- | --- |
-| [UIPanel_Template](../../../../GameMain/UI/Template/UIPanel_Template.prefab) | 新建 GF 页面结构起点 | [UI Panel Manager](../../../../GameMain/Editor/UIFormPanelGeneratorWindow.cs)当前复制此模板；仍需正确根逻辑、注册与字段绑定 |
+| [UIPanel_Template](../../../../GameMain/UI/Template/UIPanel_Template.prefab) | 新建 GF 页面结构起点 | [UI Panel Manager](../../../Editor/UI/UIFormPanelGeneratorWindow.cs)当前复制此模板；仍需正确根逻辑、注册与字段绑定 |
 | [PopupUIPanel_Template](../../../../GameMain/UI/Template/PopupUIPanel_Template.prefab) | 弹窗结构候选 | 当前生成器不自动切换到此模板；根保持全屏，弹窗限制内容区域；按 [Prefab 规范](PrefabRules.md) 核对遮挡及旧组件，不直接添加 Canvas/GraphicRaycaster |
 | [公共页面目录](../../../../GameMain/UI/UIPanel/) | 查找已有设置、语言、奖励、结算页面 | 已有页面含业务逻辑，不能只因外形相似就直接复制或替换；先查调用方和数据协议 |
 

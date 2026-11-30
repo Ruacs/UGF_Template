@@ -22,7 +22,7 @@
 
 通行证、收集、竞赛等具体规则和页面字段归 `Assets/GameMain/Activities/{ActivityName}/` 内的 README 或 Docs；具体玩法说明归 `Assets/GameMain/SubGame/{GameName}/`。框架手册引用案例，不持有具体活动的规则、奖励档位或 Prefab 字段契约。
 
-现有入口：[SeasonPass](../../GameMain/Activities/SeasonPass/Docs/README.md)、[Collector](../../GameMain/Activities/Collector/README.md)、[Race](../../GameMain/Activities/Race/README.md)、[GalaxyChallenge](../../GameMain/Activities/GalaxyChallenge/README.md)、[Mining](../../GameMain/Activities/Mining/README.md)。未整理的模块以其代码和配置为准，不用其他活动的说明代替。
+现有入口：[SeasonPass](../../GameMain/Activities/SeasonPass/Docs/README.md)、[Collector](../../GameMain/Activities/Collector/README.md)、[Race](../../GameMain/Activities/Race/README.md)、[StageChallenge](../../GameMain/Activities/StageChallenge/README.md)、[GridSearch](../../GameMain/Activities/GridSearch/README.md)。未整理的模块以其代码和配置为准，不用其他活动的说明代替。
 
 ## 人与 Agent 共用一套规则
 

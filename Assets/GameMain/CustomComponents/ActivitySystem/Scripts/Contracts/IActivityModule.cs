@@ -20,6 +20,18 @@ namespace Lokas
         IActivityModule CreateModule();
     }
 
+    /// <summary>可选入口时间边界。宿主只在到期时重新读取入口，不轮询活动业务快照。</summary>
+    public interface IActivityEntrySchedule
+    {
+        DateTimeOffset? NextEntryRefreshUtc { get; }
+    }
+
+    internal static class ActivityEntrySchedule
+    {
+        internal static DateTimeOffset? NextBoundary(DateTimeOffset now, DateTimeOffset start, DateTimeOffset end)
+            => now < start ? start : now < end ? end : (DateTimeOffset?)null;
+    }
+
     public interface IActivityContext
     {
         string ModuleId { get; }

@@ -32,9 +32,9 @@
         /// </summary>
         PromptUIPanel = 201,
         /// <summary>
-        /// 物品动画页面
+        /// 奖励飞行动画
         /// </summary>
-        ItemsTweenUIPanel = 202,
+        RewardFlightUIPanel = 202,
         /// <summary>
         /// 失败页面
         /// </summary>
@@ -80,14 +80,6 @@
         /// </summary>
         ReviveUIPanel = 215,
         /// <summary>
-        /// 六边形消除
-        /// </summary>
-        HexaAwayUIPanel = 216,
-        /// <summary>
-        /// 选择页面
-        /// </summary>
-        SelectionUIPanel = 217,
-        /// <summary>
         /// 通行证主页面
         /// </summary>
         SeasonPassMainPanel = 300,
@@ -132,40 +124,80 @@
         /// </summary>
         WinStreakEndUIPanel = 363,
         /// <summary>
-        /// Mining测试主页面
+        /// 格子探索主页面
         /// </summary>
-        MiningMainUIPanel = 380,
+        GridSearchMainUIPanel = 380,
         /// <summary>
-        /// Mining开始页面
+        /// 格子探索开始页面
         /// </summary>
-        MiningStartUIPanel = 381,
+        GridSearchStartUIPanel = 381,
         /// <summary>
-        /// Mining详细页面
+        /// 格子探索规则页面
         /// </summary>
-        MiningDetailUIPanel = 382,
+        GridSearchDetailUIPanel = 382,
         /// <summary>
-        /// Mining结束页面
+        /// 格子探索结束页面
         /// </summary>
-        MiningEndUIPanel = 383,
+        GridSearchEndUIPanel = 383,
         /// <summary>
-        /// Galaxy Challenge开始页面
+        /// 闯关挑战开始页面
         /// </summary>
-        GalaxyChallengeStartUIPanel = 400,
+        StageChallengeStartUIPanel = 400,
         /// <summary>
-        /// Galaxy Challenge主页面
+        /// 闯关挑战主页面
         /// </summary>
-        GalaxyChallengeMainUIPanel = 401,
+        StageChallengeMainUIPanel = 401,
         /// <summary>
-        /// Galaxy Challenge规则页面
+        /// 闯关挑战规则页面
         /// </summary>
-        GalaxyChallengeDetailUIPanel = 402,
+        StageChallengeDetailUIPanel = 402,
         /// <summary>
-        /// Galaxy Challenge结束页面
+        /// 闯关挑战结束页面
         /// </summary>
-        GalaxyChallengeEndUIPanel = 403,
+        StageChallengeEndUIPanel = 403,
         /// <summary>
-        /// Galaxy Challenge间隔页面
+        /// 闯关挑战间隔页面
         /// </summary>
-        GalaxyChallengeIntervalUIPanel = 404,
+        StageChallengeIntervalUIPanel = 404,
+        /// <summary>
+        /// 商店页面
+        /// </summary>
+        ShopUIPanel = 109,
+        /// <summary>
+        /// 新手礼包
+        /// </summary>
+        BeginnerPackUIPanel = 114,
+        /// <summary>
+        /// 免广告礼包
+        /// </summary>
+        NoAdsPackUIPanel = 115,
+        /// <summary>
+        /// 回归礼包
+        /// </summary>
+        WelcomePackUIPanel = 116,
+        /// <summary>
+        /// 通行证开场弹窗
+        /// </summary>
+        SeasonPassStartUIPanel = 303,
+        /// <summary>
+        /// 通行证结束弹窗
+        /// </summary>
+        SeasonPassEndUIPanel = 304,
+        /// <summary>
+        /// Race结算页面
+        /// </summary>
+        RaceResultUIPanel = 323,
+        /// <summary>
+        /// Collector规则页面
+        /// </summary>
+        CollectorRulesPanel = 341,
+        /// <summary>
+        /// Collector开始页面
+        /// </summary>
+        CollectorStartPanel = 342,
+        /// <summary>
+        /// 加体力界面
+        /// </summary>
+        AddPowerUIPanel = 107,
     }
 }

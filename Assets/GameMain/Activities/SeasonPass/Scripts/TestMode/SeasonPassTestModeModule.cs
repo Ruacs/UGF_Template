@@ -1,7 +1,6 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
-using System.Globalization;
-using Lokas;
+using System.Threading;
 using UnityEngine;
 using Cysharp.Threading.Tasks;
 
@@ -13,8 +12,6 @@ namespace Lokas.Activities.SeasonPass
         private const int MaxSimulatedWins = 99;
 
         private readonly SeasonPassActivityModule m_SeasonPass;
-        private readonly string m_SessionId = "season-pass-debug-" + Guid.NewGuid().ToString("N");
-        private long m_Sequence;
 
         public SeasonPassTestModeModule(SeasonPassActivityModule seasonPass)
         {
@@ -22,71 +19,96 @@ namespace Lokas.Activities.SeasonPass
         }
 
         public string OwnerId => SeasonPassActivityModule.Id;
-        public string PageName => "Season Pass";
+        public string PageName => "赛季通行证";
         public string ModuleName => "Progress";
         public int Order => 100;
 
         public void Build(TestModePage page, TestModeModuleContext context)
         {
+            page.AddItem<TestModeInfoItem>("PassStatus")
+                .SetLabel("活动状态")
+                .SetValueGetter(() => FormatStatus(m_SeasonPass.GetSnapshot()));
             page.AddItem<TestModeInfoItem>("CurrentCharge")
-                .SetLabel("Current Charge")
-                .SetValueGetter(() => m_SeasonPass.GetSnapshot().Charge.ToString());
+                .SetLabel("档位 / 充能")
+                .SetValueGetter(() => FormatProgress(m_SeasonPass.GetSnapshot()));
+            page.AddItem<TestModeInfoItem>("BonusBankStatus")
+                .SetLabel("金库档位 / Token")
+                .SetValueGetter(() => FormatBank(m_SeasonPass.GetSnapshot()));
+
+            AddAction("CompleteAllTiers", "通行证进度", "解锁全部档位", m_SeasonPass.CompleteTestTiersAsync);
+
+            page.AddItem<TestModeToggleItem>("SimulatedGoldPass")
+                .SetLabel("模拟开通 Gold Pass（本次运行）")
+                .SetValue(m_SeasonPass.TestGoldPassActivated)
+                .OnValueChanged(value =>
+                {
+                    if (context?.IsActive != true) return;
+                    m_SeasonPass.SetTestGoldPassActivated(value);
+                    if (m_SeasonPass.TestGoldPassActivated != value) context.RequestRefresh();
+                });
+
+            AddAction("AddBankTier", "金库进度", "金库 +1 档",
+                token => m_SeasonPass.SimulateTestWinsAsync(SeasonPassSnapshot.BonusBankRequiredProgress, true, token));
+            AddAction("ClearBank", "金库进度", "清空金库", m_SeasonPass.ClearTestBankAsync);
+
+            page.AddItem<TestModeToggleItem>("IgnoreUnlockLevel")
+                .SetLabel("跳过等级门槛（本次运行）")
+                .SetValue(m_SeasonPass.TestIgnoreUnlockLevel)
+                .OnValueChanged(value =>
+                {
+                    if (context?.IsActive == true) m_SeasonPass.SetTestIgnoreUnlockLevel(value);
+                });
 
             TestModeIntStepperItem wins = page.AddItem<TestModeIntStepperItem>("SimulateWinCount");
             wins
-                .SetLabel("Wins To Simulate")
+                .SetLabel("模拟胜场数")
                 .SetRange(1, MaxSimulatedWins)
                 .SetValue(1)
                 .SetNotifyOnStepButtonOrInputEnd(true);
 
-            TestModeButtonItem simulateWins = page.AddItem<TestModeButtonItem>("SimulateWins")
-                .SetLabel("Season Pass Progress")
-                .SetButtonText($"Simulate +{wins.Value} Win")
-                .OnClick(() => SimulateWins(wins.Value, context));
-            wins.OnValueChanged(value => simulateWins.SetButtonText($"Simulate +{value} Win"));
+            TestModeButtonItem simulateWins = AddAction("SimulateWins", "通行证进度", "模拟 +1 胜",
+                token => m_SeasonPass.SimulateTestWinsAsync(wins.Value, false, token));
+            wins.OnValueChanged(value => simulateWins.SetButtonText($"模拟 +{value} 胜"));
 
-            page.AddItem<TestModeButtonItem>("ResetPassData")
-                .SetLabel("Season Pass Data")
-                .SetButtonText("Reset Pass Data")
-                .OnClick(() => ResetPassData(context));
+            AddAction("OpenMain", "页面预览", "打开主页", m_SeasonPass.OpenMainAsync, openPage: true);
+            AddAction("OpenStart", "页面预览", "开场弹窗", m_SeasonPass.OpenStartAsync, openPage: true);
+            AddAction("OpenPurchase", "页面预览", "购买弹窗", m_SeasonPass.OpenGoldPassPurchaseAsync, openPage: true);
+            AddAction("OpenRules", "页面预览", "规则页", m_SeasonPass.OpenRulesAsync, openPage: true);
+            AddAction("ResetPassData", "通行证数据", "重置通行证数据", async token =>
+            {
+                await m_SeasonPass.ResetTestStateAsync(token);
+                context.RequestRefresh();
+            });
+
+            TestModeButtonItem AddAction(string key, string label, string text,
+                Func<CancellationToken, UniTask> action, bool openPage = false) =>
+                page.AddItem<TestModeButtonItem>(key)
+                    .SetLabel(label)
+                    .SetButtonText(text)
+                    .OnClick(() => RunActionAsync(context, action, openPage).Forget(Debug.LogException));
         }
 
-        private void SimulateWins(int count, TestModeModuleContext context)
+        private static async UniTask RunActionAsync(TestModeModuleContext context,
+            Func<CancellationToken, UniTask> action, bool openPage)
         {
-            if (context == null || !context.IsActive) return;
-            if (GameEntry.Event == null)
-            {
-                Debug.LogWarning("[SeasonPassTestMode] Game Framework event component is unavailable.");
-                return;
-            }
-
-            string gameId = m_SeasonPass.GetTestModeGameId();
-            if (string.IsNullOrWhiteSpace(gameId))
-            {
-                Debug.LogWarning("[SeasonPassTestMode] The season pass has no registered game source.");
-                return;
-            }
-
-            GameMode gameMode = GameEntry.GameManager?.PrimaryGameMode ?? GameMode.None;
-            string levelId = (GameEntry.SubGames?.Get(gameMode)?.CurrentLevel ?? 0).ToString(CultureInfo.InvariantCulture);
-            for (int i = 0; i < count; i++)
-            {
-                long sequence = ++m_Sequence;
-                string factId = string.Concat(m_SessionId, ":", sequence.ToString(CultureInfo.InvariantCulture));
-                var fact = new ActivityLevelCompletedFact(factId, gameId, m_SessionId, sequence,
-                    DateTimeOffset.UtcNow, levelId, won: true);
-                GameEntry.Event.Fire(this, ActivityGameFactEventArgs.Create(fact));
-                GameEntry.Event.Fire(this, LevelPassedEventArgs.Create(levelId));
-            }
-            context.RequestRefresh();
+            if (context?.IsActive != true) return;
+            await action(context.CancellationToken);
+            if (openPage && context.IsActive) GameEntry.TestMode?.Hide();
         }
 
-        private void ResetPassData(TestModeModuleContext context)
+        private static string FormatStatus(SeasonPassSnapshot snapshot)
         {
-            if (context == null || !context.IsActive) return;
-            m_SeasonPass.ResetTestStateAsync().Forget(Debug.LogException);
-            context.RequestRefresh();
+            if (!snapshot.IsActive) return "档期未开放";
+            return snapshot.IsUnlocked ? "开放" : $"第 {snapshot.UnlockLevel} 关解锁";
         }
+
+        private static string FormatProgress(SeasonPassSnapshot snapshot) =>
+            snapshot.IsBasePassCompleted ? $"满档 {snapshot.Tiers.Count} / {snapshot.Charge}"
+                : $"目标 {snapshot.CurrentTier} / {snapshot.Charge}";
+
+        private static string FormatBank(SeasonPassSnapshot snapshot) =>
+            $"{snapshot.BonusBankTier} 档 · {snapshot.BonusBankTokens}/{snapshot.BonusBankRequiredTokens} · " +
+            (snapshot.IsBonusBankUnlocked ? "已开通" : "未开通");
     }
 }
 #endif

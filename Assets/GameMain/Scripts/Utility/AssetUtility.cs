@@ -15,6 +15,19 @@ namespace Lokas
     /// </summary>
     public static class AssetUtility
     {
+        private static readonly char[] InvalidModuleCharacters = { '/', '\\', ':', '*', '?', '"', '<', '>', '|', '\t', '\r', '\n' };
+
+        public static string GetModuleRoot(string module)
+        {
+            if (string.IsNullOrWhiteSpace(module) || module == "." || module == ".." ||
+                module.IndexOfAny(InvalidModuleCharacters) >= 0)
+                throw new System.ArgumentException("Module must be one folder name.", nameof(module));
+
+            return $"Assets/GameMain/Modules/{module}";
+        }
+
+        public static string GetModuleUIPanelDirectory(string module) => $"{GetModuleRoot(module)}/UI/Panels";
+
         /// <summary>
         /// 配置表
         /// </summary>
@@ -123,7 +136,8 @@ namespace Lokas
         /// <returns></returns>
         public static string GetSoundAsset(string assetName)
         {
-            return Utility.Text.Format("Assets/GameMain/Audio/Sound/{0}.ogg", assetName);
+            string fileName = System.IO.Path.HasExtension(assetName) ? assetName : assetName + ".ogg";
+            return Utility.Text.Format("Assets/GameMain/Audio/Sound/{0}", fileName);
         }
 
 
@@ -149,6 +163,15 @@ namespace Lokas
         /// <returns></returns>
         public static string GetUIFormAsset(string assetName)
         {
+            var row = GameEntry.DataTable?.GetDataTable<DRUIForm>()?.GetDataRow(form => form.AssetName == assetName);
+            return GetUIFormAsset(assetName, row?.Module);
+        }
+
+        public static string GetUIFormAsset(string assetName, string module)
+        {
+            if (!string.IsNullOrEmpty(module))
+                return $"{GetModuleUIPanelDirectory(module)}/{assetName}.prefab";
+
             if (ActivityPageRegistry.TryGetPrefabAsset(assetName, out string activityPrefabAsset))
             {
                 return activityPrefabAsset;
@@ -185,6 +208,11 @@ namespace Lokas
                 return GetSubGameScriptableObjectAsset(gameName, category, assetName);
             }
 
+            const string shopModule = "Shop";
+            const string shopPrefix = shopModule + "/";
+            if (assetName != null && assetName.StartsWith(shopPrefix, System.StringComparison.Ordinal))
+                return $"{GetModuleRoot(shopModule)}/Data/{assetName.Substring(shopPrefix.Length)}.asset";
+
             return Utility.Text.Format("Assets/GameMain/ScriptableObjects/{0}.asset", assetName);
         }
 
@@ -195,7 +223,7 @@ namespace Lokas
         /// <returns></returns>
         public static string GetUISoundAsset(string assetName)
         {
-            return Utility.Text.Format("Assets/GameMain/Audio/Sound/{0}.ogg", assetName);
+            return GetSoundAsset(assetName);
         }
 
         public static string GetSubGameAsset(string gameName, string category, string assetName, string extension)

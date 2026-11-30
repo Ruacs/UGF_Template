@@ -35,7 +35,11 @@ namespace Lokas
 
         private void Start()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             GMMode = isDebug;
+#else
+            GMMode = false;
+#endif
             MaxLevel = LevelCount;
             SetShowLog(showLog);
 
@@ -52,10 +56,19 @@ namespace Lokas
 
 
             InitCustomComponents();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
+            TestMode?.SetEnabled(GMMode);
+#endif
 
             AdsManager.LaunchAdsComponent();
         }
 
+
+        private void OnApplicationQuit()
+        {
+            // Close forms while their TMP materials and resource bundles are still available.
+            if (UI != null) UI.CloseAllLoadedUIForms();
+        }
 
         public static void SetShowLog(bool showLog)
         {

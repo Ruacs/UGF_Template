@@ -4,6 +4,12 @@ using UnityEngine;
 
 namespace Lokas.Activities.WinStreak
 {
+    [Serializable]
+    public sealed class WinStreakContentDefinition
+    {
+        public int EventId;
+        public WinStreakCheckpointDefinition[] Checkpoints = Array.Empty<WinStreakCheckpointDefinition>();
+    }
     public enum WinStreakChestTier
     {
         Blue = 0,
@@ -59,7 +65,7 @@ namespace Lokas.Activities.WinStreak
     {
         [SerializeField] private int m_EventId = 2;
         [SerializeField] private string m_StreakId = "hexa_win_streak_event_2_202609";
-        [SerializeField] private string m_DisplayName = "HEXA STREAK";
+        [SerializeField] private string m_DisplayName = "Win Streak";
         [SerializeField] private string m_EntryLabel = "STREAK";
         [SerializeField] private long m_StartUtcUnixSeconds;
         [SerializeField] private long m_EndUtcUnixSeconds;
@@ -69,6 +75,22 @@ namespace Lokas.Activities.WinStreak
         [SerializeField] private bool m_EditorAlwaysUnlocked = true;
         [SerializeField] private WinStreakCheckpointDefinition[] m_Checkpoints = Array.Empty<WinStreakCheckpointDefinition>();
 
+        [SerializeField] private ActivityContentSelection m_ContentSelection = new ActivityContentSelection();
+        [SerializeField] private WinStreakContentDefinition[] m_ContentGroups = Array.Empty<WinStreakContentDefinition>();
+        public ActivityContentSelection ContentSelection => m_ContentSelection;
+        public bool SupportsContent(int eventId) => eventId == m_EventId || Array.Exists(m_ContentGroups, group => group != null && group.EventId == eventId);
+        public WinStreakCheckpointDefinition[] GetCheckpoints(int eventId = 0)
+        {
+            if (eventId > 0 && m_ContentSelection.Enabled)
+                foreach (var group in m_ContentGroups)
+                    if (group != null && group.EventId == eventId) return group.Checkpoints;
+            return m_Checkpoints;
+        }
+        public int GetMaxProgress(int eventId)
+        {
+            var checkpoints = GetCheckpoints(eventId);
+            return checkpoints.Length == 0 ? 0 : checkpoints[checkpoints.Length - 1].Checkpoint;
+        }
         public int EventId => m_EventId;
         public string StreakId => m_StreakId;
         public string DisplayName => m_DisplayName;
@@ -81,52 +103,71 @@ namespace Lokas.Activities.WinStreak
         public int MaxProgress => m_Checkpoints == null || m_Checkpoints.Length == 0
             ? 0
             : m_Checkpoints[m_Checkpoints.Length - 1].Checkpoint;
+        [SerializeField] private ActivityWeeklySchedule m_WeeklySchedule = new ActivityWeeklySchedule();
+        public ActivityWeeklySchedule WeeklySchedule => m_WeeklySchedule;
+        public ActivityPeriod GetPeriod(DateTimeOffset now) => m_WeeklySchedule.Resolve(now, StartUtc, EndUtc);
+
         public DateTimeOffset StartUtc => DateTimeOffset.FromUnixTimeSeconds(m_StartUtcUnixSeconds);
         public DateTimeOffset EndUtc => DateTimeOffset.FromUnixTimeSeconds(m_EndUtcUnixSeconds);
 
         public bool IsActiveAt(DateTimeOffset utcNow)
         {
             DateTimeOffset now = utcNow.ToUniversalTime();
-            return now >= StartUtc && now < EndUtc;
+            return GetPeriod(now).Contains(now);
         }
 
-        public WinStreakCheckpointDefinition GetCheckpoint(int checkpoint)
+        public WinStreakCheckpointDefinition GetCheckpoint(int checkpoint, int eventId = 0)
         {
-            if (m_Checkpoints == null) return null;
-            foreach (WinStreakCheckpointDefinition definition in m_Checkpoints)
+            if (GetCheckpoints(eventId) == null) return null;
+            foreach (WinStreakCheckpointDefinition definition in GetCheckpoints(eventId))
                 if (definition != null && definition.Checkpoint == checkpoint) return definition;
             return null;
         }
 
-        public WinStreakCheckpointDefinition GetCheckpointAtIndex(int index)
+        public WinStreakCheckpointDefinition GetCheckpointAtIndex(int index, int eventId = 0)
         {
-            if (m_Checkpoints == null || index < 0 || index >= m_Checkpoints.Length) return null;
-            return m_Checkpoints[index];
+            if (GetCheckpoints(eventId) == null || index < 0 || index >= GetCheckpoints(eventId).Length) return null;
+            return GetCheckpoints(eventId)[index];
         }
 
-        public int GetHighestReachedIndex(int progress)
+        public int GetHighestReachedIndex(int progress, int eventId = 0)
         {
             int result = -1;
-            if (m_Checkpoints == null) return result;
-            for (int index = 0; index < m_Checkpoints.Length; index++)
+            if (GetCheckpoints(eventId) == null) return result;
+            for (int index = 0; index < GetCheckpoints(eventId).Length; index++)
             {
-                WinStreakCheckpointDefinition definition = m_Checkpoints[index];
+                WinStreakCheckpointDefinition definition = GetCheckpoints(eventId)[index];
                 if (definition == null || definition.Checkpoint > progress) break;
                 result = index;
             }
             return result;
         }
 
-        public WinStreakCheckpointDefinition GetNextCheckpoint(int progress)
+        public WinStreakCheckpointDefinition GetNextCheckpoint(int progress, int eventId = 0)
         {
-            if (m_Checkpoints == null) return null;
-            foreach (WinStreakCheckpointDefinition definition in m_Checkpoints)
+            if (GetCheckpoints(eventId) == null) return null;
+            foreach (WinStreakCheckpointDefinition definition in GetCheckpoints(eventId))
                 if (definition != null && definition.Checkpoint > progress) return definition;
             return null;
         }
 
         public void ValidateConfiguration()
         {
+            m_WeeklySchedule.Validate();
+            m_ContentSelection.Validate(SupportsContent);
+            var contentIds = new HashSet<int>();
+            foreach (var group in m_ContentGroups)
+            {
+                if (group == null || group.EventId <= 0 || !contentIds.Add(group.EventId) || group.Checkpoints == null || group.Checkpoints.Length == 0)
+                    throw new InvalidOperationException("Invalid Win Streak content group.");
+                int previous = 0;
+                foreach (var checkpoint in group.Checkpoints)
+                {
+                    if (checkpoint == null) throw new InvalidOperationException("Null content checkpoint.");
+                    checkpoint.Validate(previous);
+                    previous = checkpoint.Checkpoint;
+                }
+            }
             ActivityContract.RequireId(m_StreakId, nameof(m_StreakId));
             if (m_EventId <= 0) throw new InvalidOperationException("Win Streak event ID must be positive.");
             if (string.IsNullOrWhiteSpace(m_DisplayName))

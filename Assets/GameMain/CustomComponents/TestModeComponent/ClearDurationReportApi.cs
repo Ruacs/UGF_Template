@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
 using System.Collections;
 using System.Text;
@@ -159,3 +160,4 @@ public static class ClearDurationReportApi
         return (success, message);
     }
 }
+#endif

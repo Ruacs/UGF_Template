@@ -292,8 +292,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: xxxxxx
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 978f2278ad43fa448bb642ea98daa933, type: 2}
+  m_sharedMaterial: {fileID: 3424247439872810084, guid: 978f2278ad43fa448bb642ea98daa933, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -317,12 +317,12 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 32
+  m_fontSize: 42
   m_fontSizeBase: 32
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 42
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -371,7 +371,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0164be9304b1b94f88e0b2096737245, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _styleKey: Outline_Black
+  _styleKey: 
+  _enableCurve: 0
+  _curveStrength: 20
+  _curveDown: 0
+  _localStyleJson: 
 --- !u!1 &6365341210741329885
 GameObject:
   m_ObjectHideFlags: 0
@@ -499,11 +503,15 @@ MonoBehaviour:
   m_PlayerNameText: {fileID: 4701934306175234774}
   m_Rank: {fileID: 5016451659868021198}
   m_Car: {fileID: 8761574127285432227}
-  m_Avatar: {fileID: 7600000000000000002}
+  m_Avatar: {fileID: 5980756279567808028}
   m_RankTransform: {fileID: 6997364392988036300}
   m_CarTransform: {fileID: 8257849036794896439}
   m_RankOffset: 8
   m_TrackTravel01: 0.87
+  m_Horizontal: 0
+  m_RankFollowsRacer: 1
+  m_RankBadge: {fileID: 0}
+  m_RankBadgeSprites: []
 --- !u!1 &7953930801500257276
 GameObject:
   m_ObjectHideFlags: 0
@@ -571,8 +579,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 978f2278ad43fa448bb642ea98daa933, type: 2}
+  m_sharedMaterial: {fileID: 3424247439872810084, guid: 978f2278ad43fa448bb642ea98daa933, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -812,7 +820,7 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2866776790432898515, guid: 4904082147b04c3408719753ee9fba08, type: 3}
   m_PrefabInstance: {fileID: 1639639597765457938}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7600000000000000002 stripped
+--- !u!114 &5980756279567808028 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: -4305791296692679154, guid: 4904082147b04c3408719753ee9fba08, type: 3}
   m_PrefabInstance: {fileID: 1639639597765457938}

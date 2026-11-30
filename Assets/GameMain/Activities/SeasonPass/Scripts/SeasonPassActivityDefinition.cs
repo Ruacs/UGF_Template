@@ -13,7 +13,10 @@ namespace Lokas.Activities.SeasonPass
         public override IActivityModule CreateModule()
         {
             if (m_Config == null) throw new InvalidOperationException("Season pass definition has no configuration asset.");
-            return new SeasonPassActivityModule(m_Config, GameIds);
+            return new SeasonPassActivityModule(m_Config, GameIds)
+            {
+                ServerUnlockLevel = () => Ads.AdsServerConfig.Common.SeasonPassUnlockLevel
+            };
         }
 
 #if UNITY_EDITOR

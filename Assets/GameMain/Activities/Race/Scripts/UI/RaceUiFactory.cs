@@ -8,6 +8,7 @@ namespace Lokas.Activities.Race.UI
     {
         public static string FormatCountdown(System.TimeSpan remaining)
         {
+            if (NumberFormatUtil.UsesUnifiedTimeUnits) return NumberFormatUtil.FormatTimeUnits((long)remaining.TotalSeconds, showZeroHours: true);
             if (remaining <= TimeSpan.Zero) return "00:00:00";
             long totalHours = Math.Max(0L, (long)Math.Floor(remaining.TotalHours));
             return $"{totalHours:00}:{remaining.Minutes:00}:{remaining.Seconds:00}";

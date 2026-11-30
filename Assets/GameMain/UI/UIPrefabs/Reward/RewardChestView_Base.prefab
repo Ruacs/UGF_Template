@@ -266,6 +266,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 7113135787273778689}
     m_Modifications:
+    - target: {fileID: 391466580010706738, guid: ee112d77a825a724a985f3b982ef9978, type: 3}
+      propertyPath: m_MinHeight
+      value: 184
+      objectReference: {fileID: 0}
     - target: {fileID: 5887137434541259097, guid: ee112d77a825a724a985f3b982ef9978, type: 3}
       propertyPath: m_Name
       value: RewardTooltipView

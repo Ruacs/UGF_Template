@@ -103,7 +103,9 @@ namespace Lokas
             InitToggles();
 
             if (m_DebugToggle != null)
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
                 m_DebugToggle.SetIsOnWithoutNotify(GameEntry.TestMode != null && GameEntry.TestMode.IsWindowVisible);
+#endif
 
             if (m_GameSettings != null && m_GameSettings.TryConsumeBlockCountHint())
             {
@@ -267,13 +269,16 @@ namespace Lokas
         }
         private void OnDebugOpened()
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             if (m_GMMode != null) m_GMMode.SetActive(true);
             GameEntry.TestMode?.SetEnabled(true);
             PromptUIPanel.ShowToast("Debug Mode Open");
+#endif
         }
 
         public void OnDebugClick(bool value)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             if (GameEntry.TestMode == null || !GameEntry.TestMode.IsEnabled) return;
             if (value) GameEntry.TestMode.Show();
             else GameEntry.TestMode.Hide();
@@ -281,6 +286,7 @@ namespace Lokas
             {
                 Close();
             }
+#endif
         }
 
 

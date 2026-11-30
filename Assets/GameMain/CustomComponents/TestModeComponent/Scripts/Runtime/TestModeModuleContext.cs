@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
 using System.Threading;
 
@@ -43,3 +44,4 @@ namespace Lokas
         }
     }
 }
+#endif

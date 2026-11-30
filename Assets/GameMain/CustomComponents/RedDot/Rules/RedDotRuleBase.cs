@@ -1,4 +1,4 @@
-namespace GF_Mahjong.RedDot
+namespace Lokas
 {
     public abstract class RedDotRuleBase : IRedDotRule
     {

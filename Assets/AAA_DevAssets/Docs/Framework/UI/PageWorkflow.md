@@ -137,11 +137,12 @@
 
 | 类型 | 脚本 | Prefab | 额外注册 |
 | --- | --- | --- | --- |
+| 普通模块页 | `Assets/GameMain/Modules/{Module}/Scripts/UI/Panels/` | `Assets/GameMain/Modules/{Module}/UI/Panels/` | UIForm 表填写 `Module`，例如 `Shop` |
 | 公共页 | `Assets/GameMain/Scripts/UI/Panel/` | `Assets/GameMain/UI/UIPanel/` | UIForm 表即可决定默认路径；仍需资源收集 |
 | 子游戏页 | `Assets/GameMain/SubGame/{GameName}/Scripts/UI/` | `Assets/GameMain/SubGame/{GameName}/UI/` | 游戏自己的资源清单 + 全局清单引用 |
 | 活动页 | `Assets/GameMain/Activities/{ActivityName}/Scripts/UI/` | `Assets/GameMain/Activities/{ActivityName}/UI/` | 活动 Definition 页面清单 + Catalog 安装 |
 
-路径解析先查活动，再查子游戏，最后回落公共目录。资源名没有注册到正确域时，文件即使存在也可能被解析到公共目录。不要让不同域抢占同一个全局 AssetName；模块内 PageKey 与 UIForm AssetName 不是同一种键。
+有 `Module` 的表行直接定位到该普通模块。留空时先查活动，再查子游戏，最后回落公共目录。资源名没有注册到正确域时，文件即使存在也可能被解析到公共目录。不要让不同域抢占同一个全局 AssetName；模块内 PageKey 与 UIForm AssetName 不是同一种键。
 
 ### 2.2 UIForm 表与 ID
 
@@ -155,6 +156,7 @@
 | UIGroupName | 必须等于 Launcher UIComponent 中真实存在的分组名 |
 | AllowMultiInstance | `FALSE` 时，正在加载或已经打开的同资源页面不会再次打开 |
 | PauseCoveredUIForm | 控制同组被覆盖页面的暂停行为；不自动暂停其他组或游戏逻辑 |
+| Module | 可选的末列。填写普通模块的文件夹名；公共、活动和子游戏页面留空，旧行可以省略该列。 |
 
 ID 分配依据 [UIFormIdRanges.cs](../../../../GameMain/Scripts/UI/Runtime/UIFormIdRanges.cs)：公共新增页 `100–199`；非活动共享/样例/子游戏区 `200–299`；活动从 `300` 起按独立 20 号区间分配。历史公共页面也有 `200` 段 ID，不要为整理分类重编号。具体活动区间查源码或 [活动接入 §6](../Activity/Integration.md#6-首页与多页面-ui)。
 
@@ -187,16 +189,16 @@ ID 分配依据 [UIFormIdRanges.cs](../../../../GameMain/Scripts/UI/Runtime/UIFo
 
 修改已有页面前，定位真实 Prefab、脚本、表行和调用方。已有页面的参数或行为要变化时，先说明调用方影响；不能用“制作结算页”为由替换其他游戏仍在使用的逻辑。
 
-### 3.1 公共页面
+### 3.1 公共页面和普通模块页面
 
-1. 确认是新增公共页，且工具的公共目录和 `UIPanel_Template` 满足已确认方案，再打开 `Tools/UI/UI Panel Manager`。输入页面名、备注、分组和覆盖暂停选项；工具会补 `UIPanel` 后缀并将首字母大写。
+1. 打开 `Tools/UI/UI Panel Manager`。新增普通模块页时填写 `Module`，公共页留空。输入页面名、备注、分组和覆盖暂停选项；工具会补 `UIPanel` 后缀并将首字母大写。
 2. 勾选 `Create / Update Prefab` 后执行添加。工具在公共范围分配空闲 ID，写源表、生成 bytes/枚举、创建脚本；编译重载后创建或更新 Prefab。
 3. 新 Prefab 来自 [UIPanel_Template.prefab](../../../../GameMain/UI/Template/UIPanel_Template.prefab)。模板缺失时仅生成最小根节点，不能当作已完成视觉和交互。
 4. 等待编译完成，进入 Prefab Mode 制作内容，检查根节点页面脚本与所有序列化引用。更新已有 Prefab 可能替换根 UGuiForm 组件，操作后应读回绑定。
 5. 工具新增行默认禁止多实例。需要多实例或后续修改表行时，编辑源表，再执行 `Tools/UI/Sync UIForm Registration`；窗口中的 `Sync UIFormId` 也会同步表、bytes 和枚举。
 6. 核对资源收集，从实际入口调用并完成[页面交付验收](Validation.md)。
 
-工具关闭 `Create / Update Prefab` 只跳过 Prefab，并不会改成子游戏/活动模式：脚本仍创建在公共目录。工具的 Delete 会删除注册及公共位置的脚本/Prefab，不是“从列表隐藏”；已有资源移除按项目高风险与备份规则执行。
+关闭 `Create / Update Prefab` 会跳过 Prefab 更新。商城主页及三个礼包页的脚本位于 `Modules/Shop/Scripts/UI/Panels/`，Prefab 位于 `Modules/Shop/UI/Panels/`。工具从注册行读取 `Module`，更新已有页面时沿用 Prefab 上绑定的模块页面脚本。Delete 会移除对应注册和页面资源，须先备份。三个礼包页共用 `GiftPackUIPanel.cs`，删除单个礼包页时会保留这个脚本。
 
 若用户提供了设计好的 Prefab 或选定另一骨架，应保留其结构，通过已有 Unity 操作绑定脚本并维护表源，再用同步入口生成注册；不要为了走生成工具覆盖设计师资产。模板缺失时也不能把最小根节点交付为已还原效果图的页面。
 

@@ -177,5 +177,47 @@ namespace Lokas
         /// 熊猫
         /// </summary>
         public const int Voice_Panda = 40009;
+        public const int SFX_Reward_Arrival = 50015;
+        public const int SFX_Reward_Flight = 50017;
+        public const int SFX_Reward_ItemReveal = 50018;
+        public const int SFX_Coin_Spawn = 50043;
+        public const int SFX_Coin_Reveal = 50113;
+        public const int SFX_Power_Arrival = 50121;
+        public const int SFX_Power_Fly = 50122;
+        public const int SFX_Challenge_Arrival = 50056;
+        public const int SFX_Challenge_Fail = 50075;
+        public const int SFX_Challenge_Fall = 50076;
+        public const int SFX_Challenge_Finish = 50057;
+        public const int SFX_Challenge_Flight = 50055;
+        public const int SFX_Challenge_MatchTick = 50123;
+        public const int SFX_Challenge_Ready = 50079;
+        public const int SFX_Challenge_Splash = 50080;
+        public const int SFX_Collector_Collect = 50047;
+        public const int SFX_Collector_Milestone = 50048;
+        public const int SFX_GridSearch_Dig = 50022;
+        public const int SFX_GridSearch_FoodFlight = 50033;
+        public const int SFX_GridSearch_FoodLand = 50034;
+        public const int SFX_GridSearch_Reveal = 50058;
+        public const int SFX_Pass_ClaimReward = 52000;
+        public const int SFX_Pass_ItemReward = 52001;
+        public const int SFX_Pass_Progress = 50051;
+        public const int SFX_Pass_PurchaseSuccess = 50126;
+        public const int SFX_Pass_Unlock = 50052;
+        public const int SFX_Race_Advance = 50049;
+        public const int SFX_Race_Defeat = 50069;
+        public const int SFX_Race_Finish = 50050;
+        public const int SFX_Race_HoofbeatLoop = 50066;
+        public const int SFX_Race_PassBy = 50067;
+        public const int SFX_Race_Podium = 50068;
+        public const int SFX_Race_StartHorn = 50065;
+        public const int SFX_UI_Click = 20001;
+        public const int SFX_UI_Close = 20002;
+        public const int SFX_UI_Popup = 50028;
+        public const int SFX_WinStreak_Advance = 50053;
+        public const int SFX_WinStreak_Intro = 50102;
+        public const int SFX_WinStreak_Milestone = 50054;
+        public const int SFX_WinStreak_SwimLoop = 50103;
+        public const int SFX_Coin_Spend = 30099;
+        public const int SFX_Reward_ChestOpen = 50016;
     }
 }

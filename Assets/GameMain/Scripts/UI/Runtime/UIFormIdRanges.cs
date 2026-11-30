@@ -21,16 +21,21 @@ namespace Lokas
         public const int SeasonPassMain = 300;
         public const int SeasonPassRules = 301;
         public const int SeasonPassGoldPassPurchase = 302;
+        public const int SeasonPassStartPage = 303;
+        public const int SeasonPassEndPage = 304;
 
         public const int RaceStart = 320;
         public const int RaceEnd = RaceStart + ActivityBlockSize - 1;
         public const int RaceStartPage = 320;
         public const int RaceMain = 321;
         public const int RaceDetails = 322;
+        public const int RaceResult = 323;
 
         public const int CollectorStart = 340;
         public const int CollectorEnd = CollectorStart + ActivityBlockSize - 1;
         public const int CollectorMain = 340;
+        public const int CollectorRules = 341;
+        public const int CollectorStartPage = 342;
 
         public const int WinStreakStart = 360;
         public const int WinStreakEnd = WinStreakStart + ActivityBlockSize - 1;
@@ -39,20 +44,20 @@ namespace Lokas
         public const int WinStreakDetails = 362;
         public const int WinStreakEndPage = 363;
 
-        public const int MiningStart = 380;
-        public const int MiningEnd = MiningStart + ActivityBlockSize - 1;
-        public const int MiningMain = 380;
-        public const int MiningStartPage = 381;
-        public const int MiningDetails = 382;
-        public const int MiningEndPage = 383;
+        public const int GridSearchStart = 380;
+        public const int GridSearchEnd = GridSearchStart + ActivityBlockSize - 1;
+        public const int GridSearchMain = 380;
+        public const int GridSearchStartPage = 381;
+        public const int GridSearchDetails = 382;
+        public const int GridSearchEndPage = 383;
 
-        public const int GalaxyChallengeStart = 400;
-        public const int GalaxyChallengeEnd = GalaxyChallengeStart + ActivityBlockSize - 1;
-        public const int GalaxyChallengeStartPage = 400;
-        public const int GalaxyChallengeMain = 401;
-        public const int GalaxyChallengeDetails = 402;
-        public const int GalaxyChallengeEndPage = 403;
-        public const int GalaxyChallengeInterval = 404;
+        public const int StageChallengeStart = 400;
+        public const int StageChallengeEnd = StageChallengeStart + ActivityBlockSize - 1;
+        public const int StageChallengeStartPage = 400;
+        public const int StageChallengeMain = 401;
+        public const int StageChallengeDetails = 402;
+        public const int StageChallengeEndPage = 403;
+        public const int StageChallengeInterval = 404;
 
         public static bool IsValid(int id)
         {

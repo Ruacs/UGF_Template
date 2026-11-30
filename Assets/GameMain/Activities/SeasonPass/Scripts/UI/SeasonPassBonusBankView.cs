@@ -10,7 +10,6 @@ namespace Lokas.Activities.SeasonPass.UI
     /// <summary>显示完成全部常规通行证档位后的 Gold Pass Bonus Bank 进度。</summary>
     public sealed class SeasonPassBonusBankView : MonoBehaviour
     {
-        private const int CoinsPerBonusBankTier = 1000;
         private const float ProgressTweenDuration = 0.35f;
 
         [SerializeField] private GameObject m_LockedMask;
@@ -19,6 +18,7 @@ namespace Lokas.Activities.SeasonPass.UI
         [SerializeField] private TMP_Text m_TierText;
         [SerializeField] private TMP_Text m_ProgressText;
         [SerializeField] private Image m_ProgressFill;
+        [SerializeField] private CanvasGroup m_CoinAmountGroup;
         [SerializeField] private TMP_Text m_BankCoinsText;
         [SerializeField] private Button m_BonusBankButton;
 
@@ -66,15 +66,44 @@ namespace Lokas.Activities.SeasonPass.UI
             SetProgress(current / (float)target);
             if (m_LockedMask != null) m_LockedMask.SetActive(!goldPassActivated);
             if (m_RewardContentRoot != null) m_RewardContentRoot.SetActive(goldPassActivated);
+            if (m_CoinAmountGroup != null) m_CoinAmountGroup.alpha = goldPassActivated ? 1f : 0f;
 
             if (m_TierText != null) m_TierText.SetText("{0}", currentTier);
-            if (m_BankCoinsText != null)
-                m_BankCoinsText.text = ((long)currentTier * CoinsPerBonusBankTier).ToString(CultureInfo.InvariantCulture);
+            UpdateCoinsText(currentTier);
         }
 
         private void OpenGoldPassPurchase()
         {
-            if (!m_GoldPassActivated) m_OnGoldPassPurchase?.Invoke();
+            if (m_GoldPassActivated) return;
+            UIExtension.PlayClickVibration();
+            GameEntry.Sound?.PlayUISound(SoundId.SFX_UI_Click);
+            m_OnGoldPassPurchase?.Invoke();
+        }
+
+        internal void SetDisplayedProgress(float totalProgress, int required, bool completedStep)
+        {
+            int tier = Mathf.FloorToInt(totalProgress / required);
+            float current = totalProgress - tier * required;
+            if (completedStep && totalProgress > 0f && Mathf.Approximately(current, 0f))
+            {
+                tier--;
+                current = required;
+            }
+            m_ProgressTween?.Kill();
+            m_ProgressTween = null;
+            m_ProgressTarget = current / required;
+            m_HasProgressTarget = true;
+            if (m_ProgressFill != null) m_ProgressFill.fillAmount = m_ProgressTarget;
+            if (m_ProgressText != null) m_ProgressText.SetText("{0}/{1}", Mathf.FloorToInt(current), required);
+            if (m_TierText != null) m_TierText.SetText("{0}", tier);
+            UpdateCoinsText(tier);
+        }
+
+        private void UpdateCoinsText(int tier)
+        {
+            if (m_BankCoinsText == null) return;
+            long amount = (long)tier * SeasonPassSnapshot.CoinsPerBonusBankTier;
+            m_BankCoinsText.text = "x" + amount.ToString("N0", CultureInfo.InvariantCulture);
         }
 
         private void SetProgress(float target)

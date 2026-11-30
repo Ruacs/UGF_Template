@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_ModuleId: race
   m_GameIds:
-  - Game
+  - HexaAway
   m_Pages:
   - m_PageKey: start
     m_UIFormId: 320
@@ -30,5 +30,10 @@ MonoBehaviour:
     m_UIFormId: 322
     m_AssetName: RaceDetailUIPanel
     m_PrefabAssetPath: Assets/GameMain/Activities/Race/UI/RaceDetailUIPanel.prefab
+    m_AssetNameAliases: []
+  - m_PageKey: result
+    m_UIFormId: 323
+    m_AssetName: RaceResultUIPanel
+    m_PrefabAssetPath: Assets/GameMain/Activities/Race/UI/RaceResultUIPanel.prefab
     m_AssetNameAliases: []
   m_Config: {fileID: 11400000, guid: c9571ce42e3d7b24092d6da2770b5863, type: 2}

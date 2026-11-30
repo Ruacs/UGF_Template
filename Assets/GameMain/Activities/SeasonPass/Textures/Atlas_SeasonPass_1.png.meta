@@ -1,0 +1,743 @@
+fileFormatVersion: 2
+guid: 820151513bfc040a38abfd6a04ff38e3
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: season_pass_bonus_bank_icon
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 145
+        width: 281
+        height: 311
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 563750980ba934656bf8684938471aef
+      internalID: -2101659412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_bonus_bank_title_bg
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 1482
+        width: 128
+        height: 80
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 60, y: 19, z: 60, w: 53}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f974c4cb47a374156be006dfa77b1406
+      internalID: 183176915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_claim_all_button
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 460
+        width: 335
+        height: 145
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b7be86c4adef1451ca5e44dc43cac4bf
+      internalID: -1766162915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_claim_button
+      rect:
+        serializedVersion: 2
+        x: 943
+        y: 152
+        width: 223
+        height: 98
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f5621eab9a9041e896027bca99f4bee
+      internalID: -1196776367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_current_tier_row_bg
+      rect:
+        serializedVersion: 2
+        x: 2034
+        y: 1679
+        width: 8
+        height: 368
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 17, z: 0, w: 17}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09bbf8fda1955474db967643872bcd91
+      internalID: 1514252939
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_free_tab_bg
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 474
+        width: 343
+        height: 131
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28eeaf85b17cd4169a12fb50a56dbf0b
+      internalID: 1260453134
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_gold_tab_bg
+      rect:
+        serializedVersion: 2
+        x: 658
+        y: 8
+        width: 343
+        height: 133
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06025e5d493444c2c94d02206607dbc5
+      internalID: -329061250
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_premium_lock_icon
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 485
+        width: 91
+        height: 120
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0f49f944d6ff0430cbed32c76c3955c5
+      internalID: -242881401
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_progress_fill_h
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 41
+        width: 347
+        height: 50
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaf28bf27853e4231b4b66f6497ea025
+      internalID: 746054056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_progress_fill_v
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 372
+        width: 66
+        height: 286
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 233a14958d3e14bf0993c35c6d5f21c1
+      internalID: -1179499868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_progress_key_icon
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 462
+        width: 91
+        height: 143
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1ced6520002364cb982c93b0b0569442
+      internalID: -1525276053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_progress_track_h
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 662
+        width: 82
+        height: 82
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 36, y: 0, z: 38, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1fcab8615bbdd47b9b0dd3a6a71ac2c3
+      internalID: 1509870439
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_progress_track_v
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 838
+        width: 104
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 44, z: 0, w: 40}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1301bca6624e45ca98c180da3991c04
+      internalID: 1818026120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_reward_claimed_check
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 748
+        width: 98
+        height: 86
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a6b26db4cd6d4f629a13e6427942b12
+      internalID: -578677848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_summary_bg
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 11
+        width: 40
+        height: 259
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 16, y: 131, z: 16, w: 120}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ebcc642172a54151a4b166ed56255da
+      internalID: 835838609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_tier_badge_completed
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 1566
+        width: 116
+        height: 126
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7f691f20715d64fc4b0690fb440a9457
+      internalID: -2110011972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_tier_badge_incomplete
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 934
+        width: 116
+        height: 126
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6cc3ae633fec34e20b516536f6cd843c
+      internalID: -915561158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_tier_row_bg
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 1446
+        width: 128
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 607309ac1824c40158bb26bfc1e5c463
+      internalID: -1795670574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_tier_row_diamond_pattern
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 34
+        width: 216
+        height: 216
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d6ec8192f974a4c8aaf7367ca5071b77
+      internalID: 72422398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_tier_row_divider
+      rect:
+        serializedVersion: 2
+        x: 2029
+        y: 1660
+        width: 8
+        height: 15
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 17db405b1e3244c0dac1dd78bbcd3036
+      internalID: 390929590
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_title_bg
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 274
+        width: 638
+        height: 182
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2e13e89fcc76445994de1503f6e3a5e
+      internalID: 2073521187
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_tutorial_gold_pass_tip_bg
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 8
+        width: 389
+        height: 242
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 98, y: 0, z: 98, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f555d43f1bcf4b388d77a7f121cc643
+      internalID: 1903440932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_tutorial_progress_example
+      rect:
+        serializedVersion: 2
+        x: 1170
+        y: 95
+        width: 396
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c99ce38c2bf454e3d899d286f3b6dbb2
+      internalID: -1998910352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_purchase_popup_title_bg
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 1696
+        width: 1075
+        height: 351
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b641410c779946cb99f9591fbbae8f1
+      internalID: -1263644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_end_popup_art
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 609
+        width: 950
+        height: 1438
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 72fa5fa29b9b543a39f15aeb713c4bfc
+      internalID: 1869934882
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_end_popup_message_bg
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 1253
+        width: 126
+        height: 189
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 59, y: 89, z: 59, w: 92}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c24e7f64f38b3411b95a4c2fbfcc4919
+      internalID: 2053695223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_start_popup_art
+      rect:
+        serializedVersion: 2
+        x: 955
+        y: 254
+        width: 950
+        height: 1438
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38ffe89daa15f42aca4b3dff45af82b5
+      internalID: -1088960875
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: season_pass_start_popup_message_bg
+      rect:
+        serializedVersion: 2
+        x: 1909
+        y: 1064
+        width: 126
+        height: 185
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 59, y: 85, z: 59, w: 92}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4b6d79502d46342c09db7a6a3b7d6a92
+      internalID: 674397093
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 371fe9e55894b48acb6c6e1c552b676f
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      season_pass_bonus_bank_icon: -2101659412
+      season_pass_bonus_bank_title_bg: 183176915
+      season_pass_claim_all_button: -1766162915
+      season_pass_claim_button: -1196776367
+      season_pass_current_tier_row_bg: 1514252939
+      season_pass_end_popup_art: 1869934882
+      season_pass_end_popup_message_bg: 2053695223
+      season_pass_free_tab_bg: 1260453134
+      season_pass_gold_tab_bg: -329061250
+      season_pass_premium_lock_icon: -242881401
+      season_pass_progress_fill_h: 746054056
+      season_pass_progress_fill_v: -1179499868
+      season_pass_progress_key_icon: -1525276053
+      season_pass_progress_track_h: 1509870439
+      season_pass_progress_track_v: 1818026120
+      season_pass_purchase_popup_title_bg: -1263644
+      season_pass_reward_claimed_check: -578677848
+      season_pass_start_popup_art: -1088960875
+      season_pass_start_popup_message_bg: 674397093
+      season_pass_summary_bg: 835838609
+      season_pass_tier_badge_completed: -2110011972
+      season_pass_tier_badge_incomplete: -915561158
+      season_pass_tier_row_bg: -1795670574
+      season_pass_tier_row_diamond_pattern: 72422398
+      season_pass_tier_row_divider: 390929590
+      season_pass_title_bg: 2073521187
+      season_pass_tutorial_gold_pass_tip_bg: 1903440932
+      season_pass_tutorial_progress_example: -1998910352
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

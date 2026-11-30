@@ -14,18 +14,10 @@
 2. 等待 Package Manager 和脚本编译完成。编译仍在进行时，不要保存场景或 Prefab。
 3. 打开 `Assets/GameMain/Scenes/GameLauncher.unity`。
 4. 进入 Play Mode，确认可进入主菜单。
-5. 从主菜单进入一个已注册子游戏，再测试暂停、恢复、重启和返回菜单。
-6. 检查 Console：任何新增的 Error 都应先定位并处理，再继续资源或玩法工作。
+5. 零示例时打开设置并返回主菜单。需要验证玩法时，通过示例工具导入 HexaAway，再在 GameManager 显式选择主玩法。
+6. 在 `File > Build Settings` 中点击 `Build`，启动生成的 Player 并验证相同路径。
 
-模板初始 Build Settings 包含 Launcher、主菜单、HexaAway 和 RectMatch 场景；移除或回装示例后，以工具同步的实际场景列表为准。新增场景不能只放入目录，还必须经过场景表、注册、Procedure 和 Build Settings 的完整链路，详见 [Registration Map](Framework/RegistrationMap.md)。
-
-> 当前工程包含 HexaAway 和 RectMatch 两个示例子游戏。新产品初始化时不要手动删除它们的目录；请先阅读 [Sample SubGames](Samples/SamplePackages.md)。
-
-## 设置主玩法与寻找扩展入口
-
-打开 `GameLauncher.unity`，选择 `GameEntry/GameFramework/GameManager`，在 Inspector 的“主玩法”下设置模式；模板初始默认 HexaAway，使用者调整后的配置不会被目录迁移或包导入重置。也可从 `Tools/Template/Sample SubGames` 点击“定位主玩法 / 已安装管理器”。副玩法不会自动成为公共解锁进度来源。
-
-每游戏测试页、广告配置及资源清单的接入步骤见 [SubGame Modules](Framework/SubGame/Extensions.md)。新项目通过 `Tools/Template/Sample SubGames` 受控移除两个示例；回装时选择 `.unitypackage`，并保留旁边的 `.json` 清单。不要直接删目录，完整步骤见 [Sample SubGames](Samples/SamplePackages.md)。
+默认 Build Settings 使用 Launcher 和主菜单。示例工具同步玩法场景、管理器和注册表，导入会保留当前主玩法。零示例使用 None，公共活动 Catalog 默认没有启用项。[示例管理](Samples/SamplePackages.md) · [子游戏配置](Framework/SubGame/Extensions.md)
 
 ## 开发辅助文件放在哪里
 

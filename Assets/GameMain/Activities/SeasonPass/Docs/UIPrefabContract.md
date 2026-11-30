@@ -73,7 +73,7 @@ Bonus Bank Prefab 根节点挂 `SeasonPassBonusBankView`，分别绑定 `Progres
 
 `SeasonPassActivityConfig.Tiers` 每档通过 `Free Reward / Premium Reward` 引用 `SeasonPassRewardDefinition` SO，后者继承通用 `RewardDataSO`。奖励包填写资源引用、发放方式、数量/秒数和宝箱品质样式。一项使用单项视图，多项使用宝箱；品质由 `RewardChestStyleSO` 的等级和图片定义，不能根据条目数推算。
 
-示例包：`Activities/SeasonPass/ScriptableObjects/Rewards/SchoolPass202609/Tier_05_Premium.asset`。品质资源：`GameMain/ScriptableObjects/Reward/Chests/`。数量和无限奖励可以引用同一资源 SO；当前限时权益仅支持配置/预览，实际发放仍保持不可领取。
+示例包：`Activities/SeasonPass/ScriptableObjects/Rewards/SeasonPassDefault/Tier_05_Premium.asset`。品质资源：`GameMain/ScriptableObjects/Reward/Chests/`。数量和无限奖励可以引用同一资源 SO；当前限时权益仅支持配置/预览，实际发放仍保持不可领取。
 
 安装工具在配置首次创建时写入示例；再次运行保留设计师修改，必要时将原内嵌奖励迁为 SO。25 档现有配置已迁移为 49 份包，第 1 档高级奖励为空。完整配置与迁移说明见 [通用奖励数据与展示](../../../../AAA_DevAssets/Docs/Archive/Implementation/RewardUI-20260916.md)。
 

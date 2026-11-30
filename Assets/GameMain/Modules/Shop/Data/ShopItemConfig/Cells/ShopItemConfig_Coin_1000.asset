@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96f63c09f033dd046b0340fb748446df, type: 3}
+  m_Name: ShopItemConfig_Coin_1000
+  m_EditorClassIdentifier: 
+  id: 20001
+  displayName: Coin_1000
+  sprite: {fileID: 1925730314, guid: b24e7d330f731fd45bafd28e72cb2914, type: 3}
+  sortOrder: 0
+  visible: 1
+  viewType: 1
+  contentText: 
+  contentLocalizationKey: 
+  descriptionLocalizationKey: 
+  viewTags: []
+  rewards:
+  - target: 5
+    definition: {fileID: 11400000, guid: 4ff0bc9a7f3de7c45bc2eacc559e3f7b, type: 2}
+    grantMode: 0
+    iconOverride: {fileID: 0}
+    count: 1000
+    descriptionText: 
+  priceType: 3
+  paymentCurrency: {fileID: 0}
+  price: 0
+  productConfig: {fileID: 11400000, guid: 8b44cb0291ee7fb4f97811a38c04aed6, type: 2}
+  purchaseLimit: 0
+  purchaseRecordKey: 
+  claimPolicy: 0
+  dailyClaimLimit: 1
+  claimCooldownSeconds: 21600
+  claimRecordKey: 
+  hideWhenOwned: 0
+  showBonus: 0
+  bonusPercent: 0
+  badge: 0
+  discountPercent: 0

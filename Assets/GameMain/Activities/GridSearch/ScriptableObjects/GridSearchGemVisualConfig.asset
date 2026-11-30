@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 363b39a8118ff7c49810b5f8519f84cd, type: 3}
+  m_Name: GridSearchGemVisualConfig
+  m_EditorClassIdentifier: 
+  m_ClosedCellSprite: {fileID: -1235646241, guid: c0e343366c56d9747a5cb64130e93cef, type: 3}
+  m_CrackCellSprite: {fileID: 21300000, guid: 4d0063caae51542d7874026049ebffe6, type: 3}
+  m_ClashCellSprite: {fileID: 0}
+  m_GemVisuals:
+  - m_GemType: 1
+    m_GridSize: {x: 2, y: 1}
+    m_GemSprite: {fileID: 21300000, guid: 89aa68cb836ed2245aaba0215c7168d4, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: bfbc6bdadde7fe2469c9d58b24ac48d4, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: c613733ce67f3a440af3b379050d56d8, type: 3}
+  - m_GemType: 2
+    m_GridSize: {x: 3, y: 1}
+    m_GemSprite: {fileID: 21300000, guid: 29c04168c2a39de45bc8bc10ccf6c88d, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 69baf72df19f5f04f8822779c47071bc, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: cecf284c784178d4a802e895451735d8, type: 3}
+  - m_GemType: 3
+    m_GridSize: {x: 3, y: 1}
+    m_GemSprite: {fileID: 21300000, guid: c22a811225e186a4d9723c8215ee25d6, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 3de3161a2d76458428f36ef041340bc1, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: c8169ed1370eb994284615ca15a3996c, type: 3}
+  - m_GemType: 4
+    m_GridSize: {x: 2, y: 2}
+    m_GemSprite: {fileID: 21300000, guid: 14f800802b17dd940b783e8b61dd25a9, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 1093236b023e4e04ab8195a568626f3a, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 3f037c706fdf3684699db9efc8beffba, type: 3}
+  - m_GemType: 5
+    m_GridSize: {x: 2, y: 2}
+    m_GemSprite: {fileID: 21300000, guid: 89aa68cb836ed2245aaba0215c7168d4, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: bfbc6bdadde7fe2469c9d58b24ac48d4, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: c613733ce67f3a440af3b379050d56d8, type: 3}
+  - m_GemType: 6
+    m_GridSize: {x: 2, y: 2}
+    m_GemSprite: {fileID: 21300000, guid: 7ead072d009c7dc45b95059229826e7f, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 3596ef28ead08594489f0d4bff551501, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: d36685480ee4582459fa322192b62cf6, type: 3}
+  - m_GemType: 7
+    m_GridSize: {x: 4, y: 1}
+    m_GemSprite: {fileID: 21300000, guid: 3b633d575c371a24283c3d948b975670, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 4236c98a9ee094843b0986665e7c817e, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: a59a5858b6a1bce4b875e28bc482e33a, type: 3}
+  - m_GemType: 8
+    m_GridSize: {x: 5, y: 1}
+    m_GemSprite: {fileID: 21300000, guid: 72f2fc6e3d5e5fc448913cd19ea092df, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: f07b65b2d077294438b390cf636975f4, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 661c170165a05eb41807ce94f5eec245, type: 3}
+  - m_GemType: 9
+    m_GridSize: {x: 2, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: 32827c6f38a11c543aeab64b6c6866f0, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 978a20a229a56e441a1b5c4f87486e52, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: a7ac91f63a7d3584db38d0b617493453, type: 3}
+  - m_GemType: 10
+    m_GridSize: {x: 2, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: 85080602b414f8b4a99c1dc5e4b3e90f, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 6a8040bb70dcbd1448fff587bb9def44, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: c9e0d31c2c2d76345a7d1c2721e3db8f, type: 3}
+  - m_GemType: 11
+    m_GridSize: {x: 2, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: bbb37e62bb4934e408af53102a2d4ef3, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 28517892cc5036c43a330b5b5b7997bd, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 6a554878898e03f439ebfca35a74c85d, type: 3}
+  - m_GemType: 12
+    m_GridSize: {x: 2, y: 4}
+    m_GemSprite: {fileID: 21300000, guid: 74dd2bf945967df4d8a7704cb75a4f08, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 91a912c48cc36024b8707f61c892a19e, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 483684ca6f968954d8fbbcec47671dbd, type: 3}
+  - m_GemType: 13
+    m_GridSize: {x: 3, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: 8e08c074d6bd0284ebab75becd89b579, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: cc31d62f1f95e4e4aa53dac43875ed4d, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 5c566a27748e4f44c9639daf22fa9391, type: 3}
+  - m_GemType: 14
+    m_GridSize: {x: 4, y: 4}
+    m_GemSprite: {fileID: 21300000, guid: f52a3d54316ff9a49b23c8a8bb16a41a, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 5f14f13595794d04b84953cd430c6866, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 80dd2883e1458ac4b8b3b49fefe3d1b6, type: 3}
+  - m_GemType: 15
+    m_GridSize: {x: 2, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: 641abe1faaab7a0459ee1ecf699dc9ab, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 29b1a9643d6110a4e8dbb1a852e37aa1, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: dd5d4ea4cbf4a89468d7d1d88054e678, type: 3}
+  - m_GemType: 16
+    m_GridSize: {x: 2, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: c64f2d749691dfa45abb6e1958bc1d08, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: cefbd16bb96da614f9a943a19b47f595, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: ec0203e21c9942444988c74f83f75b6e, type: 3}
+  - m_GemType: 17
+    m_GridSize: {x: 2, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: a94e7bcbffdaf6c40a5fc61b0cf57500, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 98c2eddb352ca7d4b99e4211e2c1618e, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 93ddbb782cf0fcc4cbdf3e6ea80cc4ec, type: 3}
+  - m_GemType: 18
+    m_GridSize: {x: 2, y: 3}
+    m_GemSprite: {fileID: 21300000, guid: 6d5e215ed9086de448cc6b6de82c43d6, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: c2a07ad4461efd345ad4807d5c82dbac, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: e96d303e12f1b684dbe0d92f23a4d4f7, type: 3}
+  - m_GemType: 19
+    m_GridSize: {x: 2, y: 2}
+    m_GemSprite: {fileID: 21300000, guid: c22a811225e186a4d9723c8215ee25d6, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 3de3161a2d76458428f36ef041340bc1, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: c8169ed1370eb994284615ca15a3996c, type: 3}
+  - m_GemType: 20
+    m_GridSize: {x: 2, y: 2}
+    m_GemSprite: {fileID: 21300000, guid: 29c04168c2a39de45bc8bc10ccf6c88d, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 69baf72df19f5f04f8822779c47071bc, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: cecf284c784178d4a802e895451735d8, type: 3}
+  - m_GemType: 21
+    m_GridSize: {x: 2, y: 2}
+    m_GemSprite: {fileID: 21300000, guid: 3b633d575c371a24283c3d948b975670, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: 4236c98a9ee094843b0986665e7c817e, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: a59a5858b6a1bce4b875e28bc482e33a, type: 3}
+  - m_GemType: 22
+    m_GridSize: {x: 2, y: 2}
+    m_GemSprite: {fileID: 21300000, guid: 72f2fc6e3d5e5fc448913cd19ea092df, type: 3}
+    m_HoleSprite: {fileID: 21300000, guid: f07b65b2d077294438b390cf636975f4, type: 3}
+    m_FrameSprite: {fileID: 21300000, guid: 661c170165a05eb41807ce94f5eec245, type: 3}

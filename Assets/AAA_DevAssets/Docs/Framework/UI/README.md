@@ -17,8 +17,8 @@
 ```text
 OpenUIForm(UIFormId, userData)
   → 已加载的 DRUIForm 表行
-  → AssetUtility.GetUIFormAsset(AssetName)
-  → 活动页面注册表 / 子游戏资源注册表 / 公共页面路径
+  → AssetUtility.GetUIFormAsset(AssetName, Module)
+  → 有 Module 时使用普通模块目录；留空时依次查活动注册表、子游戏注册表和公共目录
   → UIComponent 加载资源或复用实例
   → UI Group → UGuiForm.OnInit（实例首次初始化）→ OnOpen（每次打开）
 ```
@@ -131,7 +131,7 @@ namespace Lokas
 
 ## 4. 实现依据
 
-[UIComponent](../../../../Plugins/UnityGameFramework/Scripts/Runtime/UI/UIComponent.cs)、[UIExtension](../../../../GameMain/Scripts/UI/Runtime/UIExtension.cs)、[UGuiForm](../../../../GameMain/Scripts/UI/Runtime/UGuiForm.cs)、[UGuiGroupHelper](../../../../GameMain/Scripts/UI/Runtime/UGuiGroupHelper.cs)、[AssetUtility](../../../../GameMain/Scripts/Utility/AssetUtility.cs)、[UI Panel Manager](../../../../GameMain/Editor/UIFormPanelGeneratorWindow.cs)、[SettingUIPanel](../../../../GameMain/Scripts/UI/Panel/SettingUIPanel.cs)、[GameLauncher](../../../../GameMain/Scenes/GameLauncher.unity)。
+[UIComponent](../../../../Plugins/UnityGameFramework/Scripts/Runtime/UI/UIComponent.cs)、[UIExtension](../../../../GameMain/Scripts/UI/Runtime/UIExtension.cs)、[UGuiForm](../../../../GameMain/Scripts/UI/Runtime/UGuiForm.cs)、[UGuiGroupHelper](../../../../GameMain/Scripts/UI/Runtime/UGuiGroupHelper.cs)、[AssetUtility](../../../../GameMain/Scripts/Utility/AssetUtility.cs)、[UI Panel Manager](../../../Editor/UI/UIFormPanelGeneratorWindow.cs)、[SettingUIPanel](../../../../GameMain/Scripts/UI/Panel/SettingUIPanel.cs)、[GameLauncher](../../../../GameMain/Scenes/GameLauncher.unity)。
 
 ## 制作入口
 

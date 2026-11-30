@@ -13,6 +13,7 @@ namespace Lokas.Activities.Collector.UI
     /// </summary>
     public sealed class CollectorMainPanel : UGuiForm
     {
+        private readonly ActivityRewardClaimPresentation m_ClaimPresentation = new ActivityRewardClaimPresentation();
         [Header("Header")]
         [SerializeField] private TMP_Text m_Title;
         [FormerlySerializedAs("m_HelpButton")]
@@ -40,13 +41,18 @@ namespace Lokas.Activities.Collector.UI
         private CollectorActivityModule m_Module;
         private bool m_ReportedMissingBindings;
         private bool m_IsClaiming;
+        private int? m_LastCollectedCount;
 
         protected override void OnInit(object userData)
         {
             base.OnInit(userData);
-            if (m_RulesButton != null) m_RulesButton.interactable = false;
-            if (m_CloseButton != null) m_CloseButton.AddSafeClick(() => Close());
-            if (m_CollectButton != null) m_CollectButton.AddSafeClick(OnClickCollect);
+            if (m_RulesButton != null)
+            {
+                m_RulesButton.interactable = true;
+                m_RulesButton.AddSafeClickWithSound(OnClickRules);
+            }
+            if (m_CloseButton != null) m_CloseButton.AddSafeClickWithSound(() => Close(), SoundId.SFX_UI_Close);
+            if (m_CollectButton != null) m_CollectButton.AddSafeClickWithSound(OnClickCollect);
             if (m_TaskRowTemplate != null) m_TaskRowTemplate.gameObject.SetActive(false);
             ApplyConfiguredFont();
             ReportMissingBindingsOnce();
@@ -54,6 +60,7 @@ namespace Lokas.Activities.Collector.UI
 
         protected override void OnOpen(object userData)
         {
+            m_LastCollectedCount = null;
             m_Module = ExtractModule(userData);
             if (m_Module == null)
                 GameEntry.Activities?.TryGetModule(CollectorActivityModule.Id, out m_Module);
@@ -62,8 +69,16 @@ namespace Lokas.Activities.Collector.UI
             Refresh();
         }
 
+        private void OnClickRules()
+        {
+            if (m_Module != null) m_Module.OpenRulesAsync().Forget(Debug.LogException);
+        }
+
+        private void OnDestroy() => m_ClaimPresentation.Cancel();
+
         protected override void OnClose(bool isShutdown, object userData)
         {
+            m_ClaimPresentation.Cancel();
             m_IsClaiming = false;
             base.OnClose(isShutdown, userData);
             m_Module = null;
@@ -85,8 +100,12 @@ namespace Lokas.Activities.Collector.UI
         {
             if (m_Module == null) return;
             CollectorSnapshot snapshot = m_Module.GetSnapshot();
+            if (m_LastCollectedCount.HasValue && snapshot.CollectedCount > m_LastCollectedCount.Value && !m_IsClaiming)
+                GameEntry.Sound?.PlayUISound(snapshot.CollectedCount >= snapshot.TargetCount ? SoundId.SFX_Collector_Milestone : SoundId.SFX_Collector_Collect);
+            m_LastCollectedCount = snapshot.CollectedCount;
 
-            SetText(m_Title, snapshot.DisplayName);
+            SetText(m_Title, GameEntry.Localization != null
+                ? GameEntry.Localization.GetString(LocalizationKeys.Collector_Rules_Title) : snapshot.DisplayName);
             SetText(m_Progress, "{0}/{1}", snapshot.CollectedCount, snapshot.TargetCount);
             SetProgress(snapshot.Progress01);
             if (m_CollectIcon != null && m_Module.Config.CollectibleIcon != null)
@@ -148,20 +167,26 @@ namespace Lokas.Activities.Collector.UI
 
         private async UniTask ClaimAsync(int tier)
         {
-            if (m_Module == null) return;
+            if (m_Module == null || m_IsClaiming || m_ClaimPresentation.IsBusy) return;
+            var module = m_Module;
+            int version = m_ClaimPresentation.Version;
+            var data = ActivityRewardClaimPresentation.Build(module.Config.GetTask(tier)?.Reward, nameof(CollectorMainPanel));
             m_IsClaiming = true;
             Refresh();
             try
             {
-                ActivityRewardReceipt receipt = await m_Module.ClaimAsync(tier);
-                if (receipt.Status != ActivityRewardStatus.Granted &&
-                    receipt.Status != ActivityRewardStatus.AlreadyGranted)
-                    Debug.LogWarning($"[CollectorMainPanel] Claim failed: {receipt.Reason}");
+                ActivityRewardReceipt receipt = await m_ClaimPresentation.ClaimAsync(data,
+                    () => module.ClaimAsync(tier), () => ReferenceEquals(m_Module, module));
+                if (receipt.Status != ActivityRewardStatus.Granted && receipt.Status != ActivityRewardStatus.AlreadyGranted)
+                    Debug.LogWarning("[CollectorMainPanel] Claim failed: " + receipt.Reason);
             }
             finally
             {
-                m_IsClaiming = false;
-                if (m_Module != null) Refresh();
+                if (version == m_ClaimPresentation.Version && ReferenceEquals(m_Module, module))
+                {
+                    m_IsClaiming = false;
+                    Refresh();
+                }
             }
         }
 

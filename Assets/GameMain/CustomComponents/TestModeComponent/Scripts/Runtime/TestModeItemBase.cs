@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using UnityEngine;
 
 namespace Lokas
@@ -9,3 +10,4 @@ namespace Lokas
     [RequireComponent(typeof(RectTransform))]
     public abstract class TestModeItemBase : MonoBehaviour { }
 }
+#endif

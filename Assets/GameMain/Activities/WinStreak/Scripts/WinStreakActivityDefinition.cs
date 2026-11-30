@@ -14,7 +14,10 @@ namespace Lokas.Activities.WinStreak
         {
             if (m_Config == null)
                 throw new InvalidOperationException("Win Streak definition has no configuration asset.");
-            return new WinStreakActivityModule(m_Config, GameIds);
+            return new WinStreakActivityModule(m_Config, GameIds)
+            {
+                ServerUnlockLevel = () => Ads.AdsServerConfig.Common.WinStreakUnlockLevel
+            };
         }
 
 #if UNITY_EDITOR

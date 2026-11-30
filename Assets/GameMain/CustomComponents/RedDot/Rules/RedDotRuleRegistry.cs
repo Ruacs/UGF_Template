@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace GF_Mahjong.RedDot
+namespace Lokas
 {
     public sealed class RedDotRuleRegistry
     {

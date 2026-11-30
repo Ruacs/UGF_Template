@@ -41,6 +41,11 @@ namespace Ads
 
         public static void LaunchAdsComponent()
         {
+            if (!PlatUtils.isAndroid && !PlatUtils.isDebug)
+            {
+                YzUtils.openAd = false;
+                return;
+            }
             YzUtils.LaunchAdCompent();
             YzUtils.registerServerInitEvent(() =>
             {
@@ -117,7 +122,7 @@ namespace Ads
         /// </summary>
         public static void ShowInterstitialAd(int AdLocation = 0)
         {
-            YzUtils.adManager.showIntersititialAd(AdLocation);
+            YzUtils.adManager?.showIntersititialAd(AdLocation);
         }
 
         /// <summary>
@@ -149,6 +154,12 @@ namespace Ads
                     PromptUIPanel.ShowToast("GM模式下激励视频广告失败");
                 }
 
+                return;
+            }
+
+            if (YzUtils.adManager == null)
+            {
+                onAdFailed("Rewarded ads are unavailable on this platform.");
                 return;
             }
 
@@ -216,6 +227,7 @@ namespace Ads
 
         public static void GetAllProducedInfo(Action<List<ProductInfo>> onSuccess = null, Action<string> onFail = null)
         {
+            if (!IsIapEnabled) { onFail?.Invoke("Shop is disabled."); return; }
             YzUtils.queryAllProductDetail(new YzQueryProductCallBack()
             {
                 onSuccess = (List<ProductInfo> productInfos) =>
@@ -230,6 +242,16 @@ namespace Ads
                 }
             });
         }
+        internal static bool IsProductQueryReady => m_isLoaded && YzUtils.openAd;
+        internal static bool IsIapEnabled => GameEntry.Shop?.EnableShop == true;
+
+        public static void GrantRemoveAds()
+        {
+            YzUtils.removeAdTime();
+            GameEntry.SaveData.IsNoAds = true;
+            HideBanner();
+        }
+
         private const string RemoveAdsProductId = "10001";
         private const string RemoveAdsProductName = "no_ad";
 
@@ -243,15 +265,14 @@ namespace Ads
         {
             PurchaseProduct(productId, RemoveAdsProductName, () =>
             {
-                YzUtils.removeAdTime();
-                GameEntry.SaveData.IsNoAds = true;
-                HideBanner();
+                GrantRemoveAds();
                 onSuccess?.Invoke();
             }, onFail);
         }
 
         public static void PurchaseProduct(string productId, string productName, Action onSuccess = null, Action<string> onFail = null)
         {
+            if (!IsIapEnabled) { onFail?.Invoke("Shop is disabled."); return; }
             if (string.IsNullOrWhiteSpace(productId))
             {
                 const string msg = "Product id is empty.";
@@ -260,6 +281,13 @@ namespace Ads
                 return;
             }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
+            if (GameEntry.TestMode?.IsEnabled == true && GameEntry.TestMode.SimulateIapSuccess)
+            {
+                SimulatePurchaseSuccessAsync(onSuccess).Forget();
+                return;
+            }
+#endif
             YzUtils.purchase(new ProductInfo(productId, productName), new YzPayCallBack()
             {
                 onSuccess = () =>
@@ -274,6 +302,14 @@ namespace Ads
                 }
             });
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
+        private static async UniTask SimulatePurchaseSuccessAsync(Action onSuccess)
+        {
+            await UniTask.NextFrame();
+            onSuccess?.Invoke();
+        }
+#endif
 
         public static void OpenAdsUnavailablePanel(System.Action onRetrySuccess, System.Action onCountdownFallback = null, System.Action onClosed = null)
         {

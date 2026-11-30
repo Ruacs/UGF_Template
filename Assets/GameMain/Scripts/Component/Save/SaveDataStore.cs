@@ -59,6 +59,15 @@ namespace Lokas
 
         private bool m_IsLoaded;
 
+        public SaveDataStore() : this(null) { }
+
+        public SaveDataStore(Func<long> utcNow)
+        {
+            var timedRewards = new TimedRewardSaveData(utcNow);
+            Register(timedRewards);
+            Register(new PowerSaveData(utcNow: utcNow, timedRewards: timedRewards));
+        }
+
         public bool IsCN => m_Language == LocalizationLanguage.ChineseSimplified || m_Language == LocalizationLanguage.ChineseTraditional;
 
         public int Money
@@ -70,6 +79,46 @@ namespace Lokas
                 PlayerPrefsManager.SetInt(Keys.Money, value);
                 PlayerPrefsManager.Save();
             }
+        }
+
+        [Serializable]
+        private sealed class QuantityReceipt { public string fingerprint; public long completedUtcTicks; }
+        private const string QuantityReceiptPrefix = "Rewards.QuantityReceipt.";
+        internal bool TryGetQuantityReceipt(string grantId, out string fingerprint)
+        {
+            var receipt = GetData<QuantityReceipt>(QuantityReceiptPrefix + grantId);
+            fingerprint = receipt?.fingerprint;
+            return receipt != null;
+        }
+        internal long? GetQuantityReceiptTime(string grantId) => GetData<QuantityReceipt>(QuantityReceiptPrefix + grantId)?.completedUtcTicks;
+        // Stage the common balance, receipt and game data before one Setting flush.
+        internal void CommitQuantityRewards(int money, string grantId, string fingerprint, Action stageModule, IReadOnlyList<QuantityReward> rewards = null)
+        {
+            var common = CommonRewardTransaction.Prepare(this, rewards);
+            int previousMoney = m_Money;
+            string key = Keys.JsonDataPrefix + QuantityReceiptPrefix + grantId;
+            string previousReceipt = PlayerPrefsManager.GetString(key, string.Empty);
+            try
+            {
+                m_Money = money;
+                PlayerPrefsManager.SetInt(Keys.Money, money);
+                var wrapper = new JsonValueWrapper<QuantityReceipt> { value = new QuantityReceipt { fingerprint = fingerprint, completedUtcTicks = DateTime.UtcNow.Ticks } };
+                PlayerPrefsManager.SetString(key, JsonUtility.ToJson(wrapper));
+                common.Stage();
+                stageModule?.Invoke();
+                // SettingComponent.Save discards the bool result; reward delivery needs it.
+                if (!GameFramework.GameFrameworkEntry.GetModule<GameFramework.Setting.ISettingManager>().Save())
+                    throw new InvalidOperationException("Reward snapshot could not be saved.");
+            }
+            catch
+            {
+                common.Rollback();
+                m_Money = previousMoney;
+                PlayerPrefsManager.SetInt(Keys.Money, previousMoney);
+                PlayerPrefsManager.SetString(key, previousReceipt);
+                throw;
+            }
+            common.Notify();
         }
 
         public bool IsSound

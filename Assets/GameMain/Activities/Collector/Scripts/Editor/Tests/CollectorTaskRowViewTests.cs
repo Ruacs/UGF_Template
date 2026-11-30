@@ -13,7 +13,7 @@ namespace Lokas.Activities.Collector.Editor.Tests
         private const string MainPanelPrefabPath = "Assets/GameMain/Activities/Collector/UI/CollectorMainPanel.prefab";
         private const string HomeWidgetPrefabPath = "Assets/GameMain/Activities/Collector/UI/CollectorHomeWidget.prefab";
         private const string MainUiPrefabPath = "Assets/GameMain/UI/UIPanel/MainUIPanel.prefab";
-        private const string ConfigPath = "Assets/GameMain/Activities/Collector/ScriptableObjects/Config/HexaCollector202609.asset";
+        private const string ConfigPath = "Assets/GameMain/Activities/Collector/ScriptableObjects/Config/CollectionDefault.asset";
         private const string DefinitionPath = "Assets/GameMain/Activities/Collector/ScriptableObjects/Registry/CollectorActivityDefinition.asset";
 
         [Test]
@@ -68,7 +68,6 @@ namespace Lokas.Activities.Collector.Editor.Tests
             AssertBound(serialized, "m_CloseButton");
             AssertBound(serialized, "m_Progress");
             AssertBound(serialized, "m_ProgressFill");
-            AssertBound(serialized, "m_CollectButton");
             AssertBound(serialized, "m_CollectIcon");
             AssertBound(serialized, "m_CurrentReward");
             AssertBound(serialized, "m_NextReward");
@@ -78,14 +77,20 @@ namespace Lokas.Activities.Collector.Editor.Tests
         }
 
         [Test]
-        public void MainUiPrefab_BindsCollectorHomeWidget()
+        public void MainUiBindsTheConfiguredCollectorWidget()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MainUiPrefabPath);
-            Assert.That(prefab, Is.Not.Null, $"Main UI Prefab is missing: {MainUiPrefabPath}");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MainUiPrefabPath);
+            Assert.That(prefab, Is.Not.Null);
+            var panel = prefab.GetComponent<MainUIPanel>();
+            Assert.That(panel, Is.Not.Null);
+            var widget = new SerializedObject(panel).FindProperty("m_CollectorHomeWidget").objectReferenceValue;
+            Assert.That(widget, Is.SameAs(prefab.GetComponentInChildren<CollectorHomeWidget>(true)));
+            Assert.That(widget, Is.Not.Null);
 
-            MainUIPanel panel = prefab.GetComponent<MainUIPanel>();
-            Assert.That(panel, Is.Not.Null, "MainUIPanel must be mounted on the Main UI Prefab root.");
-            AssertBound(new SerializedObject(panel), "m_CollectorHomeWidget");
+            var config = AssetDatabase.LoadAssetAtPath<CollectorActivityConfig>(ConfigPath);
+            Assert.That(config.HomeWidgetAssetName, Is.EqualTo(HomeWidgetPrefabPath));
+            Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>(config.HomeWidgetAssetName)
+                .GetComponent<CollectorHomeWidget>(), Is.Not.Null);
         }
 
         [Test]
@@ -96,35 +101,34 @@ namespace Lokas.Activities.Collector.Editor.Tests
 
             Assert.DoesNotThrow(config.ValidateConfiguration);
             Assert.That(config.TargetCount, Is.EqualTo(50));
-            Assert.That(config.CollectionPerWin, Is.EqualTo(1));
             Assert.That(config.Tasks.Count, Is.EqualTo(19));
 
             AssertReward(config.GetTask(1), 50, ("currency.money", RewardGrantMode.AddQuantity, 50));
-            AssertReward(config.GetTask(2), 50, ("game.extra_move", RewardGrantMode.AddQuantity, 1));
-            AssertReward(config.GetTask(3), 50, ("game.drill", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(2), 50, ("prop.extramove", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(3), 50, ("prop.drill", RewardGrantMode.AddQuantity, 1));
             AssertReward(config.GetTask(4), 50, ("currency.money", RewardGrantMode.AddQuantity, 70));
             AssertReward(config.GetTask(5), 50, ("effect.unlimited_life", RewardGrantMode.UnlimitedUse, 900));
-            AssertReward(config.GetTask(6), 100, ("game.extra_move", RewardGrantMode.AddQuantity, 1));
-            AssertReward(config.GetTask(7), 100, ("game.drill", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(6), 100, ("prop.extramove", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(7), 100, ("prop.drill", RewardGrantMode.AddQuantity, 1));
             AssertReward(config.GetTask(8), 150, ("currency.money", RewardGrantMode.AddQuantity, 100));
-            AssertReward(config.GetTask(9), 150, ("game.extra_move", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(9), 150, ("prop.extramove", RewardGrantMode.AddQuantity, 1));
             AssertReward(config.GetTask(10), 150, ("effect.unlimited_life", RewardGrantMode.UnlimitedUse, 900));
             AssertReward(config.GetTask(11), 200,
                 ("currency.money", RewardGrantMode.AddQuantity, 100),
-                ("game.hammer", RewardGrantMode.AddQuantity, 1));
-            AssertReward(config.GetTask(12), 200, ("game.bomb", RewardGrantMode.AddQuantity, 1));
+                ("prop.hammer", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(12), 200, ("prop.tnt", RewardGrantMode.AddQuantity, 1));
             AssertReward(config.GetTask(13), 200, ("currency.money", RewardGrantMode.AddQuantity, 200));
-            AssertReward(config.GetTask(14), 400, ("game.drill", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(14), 400, ("prop.drill", RewardGrantMode.AddQuantity, 1));
             AssertReward(config.GetTask(15), 400,
-                ("game.extra_move", RewardGrantMode.AddQuantity, 1),
+                ("prop.extramove", RewardGrantMode.AddQuantity, 1),
                 ("effect.unlimited_life", RewardGrantMode.UnlimitedUse, 900));
             AssertReward(config.GetTask(16), 400, ("currency.money", RewardGrantMode.AddQuantity, 300));
-            AssertReward(config.GetTask(17), 800, ("game.drill", RewardGrantMode.AddQuantity, 1));
+            AssertReward(config.GetTask(17), 800, ("prop.drill", RewardGrantMode.AddQuantity, 1));
             AssertReward(config.GetTask(18), 800, ("effect.unlimited_life", RewardGrantMode.UnlimitedUse, 1800));
             AssertReward(config.GetTask(19), 800,
                 ("currency.money", RewardGrantMode.AddQuantity, 300),
-                ("game.extra_move", RewardGrantMode.AddQuantity, 1),
-                ("game.hammer", RewardGrantMode.AddQuantity, 1));
+                ("prop.extramove", RewardGrantMode.AddQuantity, 1),
+                ("prop.hammer", RewardGrantMode.AddQuantity, 1));
         }
 
         [Test]
@@ -138,6 +142,23 @@ namespace Lokas.Activities.Collector.Editor.Tests
             Assert.That(module, Is.Not.Null);
             Assert.That(module.Config, Is.SameAs(definition.Config));
             Assert.DoesNotThrow(module.Config.ValidateConfiguration);
+        }
+
+        [Test]
+        public void LauncherCatalog_ContainsCollectorAndItsStartPage()
+        {
+            const string catalogPath = "Assets/GameMain/ScriptableObjects/ActivitySystem/ActivityModuleCatalog.asset";
+            var catalog = AssetDatabase.LoadAssetAtPath<ActivityModuleCatalogConfig>(catalogPath);
+            var definition = AssetDatabase.LoadAssetAtPath<CollectorActivityDefinition>(DefinitionPath);
+            Assert.That(catalog, Is.Not.Null);
+            Assert.That(definition, Is.Not.Null);
+            Assert.That(catalog.Modules, Does.Contain(definition));
+
+            const string startPath = "Assets/GameMain/Activities/Collector/UI/CollectorStartPanel.prefab";
+            Assert.That(definition.Pages, Has.Some.Matches<ActivityPageDefinition>(page =>
+                page.PageKey == CollectorPageKeys.Start && page.UIFormId == UIFormIdRanges.CollectorStartPage &&
+                page.PrefabAssetPath == startPath));
+            Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>(startPath).GetComponent<CollectorStartPanel>(), Is.Not.Null);
         }
 
         [Test]

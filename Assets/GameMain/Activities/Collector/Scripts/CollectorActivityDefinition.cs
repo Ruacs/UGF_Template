@@ -14,7 +14,10 @@ namespace Lokas.Activities.Collector
         {
             if (m_Config == null)
                 throw new InvalidOperationException("Collector definition has no configuration asset.");
-            return new CollectorActivityModule(m_Config, GameIds);
+            return new CollectorActivityModule(m_Config, GameIds)
+            {
+                ServerUnlockLevel = () => Ads.AdsServerConfig.Common.CollectorUnlockLevel
+            };
         }
 
 #if UNITY_EDITOR

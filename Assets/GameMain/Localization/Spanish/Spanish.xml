@@ -75,5 +75,120 @@
     <String Key="GameOver.Title2" Value="Imparable" />
     <String Key="GameOver.Title3" Value="¡Genial!" />
     <String Key="GameOver.Title4" Value="¡Perfecto!" />
+    <String Key="Power.Full" Value="Lleno" />
+    <String Key="Shop.Starterpack" Value="Paquete inicial" />
+    <String Key="Shop.OFF" Value="Oferta" />
+    <String Key="Shop.SpecialOffer" Value="Oferta especial" />
+    <String Key="Shop.HOT" Value="TOP" />
+    <String Key="Shop.NoAdsPack" Value="Pack sin anuncios" />
+    <String Key="Shop.NoAds" Value="Sin anuncios" />
+    <String Key="Shop.WatchAD" Value="Ver anuncio" />
+    <String Key="Shop.DailyfreeCoin" Value="Monedas diarias" />
+    <String Key="Shop.RemoveAd" Value="Eliminar anuncios" />
+    <String Key="Shop.RemoveAd.Desc" Value="Elimina permanentemente&#10;todos los anuncios forzados" />
+    <String Key="Shop.Coins" Value="Monedas" />
+    <String Key="Shop.BeginnerPack" Value="Paquete inicial" />
+    <String Key="Shop.LimitOnce" Value="Compra única" />
+    <String Key="Shop.Buy" Value="COMPRAR" />
+    <String Key="Shop.PurchaseSuccess" Value="Compra realizada" />
+    <String Key="Shop.ClaimSuccess" Value="Recompensa reclamada" />
+    <String Key="Shop.PurchaseFailed" Value="Error en la compra" />
+    <String Key="Shop.Bonus" Value="{0}% de bonificación" />
+    <String Key="Shop.MostPopular" Value="HOT" />
+    <String Key="Shop.BestValue" Value="Oferta" />
+    <String Key="Shop.Discount" Value="-{0}%" />
+    <String Key="Shop.IntermediatePack" Value="Paquete intermedio" />
+    <String Key="Shop.SuperiorPack" Value="Paquete superior" />
+    <String Key="SeasonPass.Rules.Title" Value="Pase del tesoro" />
+    <String Key="SeasonPass.Rules.Heading" Value="Pase de temporada" />
+    <String Key="SeasonPass.Rules.Step1" Value="Supera niveles sin caerte" />
+    <String Key="SeasonPass.Rules.Step2" Value="¡Recoge objetos del evento!" />
+    <String Key="SeasonPass.Rules.ClaimRewards" Value="¡Reclama tus recompensas!" />
+    <String Key="SeasonPass.Rules.Step3" Value="¡Activa el Pase de Oro&lt;br&gt;y gana &lt;color=#fff900&gt;más recompensas&lt;/color&gt;!" />
+    <String Key="Race.Rules.Title" Value="Carrera" />
+    <String Key="Race.Rules.Step1" Value="¡Supera niveles para avanzar por la pista!" />
+    <String Key="Race.Rules.Step2" Value="Llega a la meta antes que tus rivales." />
+    <String Key="Race.Rules.Step3" Value="¡Consigue un puesto más alto para ganar mejores recompensas!" />
+    <String Key="Collector.Rules.Title" Value="Evento de colección" />
+    <String Key="Collector.Rules.Step1" Value="¡Supera niveles para reunir fichas!" />
+    <String Key="Collector.Rules.Step2" Value="Llena la barra de progreso para desbloquear una recompensa." />
+    <String Key="Collector.Rules.Step3" Value="¡Reclama tus recompensas y sigue reuniendo fichas hasta el próximo hito!" />
+    <String Key="WinStreak.Rules.Title" Value="Racha de victorias" />
+    <String Key="WinStreak.Rules.Step1" Value="¡Supera niveles sin perder!" />
+    <String Key="WinStreak.Rules.Step2" Value="Mantén la racha para alcanzar los hitos de recompensa." />
+    <String Key="WinStreak.Rules.Step3" Value="¡Reclama tus recompensas! Perder un nivel rompe la racha." />
+    <String Key="GridSearch.Rules.Title" Value="Exploración de cuadrícula" />
+    <String Key="GridSearch.Board.Hint" Value="¡Abre casillas, encuentra los objetivos y consigue cofres!" />
+    <String Key="GridSearch.Board.End" Value="Evento terminado" />
+    <String Key="GridSearch.Rules.Step1" Value="¡Supera niveles para conseguir herramientas!" />
+    <String Key="GridSearch.Rules.Step2" Value="Usa herramientas para abrir casillas y descubrir los objetivos." />
+    <String Key="GridSearch.Rules.Step3" Value="¡Encuentra todos los objetivos para recibir una recompensa y desbloquear el siguiente tablero!" />
+    <String Key="GridSearch.Tool.Empty" Value="¡Te has quedado sin herramientas!" />
+    <String Key="StageChallenge.Rules.Title" Value="Desafío por etapas" />
+    <String Key="StageChallenge.Rules.Step1" Value="¡Compite con 100 jugadores!" />
+    <String Key="StageChallenge.Rules.Step2" Value="¡Supera los niveles sin fallar! Si fallas, retrocedes un nivel." />
+    <String Key="StageChallenge.Rules.Step3" Value="¡Reparte 10 000 monedas con los demás ganadores!" />
+    <String Key="Race.Result.Finish" Value="¡Meta!" />
+    <String Key="Challenge.Title" Value="Desafío por etapas" />
+    <String Key="Challenge.Reward" Value="Recompensa" />
+    <String Key="Challenge.Levels" Value="Niveles" />
+    <String Key="Challenge.Players" Value="Jugadores" />
+    <String Key="Challenge.FindingPlayers" Value="Buscando jugadores de tu nivel" />
+    <String Key="Challenge.Congrats" Value="¡Felicidades!" />
+    <String Key="Challenge.YourShare" Value="Tu parte:" />
+    <String Key="Challenge.Winners" Value="El gran premio se reparte&lt;br&gt;entre todos los ganadores." />
+    <String Key="Challenge.StartDescription" Value="¡Comenzó el desafío de supervivencia!&lt;br&gt;Supera {0} niveles sin fallar para ganar el gran premio." />
+    <String Key="Challenge.Start" Value="Empezar" />
+    <String Key="Challenge.EndDescription" Value="¡Terminó el desafío de supervivencia!&lt;br&gt;Nos vemos en el próximo evento" />
+    <String Key="Challenge.Continue" Value="Continuar" />
+    <String Key="Challenge.IntervalDescription" Value="Terminó esta ronda del desafío de supervivencia&lt;br&gt;La próxima ronda empieza en:" />
+    <String Key="Challenge.PlayAgain" Value="Volver a jugar" />
+    <String Key="Challenge.Rules.BeatLevels" Value="¡Supera los niveles sin fallar!" />
+    <String Key="Challenge.PrizePool" Value="Premio total:" />
+    <String Key="Shop.WelcomePack" Value="Paquete de bienvenida" />
+    <String Key="Shop.PackUnavailable" Value="Paquete no disponible" />
+    <String Key="Shop.FeatureUnavailable" Value="Función no disponible" />
+    <String Key="WinStreak.End.Message" Value="¡La Racha de victorias ha terminado!&#10;¡Te esperamos en el próximo evento!" />
+    <String Key="WinStreak.End.Close" Value="Cerrar" />
+    <String Key="Race.Start.Description" Value="¡Supera los niveles antes que los demás para ganar el gran premio!" />
+    <String Key="WinStreak.Start.Description" Value="¡La Racha de victorias ha comenzado!&lt;br&gt;Supera niveles al primer intento y &lt;color=#ffef00&gt;gana grandes recompensas.&lt;/color&gt;" />
+    <String Key="Challenge.StageLevel" Value="NIVEL {0}" />
+    <String Key="Challenge.LevelsRemaining" Value="Niveles restantes: {0}" />
+    <String Key="Challenge.StageStart" Value="SALIDA" />
+    <String Key="Challenge.RoundFailed" Value="Ronda perdida&lt;br&gt;Próxima ronda en {0} minutos" />
+    <String Key="SeasonPass.GoldPass" Value="Pase de Oro" />
+    <String Key="SeasonPass.Activate" Value="Activar" />
+    <String Key="SeasonPass.BonusBank.Title" Value="Banco de bonificación" />
+    <String Key="SeasonPass.BonusBank.Description" Value="Por cada 30 objetos del evento que recojas, se guardan 1000 monedas en el banco de bonificación.&lt;br&gt;Activa el pase dorado y reclama las monedas al finalizar el evento." />
+    <String Key="SeasonPass.Popup.Title" Value="Pase Hexa" />
+    <String Key="SeasonPass.Start.Message" Value="Completa los niveles dentro del tiempo límite,&lt;br&gt;recoge objetos del evento&lt;br&gt;y consigue recompensas especiales." />
+    <String Key="SeasonPass.End.Message" Value="¡El evento ha terminado!&lt;br&gt;¡No te pierdas el próximo!" />
+    <String Key="SeasonPass.Purchase.Title" Value="Pase dorado definitivo" />
+    <String Key="SeasonPass.Purchase.Description" Value="Disfruta de ventajas exclusivas&lt;br&gt;hasta que termine el evento." />
+    <String Key="GridSearch.Step" Value="Etapa {0}" />
+    <String Key="GridSearch.Completed.Title" Value="¡Completado!" />
+    <String Key="GridSearch.Completed.Description" Value="¡Has completado todas las etapas!" />
+    <String Key="Activity.Ended" Value="Terminado" />
+    <String Key="Activity.Time.DaysHours" Value="{0}d {1:00}h" />
+    <String Key="Activity.Time.DaysClock" Value="{0}d {1:00}h {2:00}m {3:00}s" />
+    <String Key="Race.Result.Rank" Value="Puesto {0}" />
+    <String Key="WinStreak.NextCheckpoint" Value="SIGUIENTE META {0}" />
+    <String Key="Race.GoalDescription" Value="¡Supera {0} niveles antes que los demás!" />
+    <String Key="Activity.Entry.SeasonPass" Value="Pase de temporada" />
+    <String Key="Activity.Entry.Race" Value="Carrera" />
+    <String Key="Activity.Entry.Collector" Value="Evento de colección" />
+    <String Key="Activity.Entry.WinStreak" Value="Racha de victorias" />
+    <String Key="Activity.Entry.GridSearch" Value="Exploración de cuadrícula" />
+    <String Key="Activity.Time.HoursMinutes" Value="{0}h {1}m" />
+    <String Key="Activity.RewardClaimed" Value="Recompensa reclamada" />
+    <String Key="Activity.Unavailable" Value="Evento no disponible" />
+    <String Key="Race.Result.Encouragement" Value="¡Sigue intentándolo! Termina entre los 3 primeros para ganar grandes recompensas." />
+    <String Key="Shop.Entry.NoAds" Value="Sin anuncios" />
+    <String Key="Shop.Entry.Starter" Value="Inicial" />
+    <String Key="Shop.Entry.Welcome" Value="Bienvenida" />
+    <String Key="Tips.VideoRewardFailed" Value="¡Error en la recompensa del vídeo!" />
+    <String Key="AddPower.GetNum" Value="+{0} Obtener" />
+    <String Key="SeasonPass.Title" Value="Pase de temporada" />
+    <String Key="Activity.Entry.Mining" Value="Tesoro" />
   </Dictionary>
 </Dictionaries>

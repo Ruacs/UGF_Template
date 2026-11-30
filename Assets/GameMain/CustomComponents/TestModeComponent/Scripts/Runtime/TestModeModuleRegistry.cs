@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -112,3 +113,4 @@ namespace Lokas
         }
     }
 }
+#endif

@@ -16,13 +16,13 @@ namespace Lokas
         public bool IsDirty => m_IsDirty;
 
         public int ItemId => m_Config != null ? m_Config.ItemId : 0;
-        public int Count => m_State != null ? m_State.Count : 0;
+        public int Count => m_State.Count;
         public bool IsSelectable => m_Config != null && m_Config.IsSelectable;
         public bool IsInfinite => DisplayMode == PropButtonDisplayMode.InfiniteForever || DisplayMode == PropButtonDisplayMode.InfiniteWithTimer;
-        public bool IsSelected => m_State != null && m_State.IsSelected;
-        public bool IsBusy => m_State != null && m_State.IsBusy;
-        public bool IsInteractable => m_State == null || m_State.IsInteractable;
-        public PropButtonDisplayMode DisplayMode => m_State != null ? m_State.DisplayMode : PropButtonDisplayMode.Normal;
+        public bool IsSelected => m_State.IsSelected;
+        public bool IsBusy => m_State.IsBusy;
+        public bool IsInteractable => m_State.IsInteractable;
+        public PropButtonDisplayMode DisplayMode => m_State.DisplayMode;
 
         /// <summary>
         /// 状态发生变化时触发，View 可监听后自动 Redraw。
@@ -60,12 +60,12 @@ namespace Lokas
                 return true;
             }
 
-            if (m_State != null && m_State.UseExplicitUnlockState)
+            if (m_State.UseExplicitUnlockState)
             {
                 return m_State.IsUnlocked;
             }
 
-            return m_Config.RequiredLevel <= 0 || (m_State != null && m_State.CurrentLevel >= m_Config.RequiredLevel);
+            return m_Config.RequiredLevel <= 0 || m_State.CurrentLevel >= m_Config.RequiredLevel;
         }
 
         /// <summary>
@@ -107,8 +107,7 @@ namespace Lokas
         /// </summary>
         public bool ShouldShowAdHint(int hideThreshold, bool showZeroCount)
         {
-            return m_State != null
-                   && m_State.ShowAdHint
+            return m_State.ShowAdHint
                    && DisplayMode == PropButtonDisplayMode.Normal
                    && Count <= hideThreshold
                    && (!showZeroCount || Count == 0)
@@ -117,7 +116,7 @@ namespace Lokas
 
         public void SetCount(int count)
         {
-            if (m_State == null || m_State.Count == count)
+            if (m_State.Count == count)
             {
                 return;
             }
@@ -128,7 +127,7 @@ namespace Lokas
 
         public void SetCurrentLevel(int currentLevel)
         {
-            if (m_State == null || m_State.CurrentLevel == currentLevel)
+            if (m_State.CurrentLevel == currentLevel)
             {
                 return;
             }
@@ -139,7 +138,7 @@ namespace Lokas
 
         public void SetUnlocked(bool isUnlocked)
         {
-            if (m_State == null || (m_State.UseExplicitUnlockState && m_State.IsUnlocked == isUnlocked))
+            if (m_State.UseExplicitUnlockState && m_State.IsUnlocked == isUnlocked)
             {
                 return;
             }
@@ -150,7 +149,7 @@ namespace Lokas
 
         public void ClearExplicitUnlockState()
         {
-            if (m_State == null || !m_State.UseExplicitUnlockState)
+            if (!m_State.UseExplicitUnlockState)
             {
                 return;
             }
@@ -161,7 +160,7 @@ namespace Lokas
 
         public void SetSelected(bool isSelected)
         {
-            if (m_State == null || m_State.IsSelected == isSelected)
+            if (m_State.IsSelected == isSelected)
             {
                 return;
             }
@@ -172,7 +171,7 @@ namespace Lokas
 
         public void SetBusy(bool isBusy)
         {
-            if (m_State == null || m_State.IsBusy == isBusy)
+            if (m_State.IsBusy == isBusy)
             {
                 return;
             }
@@ -183,7 +182,7 @@ namespace Lokas
 
         public void SetInteractable(bool isInteractable)
         {
-            if (m_State == null || m_State.IsInteractable == isInteractable)
+            if (m_State.IsInteractable == isInteractable)
             {
                 return;
             }
@@ -194,7 +193,7 @@ namespace Lokas
 
         public void SetShowAdHint(bool showAdHint)
         {
-            if (m_State == null || m_State.ShowAdHint == showAdHint)
+            if (m_State.ShowAdHint == showAdHint)
             {
                 return;
             }
@@ -205,7 +204,7 @@ namespace Lokas
 
         public void SetDisplayMode(PropButtonDisplayMode displayMode)
         {
-            if (m_State == null || m_State.DisplayMode == displayMode)
+            if (m_State.DisplayMode == displayMode)
             {
                 return;
             }
@@ -216,7 +215,7 @@ namespace Lokas
 
         public void SetTimerText(string timerText)
         {
-            if (m_State == null || m_State.TimerText == timerText)
+            if (m_State.TimerText == timerText)
             {
                 return;
             }

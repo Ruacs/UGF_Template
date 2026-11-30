@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -24,9 +26,10 @@ namespace Lokas.Activities.Collector.UI
 
         [Header("Progress")]
         [SerializeField] private Image m_CollectibleIcon;
+        [SerializeField] private Sprite m_FlightIcon;
         [SerializeField] private TMP_Text m_Progress;
         [SerializeField] private Image m_ProgressFill;
-        [SerializeField, Min(0f)] private float m_ProgressAnimationDuration = 0.25f;
+        [SerializeField, Min(0f)] private float m_ProgressAnimationDuration = 0.5f;
         [SerializeField] private Ease m_ProgressAnimationEase = Ease.OutCubic;
 
         [Header("Reward transition")]
@@ -45,7 +48,7 @@ namespace Lokas.Activities.Collector.UI
 
         [Header("Timer")]
         [SerializeField] private Image m_ClockIcon;
-        [Tooltip("绑定 TimerBox/TimeText。保留字段名以兼容现有 Prefab 序列化。")]
+        [Tooltip("绑定 CountdownView/TimeText。保留字段名以兼容现有 Prefab 序列化。")]
         [SerializeField] private TMP_Text m_Countdown;
 
         /// <summary>
@@ -53,6 +56,11 @@ namespace Lokas.Activities.Collector.UI
         /// Widget 本身只发出导航意图，具体 UIForm 打开由 MainUIPanel 绑定处理。
         /// </summary>
         public event Action MainPanelRequested;
+        internal event Action MilestoneReached;
+        internal Image CollectionTarget => m_CollectibleIcon;
+        internal Sprite CollectionFlightIcon => m_FlightIcon != null ? m_FlightIcon : m_CollectibleIcon?.sprite;
+        internal Func<CollectorTaskSnapshot, CancellationToken, UniTask> PresentMilestoneAsync { get; set; }
+        internal bool IsPlayingCollectionTransition => m_CollectionTransition != null;
 
         private RewardVisual m_VisibleReward;
         private RewardVisual m_HiddenReward;
@@ -62,6 +70,8 @@ namespace Lokas.Activities.Collector.UI
         private RewardDataSO m_PendingCurrentRewardData;
         private RewardDataSO m_PendingNextRewardData;
         private Tween m_ProgressTween;
+        private CancellationTokenSource m_CollectionTransition;
+        private CollectorSnapshot m_CollectorSnapshot;
         private bool m_RewardVisualsInitialized;
         private bool m_HasRewards;
         private bool m_HasPendingRewards;
@@ -83,6 +93,135 @@ namespace Lokas.Activities.Collector.UI
             SetRewards(currentReward, nextReward, animateRewardTransition);
         }
 
+        internal void BindSnapshot(Sprite collectibleIcon, CollectorSnapshot snapshot, string countdown)
+        {
+            SetCollectibleIcon(collectibleIcon);
+            SetCountdown(countdown);
+
+            CollectorSnapshot previous = m_CollectorSnapshot;
+            m_CollectorSnapshot = snapshot;
+            bool advancesProgress = previous != null
+                && previous.CollectorId == snapshot.CollectorId
+                && previous.EndUtc == snapshot.EndUtc
+                && previous.CurrentTask != null && snapshot.CurrentTask != null
+                && (snapshot.CurrentTask.Tier > previous.CurrentTask.Tier ||
+                    (snapshot.CurrentTask.Tier == previous.CurrentTask.Tier &&
+                     snapshot.CollectedCount >= previous.CollectedCount));
+
+            if (!advancesProgress)
+            {
+                StopCollectionTransition();
+                EnsureRewardVisualsInitialized();
+                StopRewardTransition();
+                ApplyRewardsImmediately(snapshot.CurrentTask?.Reward, snapshot.NextTask?.Reward);
+                SetProgress(snapshot.CollectedCount, snapshot.TargetCount, animate: false);
+                return;
+            }
+
+            // Claim receipts and activity entry refreshes can publish the same progress
+            // while the Widget is still showing an earlier tier.
+            if (m_CollectionTransition == null)
+                RefreshSnapshot(previous, snapshot);
+        }
+
+        private void RefreshSnapshot(CollectorSnapshot previous, CollectorSnapshot snapshot)
+        {
+            bool completedTier = snapshot.CurrentTask.Tier > previous.CurrentTask.Tier ||
+                (snapshot.CurrentTask.IsReached && !previous.CurrentTask.IsReached);
+            if (completedTier && CanAnimateRewards &&
+                m_RewardTransition == null && m_ProgressFill != null && isActiveAndEnabled)
+            {
+                PlayCollectionTransitionAsync(previous, snapshot).Forget(Debug.LogException);
+                return;
+            }
+
+            SetProgress(snapshot.CollectedCount, snapshot.TargetCount);
+            SetRewards(snapshot.CurrentTask.Reward, snapshot.NextTask?.Reward);
+        }
+
+        private async UniTask PlayCollectionTransitionAsync(CollectorSnapshot previous, CollectorSnapshot snapshot)
+        {
+            StopProgressTween();
+            var transition = new CancellationTokenSource();
+            m_CollectionTransition = transition;
+            CancellationToken token = transition.Token;
+            var presentMilestone = PresentMilestoneAsync;
+            try
+            {
+                float startFill = GetProgressFill();
+                Sequence sequence = null;
+                RewardVisual visible = m_VisibleReward;
+                RewardVisual hidden = m_HiddenReward;
+                for (int index = 0; index < snapshot.Tasks.Count; index++)
+                {
+                    CollectorTaskSnapshot task = snapshot.Tasks[index];
+                    if (task.Tier < previous.CurrentTask.Tier) continue;
+                    if (!task.IsReached) break;
+
+                    sequence ??= DOTween.Sequence().SetTarget(this);
+                    RewardVisual exiting = visible;
+                    AppendCollectionProgress(sequence, startFill, 1f, task.RequiredCount);
+                    _ = sequence.AppendCallback(() =>
+                    {
+                        PrepareVisibleReward(exiting);
+                        MilestoneReached?.Invoke();
+                    });
+                    AppendExitAnimation(sequence, exiting);
+                    await sequence.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, token);
+                    sequence = null;
+
+                    if (task.CanClaim && presentMilestone != null)
+                        await presentMilestone(task, token);
+                    token.ThrowIfCancellationRequested();
+
+                    // The completed activity keeps the last tier as its final display.
+                    if (task.Tier == snapshot.CurrentTask.Tier) break;
+                    CollectorTaskSnapshot next = snapshot.Tasks[index + 1];
+                    RewardVisual entering = hidden;
+                    entering.Slot.Bind(next.Reward);
+                    PrepareEnteringReward(entering);
+                    SetProgressText(0, next.RequiredCount);
+                    ApplyProgressFill(0f);
+
+                    sequence = DOTween.Sequence().SetTarget(this);
+                    AppendEnterAnimation(sequence, entering);
+                    _ = sequence.AppendCallback(() => SwapRewardVisuals(exiting, entering));
+                    (visible, hidden) = (hidden, visible);
+                    startFill = 0f;
+                }
+
+                if (sequence != null)
+                {
+                    AppendCollectionProgress(sequence, startFill, snapshot.Progress01, snapshot.TargetCount);
+                    await sequence.ToUniTask(TweenCancelBehaviour.KillAndCancelAwait, token);
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            finally
+            {
+                transition.Dispose();
+                if (ReferenceEquals(m_CollectionTransition, transition))
+                {
+                    m_CollectionTransition = null;
+                    SetProgress(snapshot.CollectedCount, snapshot.TargetCount, animate: false);
+                    ApplyRewardsImmediately(snapshot.CurrentTask.Reward, snapshot.NextTask?.Reward);
+
+                    if (!ReferenceEquals(snapshot, m_CollectorSnapshot))
+                        RefreshSnapshot(snapshot, m_CollectorSnapshot);
+                }
+            }
+        }
+
+        private void AppendCollectionProgress(Sequence sequence, float startFill, float endFill, int requiredCount)
+        {
+            if (Mathf.Approximately(startFill, endFill)) return;
+            sequence.Append(DOTween.To(() => startFill, fill =>
+            {
+                ApplyProgressFill(fill);
+                SetProgressText(Mathf.RoundToInt(fill * requiredCount), requiredCount);
+            }, endFill, Mathf.Max(0f, m_ProgressAnimationDuration)).SetEase(m_ProgressAnimationEase));
+        }
+
         /// <summary>设置首页收集图标。</summary>
         public void SetCollectibleIcon(Sprite icon)
         {
@@ -95,16 +234,20 @@ namespace Lokas.Activities.Collector.UI
         /// <summary>设置进度文本与进度条。</summary>
         public void SetProgress(int currentProgress, int requiredProgress, bool animate = true)
         {
-            if (m_Progress != null)
-                m_Progress.SetText("{0}/{1}", currentProgress, requiredProgress);
-
+            SetProgressText(currentProgress, requiredProgress);
             float fill = requiredProgress > 0
                 ? Mathf.Clamp01((float)currentProgress / requiredProgress)
                 : 0f;
             SetProgressFill(fill, animate);
         }
 
-        /// <summary>设置 TimerBox/TimeText 的显示内容。</summary>
+        private void SetProgressText(int currentProgress, int requiredProgress)
+        {
+            if (m_Progress != null)
+                m_Progress.SetText("{0}/{1}", currentProgress, requiredProgress);
+        }
+
+        /// <summary>设置 CountdownView/TimeText 的显示内容。</summary>
         public void SetCountdown(string countdown)
         {
             if (m_Countdown != null)
@@ -161,6 +304,10 @@ namespace Lokas.Activities.Collector.UI
 
         private void Awake()
         {
+            if (UGuiForm.S_TMPMainFont != null)
+                foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true))
+                    text.font = UGuiForm.S_TMPMainFont;
+
             m_OpenButton?.AddSafeClick(OnClickCollect);
             m_CollectButton?.AddSafeClick(OnClickCollect);
             EnsureRewardVisualsInitialized();
@@ -175,6 +322,14 @@ namespace Lokas.Activities.Collector.UI
 
         private void OnDisable()
         {
+            if (m_CollectionTransition != null)
+            {
+                StopCollectionTransition();
+                SetProgress(m_CollectorSnapshot.CollectedCount, m_CollectorSnapshot.TargetCount, animate: false);
+                ApplyRewardsImmediately(m_CollectorSnapshot.CurrentTask.Reward, m_CollectorSnapshot.NextTask?.Reward);
+            }
+            m_CollectorSnapshot = null;
+
             // A panel can be hidden while the two-slot transition is running. The data
             // fields already contain the newest requested pair, so settle that pair before
             // killing the tween; otherwise the next Bind may see the same data and skip the
@@ -198,6 +353,7 @@ namespace Lokas.Activities.Collector.UI
 
         private void OnDestroy()
         {
+            StopCollectionTransition();
             StopRewardTransition();
             StopProgressTween();
         }
@@ -302,10 +458,8 @@ namespace Lokas.Activities.Collector.UI
             RewardVisual enteringReward,
             RewardDataSO nextReward)
         {
-            m_VisibleReward = enteringReward;
-            m_HiddenReward = exitingReward;
+            SwapRewardVisuals(exitingReward, enteringReward);
             m_HiddenReward.Slot?.Bind(nextReward);
-            ResetRewardVisuals();
             m_RewardTransition = null;
 
             if (m_HasPendingRewards)
@@ -317,6 +471,20 @@ namespace Lokas.Activities.Collector.UI
                 m_PendingNextRewardData = null;
                 SetRewards(pendingCurrent, pendingNext, animateTransition: true);
             }
+        }
+
+        private void SwapRewardVisuals(RewardVisual exitingReward, RewardVisual enteringReward)
+        {
+            m_VisibleReward = enteringReward;
+            m_HiddenReward = exitingReward;
+            ResetRewardVisuals();
+        }
+
+        private void StopCollectionTransition()
+        {
+            var transition = m_CollectionTransition;
+            m_CollectionTransition = null;
+            transition?.Cancel();
         }
 
         private void ResetRewardVisuals()

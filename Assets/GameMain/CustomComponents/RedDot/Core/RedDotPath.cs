@@ -3,7 +3,7 @@
 // Edit RedDotConfigDatabase.asset, then click Write RedDotPath.cs.
 // </auto-generated>
 
-namespace GF_Mahjong.RedDot
+namespace Lokas
 {
     public static class RedDotPath
     {
@@ -21,5 +21,6 @@ namespace GF_Mahjong.RedDot
         public const string MainRankSeasonReward = "Main.Rank.SeasonReward";
         public const string Game = "Game";
         public const string GameItem = "Game.Item";
+        public const string MainRectMatch = "Main.RectMatch";
     }
 }

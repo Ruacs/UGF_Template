@@ -1,0 +1,3314 @@
+{
+  "skeleton": {
+    "hash": "giftbox-preview-03",
+    "spine": "3.8.99",
+    "x": -255,
+    "y": -55,
+    "width": 715,
+    "height": 675,
+    "images": "./images/"
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "box",
+      "parent": "root",
+      "x": 0,
+      "y": 0
+    },
+    {
+      "name": "lid",
+      "parent": "box",
+      "x": 0,
+      "y": 249
+    },
+    {
+      "name": "box_shadow",
+      "parent": "root",
+      "x": 0,
+      "y": -8
+    },
+    {
+      "name": "halo",
+      "parent": "box",
+      "x": 0,
+      "y": 224
+    },
+    {
+      "name": "seam",
+      "parent": "box",
+      "x": 0,
+      "y": 135
+    },
+    {
+      "name": "mouth_air",
+      "parent": "box",
+      "x": -1,
+      "y": 251
+    },
+    {
+      "name": "flash",
+      "parent": "box",
+      "x": -19,
+      "y": 233
+    },
+    {
+      "name": "spark_01",
+      "parent": "box",
+      "x": -38,
+      "y": 238
+    },
+    {
+      "name": "spark_02",
+      "parent": "box",
+      "x": 32,
+      "y": 238
+    },
+    {
+      "name": "spark_03",
+      "parent": "box",
+      "x": -15,
+      "y": 238
+    },
+    {
+      "name": "spark_04",
+      "parent": "box",
+      "x": 14,
+      "y": 238
+    },
+    {
+      "name": "spark_05",
+      "parent": "box",
+      "x": -64,
+      "y": 238
+    },
+    {
+      "name": "spark_06",
+      "parent": "box",
+      "x": 15,
+      "y": 238
+    },
+    {
+      "name": "spark_07",
+      "parent": "box",
+      "x": 44,
+      "y": 238
+    },
+    {
+      "name": "spark_08",
+      "parent": "box",
+      "x": -34,
+      "y": 238
+    },
+    {
+      "name": "spark_09",
+      "parent": "box",
+      "x": -26,
+      "y": 238
+    },
+    {
+      "name": "spark_10",
+      "parent": "box",
+      "x": 32,
+      "y": 238
+    }
+  ],
+  "slots": [
+    {
+      "name": "box_shadow",
+      "bone": "box_shadow",
+      "attachment": "fx_shadow",
+      "color": "ffffff00"
+    },
+    {
+      "name": "halo",
+      "bone": "halo",
+      "attachment": "halo",
+      "color": "ffffff00"
+    },
+    {
+      "name": "body",
+      "bone": "box",
+      "attachment": "body",
+      "color": "ffffffff"
+    },
+    {
+      "name": "mouth",
+      "bone": "box",
+      "attachment": "mouth",
+      "color": "ffffff00"
+    },
+    {
+      "name": "seam",
+      "bone": "seam",
+      "attachment": "fx_seam",
+      "color": "ffffff00"
+    },
+    {
+      "name": "mouth_air",
+      "bone": "mouth_air",
+      "attachment": "fx_halo",
+      "color": "ffffff00"
+    },
+    {
+      "name": "lid",
+      "bone": "lid",
+      "attachment": "lid",
+      "color": "ffffffff"
+    },
+    {
+      "name": "reflection",
+      "bone": "lid",
+      "attachment": "reflection",
+      "color": "ffffff00"
+    },
+    {
+      "name": "flash",
+      "bone": "flash",
+      "attachment": "fx_flash",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_01",
+      "bone": "spark_01",
+      "attachment": "fx_flash",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_02",
+      "bone": "spark_02",
+      "attachment": "fx_flash",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_03",
+      "bone": "spark_03",
+      "attachment": "fx_flash",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_04",
+      "bone": "spark_04",
+      "attachment": "fx_flash",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_05",
+      "bone": "spark_05",
+      "attachment": "fx_flash",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_06",
+      "bone": "spark_06",
+      "attachment": "fx_flash",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_07",
+      "bone": "spark_07",
+      "attachment": "fx_mote",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_08",
+      "bone": "spark_08",
+      "attachment": "fx_mote",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_09",
+      "bone": "spark_09",
+      "attachment": "fx_mote",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spark_10",
+      "bone": "spark_10",
+      "attachment": "fx_mote",
+      "color": "ffffff00"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "body": {
+          "body": {
+            "path": "pink_body",
+            "width": 363,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "lid": {
+          "lid": {
+            "path": "pink_lid",
+            "width": 363,
+            "height": 241,
+            "y": -0.5,
+            "scaleX": 1.035
+          }
+        },
+        "mouth": {
+          "mouth": {
+            "path": "pink_mouth",
+            "width": 363,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "reflection": {
+          "reflection": {
+            "path": "pink_reflection",
+            "width": 363,
+            "height": 241,
+            "y": -0.5,
+            "scaleX": 1.035
+          }
+        },
+        "halo": {
+          "halo": {
+            "path": "pink_bloom",
+            "width": 545,
+            "height": 458,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "box_shadow": {
+          "fx_shadow": {
+            "path": "fx_shadow",
+            "width": 420,
+            "height": 100,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "seam": {
+          "fx_seam": {
+            "path": "fx_seam",
+            "width": 355,
+            "height": 29,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "mouth_air": {
+          "fx_halo": {
+            "path": "fx_halo",
+            "width": 391,
+            "height": 320,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "flash": {
+          "fx_flash": {
+            "path": "fx_flash",
+            "width": 118,
+            "height": 128,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_01": {
+          "fx_flash": {
+            "path": "fx_flash",
+            "width": 24,
+            "height": 27.839999999999996,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_02": {
+          "fx_flash": {
+            "path": "fx_flash",
+            "width": 34,
+            "height": 39.44,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_03": {
+          "fx_flash": {
+            "path": "fx_flash",
+            "width": 34,
+            "height": 39.44,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_04": {
+          "fx_flash": {
+            "path": "fx_flash",
+            "width": 26,
+            "height": 30.159999999999997,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_05": {
+          "fx_flash": {
+            "path": "fx_flash",
+            "width": 20,
+            "height": 23.2,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_06": {
+          "fx_flash": {
+            "path": "fx_flash",
+            "width": 23,
+            "height": 26.68,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_07": {
+          "fx_mote": {
+            "path": "fx_mote",
+            "width": 15,
+            "height": 15,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_08": {
+          "fx_mote": {
+            "path": "fx_mote",
+            "width": 15,
+            "height": 15,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_09": {
+          "fx_mote": {
+            "path": "fx_mote",
+            "width": 15,
+            "height": 15,
+            "y": 0,
+            "scaleX": 1
+          }
+        },
+        "spark_10": {
+          "fx_mote": {
+            "path": "fx_mote",
+            "width": 18,
+            "height": 18,
+            "y": 0,
+            "scaleX": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "purple",
+      "attachments": {
+        "body": {
+          "body": {
+            "path": "purple_body",
+            "width": 368,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "lid": {
+          "lid": {
+            "path": "purple_lid",
+            "width": 370,
+            "height": 244,
+            "y": -2.0,
+            "scaleX": 1.035
+          }
+        },
+        "mouth": {
+          "mouth": {
+            "path": "purple_mouth",
+            "width": 368,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "reflection": {
+          "reflection": {
+            "path": "purple_reflection",
+            "width": 370,
+            "height": 244,
+            "y": -2.0,
+            "scaleX": 1.035
+          }
+        },
+        "halo": {
+          "halo": {
+            "path": "purple_bloom",
+            "width": 545,
+            "height": 458,
+            "y": 0,
+            "scaleX": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "green",
+      "attachments": {
+        "body": {
+          "body": {
+            "path": "green_body",
+            "width": 358,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "lid": {
+          "lid": {
+            "path": "green_lid",
+            "width": 359,
+            "height": 242,
+            "y": -1.0,
+            "scaleX": 1.035
+          }
+        },
+        "mouth": {
+          "mouth": {
+            "path": "green_mouth",
+            "width": 358,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "reflection": {
+          "reflection": {
+            "path": "green_reflection",
+            "width": 359,
+            "height": 242,
+            "y": -1.0,
+            "scaleX": 1.035
+          }
+        },
+        "halo": {
+          "halo": {
+            "path": "green_bloom",
+            "width": 545,
+            "height": 458,
+            "y": 0,
+            "scaleX": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "blue",
+      "attachments": {
+        "body": {
+          "body": {
+            "path": "blue_body",
+            "width": 367,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "lid": {
+          "lid": {
+            "path": "blue_lid",
+            "width": 367,
+            "height": 243,
+            "y": -1.5,
+            "scaleX": 1.035
+          }
+        },
+        "mouth": {
+          "mouth": {
+            "path": "blue_mouth",
+            "width": 367,
+            "height": 286,
+            "y": 143.0,
+            "scaleX": 1
+          }
+        },
+        "reflection": {
+          "reflection": {
+            "path": "blue_reflection",
+            "width": 367,
+            "height": 243,
+            "y": -1.5,
+            "scaleX": 1.035
+          }
+        },
+        "halo": {
+          "halo": {
+            "path": "blue_bloom",
+            "width": 545,
+            "height": 458,
+            "y": 0,
+            "scaleX": 1
+          }
+        }
+      }
+    }
+  ],
+  "animations": {
+    "open": {
+      "bones": {
+        "box": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.11,
+              "x": -3,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.21,
+              "x": 3,
+              "y": 2,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "x": 0,
+              "y": 5,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.435,
+              "x": -1,
+              "y": 59,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.57,
+              "x": -9,
+              "y": 87,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.78,
+              "x": -18,
+              "y": 64,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.06,
+              "x": -15,
+              "y": 78,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.43,
+              "x": -15,
+              "y": 70,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.8,
+              "x": -15,
+              "y": 78,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "x": -15,
+              "y": 72
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.11,
+              "angle": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.21,
+              "angle": -1.3,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.435,
+              "angle": 1,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.57,
+              "angle": 4,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.78,
+              "angle": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.06,
+              "angle": -1.2,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.43,
+              "angle": 0.65,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.8,
+              "angle": -1.2,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "angle": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.11,
+              "x": 1.008,
+              "y": 0.99,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.21,
+              "x": 0.993,
+              "y": 1.006,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "x": 1.071,
+              "y": 0.902,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.435,
+              "x": 0.971,
+              "y": 1.045,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.57,
+              "x": 1.009,
+              "y": 0.995,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.78,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.06,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.43,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.8,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "x": 1,
+              "y": 1
+            }
+          ]
+        },
+        "lid": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.26,
+              "x": 0,
+              "y": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "x": 0,
+              "y": -2,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.43,
+              "x": 0,
+              "y": 48,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.55,
+              "x": 59,
+              "y": 113,
+              "curve": 0.33,
+              "c2": 0.33,
+              "c3": 0.66,
+              "c4": 1
+            },
+            {
+              "time": 0.67,
+              "x": 151,
+              "y": 75,
+              "curve": 0.28,
+              "c2": 0.29,
+              "c3": 0.66,
+              "c4": 0.76
+            },
+            {
+              "time": 0.78,
+              "x": 222,
+              "y": -28,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.94,
+              "x": 254,
+              "y": -100,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.18,
+              "x": 245,
+              "y": -85,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.56,
+              "x": 250,
+              "y": -96,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.93,
+              "x": 245,
+              "y": -85,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "x": 248,
+              "y": -90
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.26,
+              "angle": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.43,
+              "angle": 7,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.55,
+              "angle": 0,
+              "curve": 0.33,
+              "c2": 0.33,
+              "c3": 0.66,
+              "c4": 1
+            },
+            {
+              "time": 0.67,
+              "angle": -32,
+              "curve": 0.28,
+              "c2": 0.29,
+              "c3": 0.66,
+              "c4": 0.76
+            },
+            {
+              "time": 0.78,
+              "angle": -53,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.94,
+              "angle": -58,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.18,
+              "angle": -52,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.56,
+              "angle": -55,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.93,
+              "angle": -52,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "angle": -54
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 1,
+              "y": 1
+            },
+            {
+              "time": 0.26,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "x": 1,
+              "y": 1,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.43,
+              "x": 1,
+              "y": 0.99,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.55,
+              "x": 0.99,
+              "y": 0.96,
+              "curve": 0.33,
+              "c2": 0.33,
+              "c3": 0.66,
+              "c4": 1
+            },
+            {
+              "time": 0.67,
+              "x": 0.95,
+              "y": 0.89,
+              "curve": 0.28,
+              "c2": 0.29,
+              "c3": 0.66,
+              "c4": 0.76
+            },
+            {
+              "time": 0.78,
+              "x": 0.9,
+              "y": 0.81,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.94,
+              "x": 0.875,
+              "y": 0.775,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.18,
+              "x": 0.88,
+              "y": 0.79,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.56,
+              "x": 0.88,
+              "y": 0.79,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.93,
+              "x": 0.88,
+              "y": 0.79,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "x": 0.88,
+              "y": 0.79
+            }
+          ]
+        },
+        "box_shadow": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "x": 0,
+              "y": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.59,
+              "x": -12,
+              "y": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "x": -15,
+              "y": 0
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "angle": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.59,
+              "angle": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "angle": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.32,
+              "x": 1,
+              "y": 1,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 0.59,
+              "x": 1.25,
+              "y": 1.16,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 2.12,
+              "x": 1.28,
+              "y": 1.18
+            }
+          ]
+        },
+        "halo": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.36,
+              "x": 0,
+              "y": -5,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.52,
+              "x": 0,
+              "y": 13,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "x": 0,
+              "y": 20,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.13,
+              "x": 0,
+              "y": 4
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.36,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.52,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "angle": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.13,
+              "angle": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.5,
+              "y": 0.53
+            },
+            {
+              "time": 0.36,
+              "x": 0.5,
+              "y": 0.53,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.52,
+              "x": 1.15,
+              "y": 1.05,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "x": 1.22,
+              "y": 1.15,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1
+            },
+            {
+              "time": 1.13,
+              "x": 1,
+              "y": 0.9
+            }
+          ]
+        },
+        "mouth_air": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.37,
+              "x": 0,
+              "y": -10,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.5,
+              "x": 0,
+              "y": 11,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "x": 0,
+              "y": 18,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.14,
+              "x": 0,
+              "y": 3
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.37,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.5,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.14,
+              "angle": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.53,
+              "y": 0.48
+            },
+            {
+              "time": 0.37,
+              "x": 0.53,
+              "y": 0.48,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.5,
+              "x": 1.06,
+              "y": 0.95,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "x": 1.16,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.14,
+              "x": 0.84,
+              "y": 0.8
+            }
+          ]
+        },
+        "flash": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.43,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.55,
+              "x": -3,
+              "y": 62,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.69,
+              "x": -9,
+              "y": 90,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.87,
+              "x": -17,
+              "y": 117
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.43,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.55,
+              "angle": 11,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.69,
+              "angle": 17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.87,
+              "angle": 23
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.12,
+              "y": 0.11
+            },
+            {
+              "time": 0.43,
+              "x": 0.12,
+              "y": 0.11,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.55,
+              "x": 0.81,
+              "y": 0.87,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.69,
+              "x": 0.53,
+              "y": 0.61,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.87,
+              "x": 0.1,
+              "y": 0.18
+            }
+          ]
+        },
+        "spark_01": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.47,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "x": -82.53,
+              "y": 99.36,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.9875,
+              "x": -131,
+              "y": 138,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.22,
+              "x": -138.86,
+              "y": 142.14
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.47,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "angle": 3.91,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.9875,
+              "angle": 10.71,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.22,
+              "angle": 17
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.47,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.71,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.9875,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.22,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_02": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.5,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7464,
+              "x": 18.9,
+              "y": 132.48,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0313,
+              "x": 30,
+              "y": 184,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.27,
+              "x": 31.8,
+              "y": 189.52
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.5,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7464,
+              "angle": -4.37,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0313,
+              "angle": -11.97,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.27,
+              "angle": -19
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.5,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7464,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0313,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.27,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_03": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.53,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7508,
+              "x": -42.21,
+              "y": 161.28,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0061,
+              "x": -67,
+              "y": 224,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.22,
+              "x": -71.02,
+              "y": 230.72
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.53,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7508,
+              "angle": 4.83,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0061,
+              "angle": 13.23,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.22,
+              "angle": 21
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.53,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7508,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0061,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.22,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_04": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.58,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7944,
+              "x": 78.75,
+              "y": 127.44,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0423,
+              "x": 125,
+              "y": 177,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.25,
+              "x": 132.5,
+              "y": 182.31
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.58,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7944,
+              "angle": -5.29,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0423,
+              "angle": -14.49,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.25,
+              "angle": -23
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.58,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7944,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0423,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.25,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_05": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.52,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.696,
+              "x": -96.39,
+              "y": 71.28,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8995,
+              "x": -153,
+              "y": 99,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.07,
+              "x": -162.18,
+              "y": 101.97
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.52,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.696,
+              "angle": 5.75,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8995,
+              "angle": 15.75,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.07,
+              "angle": 25
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.52,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.696,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8995,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.07,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_06": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.56,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7936,
+              "x": 11.97,
+              "y": 179.28,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0637,
+              "x": 19,
+              "y": 249,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.29,
+              "x": 20.14,
+              "y": 256.47
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.56,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7936,
+              "angle": -6.21,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0637,
+              "angle": -17.01,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.29,
+              "angle": -27
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.56,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.7936,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0637,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.29,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_07": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.61,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8244,
+              "x": 46.62,
+              "y": 94.32,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0723,
+              "x": 74,
+              "y": 131,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.28,
+              "x": 78.44,
+              "y": 134.93
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.61,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8244,
+              "angle": 6.67,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0723,
+              "angle": 18.27,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.28,
+              "angle": 29
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.61,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8244,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0723,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.28,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_08": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.67,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8972,
+              "x": -61.11,
+              "y": 118.08,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.1599,
+              "x": -97,
+              "y": 164,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.38,
+              "x": -102.82,
+              "y": 168.92
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.67,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8972,
+              "angle": -7.13,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.1599,
+              "angle": -19.53,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.38,
+              "angle": -31
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.67,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 0.8972,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.1599,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.38,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_09": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.84,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0736,
+              "x": -50.4,
+              "y": 99.36,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.3437,
+              "x": -80,
+              "y": 138,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.57,
+              "x": -84.8,
+              "y": 142.14
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.84,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0736,
+              "angle": 7.59,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.3437,
+              "angle": 20.79,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.57,
+              "angle": 33
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.84,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.0736,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.3437,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.57,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        },
+        "spark_10": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 0.94,
+              "x": 0,
+              "y": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.1768,
+              "x": 27.72,
+              "y": 108.0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.4506,
+              "x": 44,
+              "y": 150,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.68,
+              "x": 46.64,
+              "y": 154.5
+            }
+          ],
+          "rotate": [
+            {
+              "time": 0,
+              "angle": 0
+            },
+            {
+              "time": 0.94,
+              "angle": 0,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.1768,
+              "angle": -8.05,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.4506,
+              "angle": -22.05,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.68,
+              "angle": -35
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.17,
+              "y": 0.17
+            },
+            {
+              "time": 0.94,
+              "x": 0.17,
+              "y": 0.17,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.1768,
+              "x": 1.03,
+              "y": 1.03,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.4506,
+              "x": 0.68,
+              "y": 0.68,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1
+            },
+            {
+              "time": 1.68,
+              "x": 0.2,
+              "y": 0.2
+            }
+          ]
+        }
+      },
+      "slots": {
+        "box_shadow": {
+          "color": [
+            {
+              "time": 0,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffff99"
+            },
+            {
+              "time": 0.32,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 0.59,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffff30"
+            },
+            {
+              "time": 2.12,
+              "color": "ffffff2e"
+            }
+          ]
+        },
+        "seam": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.21,
+              "curve": 0.51,
+              "c2": 0,
+              "c3": 0.72,
+              "c4": 0.48,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.33,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff85"
+            },
+            {
+              "time": 0.42,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff8c"
+            },
+            {
+              "time": 0.49,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "halo": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.34,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.51,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffffed"
+            },
+            {
+              "time": 0.73,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffc2"
+            },
+            {
+              "time": 1.15,
+              "color": "ffffff87"
+            }
+          ]
+        },
+        "mouth": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.35,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.47,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "fffffff7"
+            },
+            {
+              "time": 0.63,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffff"
+            },
+            {
+              "time": 1.09,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 1.58,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "fffffff7"
+            },
+            {
+              "time": 2.12,
+              "color": "ffffffe6"
+            }
+          ]
+        },
+        "mouth_air": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.36,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.49,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffffe6"
+            },
+            {
+              "time": 0.66,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffb0"
+            },
+            {
+              "time": 1.14,
+              "color": "ffffff6e"
+            }
+          ]
+        },
+        "reflection": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.4,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.56,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffff"
+            },
+            {
+              "time": 0.88,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffe0"
+            },
+            {
+              "time": 1.13,
+              "color": "ffffffad"
+            }
+          ]
+        },
+        "flash": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.43,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.54,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.6,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffcc"
+            },
+            {
+              "time": 0.84,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_01": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.47,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.665,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.89,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.22,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_02": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.5,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.7002,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.9312,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.27,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_03": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.53,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.7094,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.9164,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.22,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_04": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.58,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.7542,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.9552,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.25,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_05": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.52,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.663,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.828,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.07,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_06": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.56,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.7498,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.9688,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.29,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_07": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.61,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.7842,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 0.9852,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.28,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_08": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.67,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.8546,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 1.0676,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.38,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_09": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.84,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 1.0298,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 1.2488,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.57,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spark_10": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00"
+            },
+            {
+              "time": 0.94,
+              "curve": 0.19,
+              "c2": 0.65,
+              "c3": 0.35,
+              "c4": 1,
+              "color": "ffffff00"
+            },
+            {
+              "time": 1.1324,
+              "color": "ffffffe8"
+            },
+            {
+              "time": 1.3544,
+              "curve": 0.35,
+              "c2": 0,
+              "c3": 0.57,
+              "c4": 1,
+              "color": "ffffffa3"
+            },
+            {
+              "time": 1.68,
+              "color": "ffffff00"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

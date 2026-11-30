@@ -36,4 +36,4 @@ if (row != null)
 
 **验收**：核对源文件、生成物、预加载名单、加载成功事件和业务读取值；修改源表后不要在旧 Play 会话的缓存中判断生成是否生效。
 
-依据：[DataTableExtension](../../../../GameMain/Scripts/DataTable/DataTableExtension.cs)、[生成菜单](../../../../GameMain/Scripts/Editor/DataTableGenerator/DataTableGeneratorMenu.cs)、[CustomConfigComponent](../../../../GameMain/Scripts/Component/CustomConfigComponent.cs)、[配置规范](../../../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md#8-配置场景和-datatable)。
+依据：[DataTableExtension](../../../../GameMain/Scripts/DataTable/DataTableExtension.cs)、[生成菜单](../../../Editor/DataTable/DataTableGenerator/DataTableGeneratorMenu.cs)、[CustomConfigComponent](../../../../GameMain/Scripts/Component/CustomConfigComponent.cs)、[配置规范](../../../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md#8-配置场景和-datatable)。

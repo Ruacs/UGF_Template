@@ -5,7 +5,7 @@
 // Feedback: mailto:ellan@gameframework.cn
 //------------------------------------------------------------
 // 此文件由工具自动生成，请勿直接修改。
-// 生成时间：2026-09-24 14:05:56.902
+// 生成时间：2026-11-27 14:18:01.399
 //------------------------------------------------------------
 
 using GameFramework;
@@ -73,6 +73,15 @@ namespace Lokas
             private set;
         }
 
+        /// <summary>
+        /// 获取普通模块目录名（可选）。
+        /// </summary>
+        public string Module
+        {
+            get;
+            private set;
+        }
+
         public override bool ParseDataRow(string dataRowString, object userData)
         {
             string[] columnStrings = dataRowString.Split(DataTableExtension.DataSplitSeparators);
@@ -89,6 +98,7 @@ namespace Lokas
             UIGroupName = columnStrings[index++];
             AllowMultiInstance = bool.Parse(columnStrings[index++]);
             PauseCoveredUIForm = bool.Parse(columnStrings[index++]);
+            Module = index < columnStrings.Length ? columnStrings[index++] : string.Empty;
 
             GeneratePropertyArray();
             return true;
@@ -105,6 +115,7 @@ namespace Lokas
                     UIGroupName = binaryReader.ReadString();
                     AllowMultiInstance = binaryReader.ReadBoolean();
                     PauseCoveredUIForm = binaryReader.ReadBoolean();
+                    Module = memoryStream.Position < memoryStream.Length ? binaryReader.ReadString() : string.Empty;
                 }
             }
 

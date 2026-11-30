@@ -113,6 +113,9 @@ namespace Lokas
             {
                 GameEntry.TMPFont.SetLanguageConfig(config, () => MarkLoadComplete(s_FontKey));
             }, () => MarkLoadComplete(s_FontKey));
+            LoadConfigSO<RewardCatalogSO>(GameEntry.CustomConfig.RewardCatalogAssetName, GameEntry.CustomConfig.SetRewardCatalog);
+            if (GameEntry.Shop != null && GameEntry.Shop.Catalog == null)
+                LoadConfigSO<ShopCatalogSO>(GameEntry.Shop.CatalogAssetName, config => GameEntry.Shop.Catalog = config);
             LoadConfigSO<RewardDataBaseSO>("RewardDataBase", config => { GameEntry.CustomConfig.SetRewardConfig(config); });
             LoadConfigSO<AvatarDatabaseSO>("Avatar/AvatarDatabase", config => { GameEntry.CustomConfig.SetAvatarConfig(config); });
             LoadConfigSO<PropDataBaseSO>("PropDataBase", config => { GameEntry.CustomConfig.SetPropDataConfig(config); });
@@ -354,6 +357,7 @@ namespace Lokas
 
             procedureOwner.SetData<VarInt32>("NextSceneId", sceneId);
             procedureOwner.SetData<VarBoolean>(ProcedureChangeScene.ReuseLoadingProgressKey, GameEntry.BuiltinView != null);
+            GameEntry.Shop?.StartAfterPreload();
             ChangeState<ProcedureChangeScene>(procedureOwner);
         }
 

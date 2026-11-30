@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 namespace Lokas
 {
     public interface ITestModeModule
@@ -20,3 +21,4 @@ namespace Lokas
         void OnUnregistered();
     }
 }
+#endif

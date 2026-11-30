@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TMPro;
@@ -147,13 +147,39 @@ namespace Lokas
         private static void BindView(EntryView view, ActivityEntrySnapshot entry)
         {
             view.Entry = entry;
-            view.Label.text = entry.Entry.TitleKey;
+            view.Label.text = GameEntry.Localization != null && GameEntry.Localization.HasRawString(entry.Entry.TitleKey)
+                ? GameEntry.Localization.GetString(entry.Entry.TitleKey) : entry.Entry.TitleKey;
             view.Reason.text = entry.Entry.UnavailableReasonKey ?? string.Empty;
             view.Badge.text = entry.Entry.BadgeCount > 0 ? entry.Entry.BadgeCount.ToString() : string.Empty;
             view.Button.interactable = entry.Entry.Interactable;
             view.Background.color = entry.Entry.Interactable
                 ? new Color(0.12f, 0.46f, 0.70f, 0.96f)
                 : new Color(0.20f, 0.30f, 0.40f, 0.86f);
+        }
+
+        internal static string FormatCountdown(TimeSpan remaining)
+        {
+            if (NumberFormatUtil.UsesUnifiedTimeUnits)
+            {
+                if (remaining.TotalDays >= 1) return NumberFormatUtil.FormatDayHourUnits((long)remaining.TotalSeconds);
+                return NumberFormatUtil.FormatTimeUnits((long)remaining.TotalSeconds, includeSeconds: remaining.TotalHours < 1);
+            }
+            if (remaining <= TimeSpan.Zero) return "00:00";
+            if (remaining.Days > 0)
+                return string.Format(GameEntry.Localization?.GetString(LocalizationKeys.Activity_Time_DaysHours)
+                    ?? "{0}d {1}h", remaining.Days, remaining.Hours);
+            if (remaining.Hours > 0)
+                return string.Format(GameEntry.Localization?.GetString(LocalizationKeys.Activity_Time_HoursMinutes)
+                    ?? "{0}h {1}m", remaining.Hours, remaining.Minutes);
+            return $"{remaining.Minutes:00}:{remaining.Seconds:00}";
+        }
+
+        internal RectTransform GetRewardAnchor(string moduleId)
+        {
+            foreach (EntryView view in m_Views)
+                if (view.Entry?.ModuleId == moduleId && view.Root.activeInHierarchy)
+                    return view.Root.transform as RectTransform;
+            return null;
         }
 
         private void OnClick(EntryView view)

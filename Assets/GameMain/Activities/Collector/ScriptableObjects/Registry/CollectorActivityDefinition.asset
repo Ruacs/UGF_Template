@@ -14,11 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_ModuleId: collector
   m_GameIds:
-  - Game
+  - HexaAway
   m_Pages:
   - m_PageKey: main
     m_UIFormId: 340
     m_AssetName: CollectorMainPanel
     m_PrefabAssetPath: Assets/GameMain/Activities/Collector/UI/CollectorMainPanel.prefab
+    m_AssetNameAliases: []
+  - m_PageKey: rules
+    m_UIFormId: 341
+    m_AssetName: CollectorRulesPanel
+    m_PrefabAssetPath: Assets/GameMain/Activities/Collector/UI/CollectorRulesPanel.prefab
+    m_AssetNameAliases: []
+  - m_PageKey: start
+    m_UIFormId: 342
+    m_AssetName: CollectorStartPanel
+    m_PrefabAssetPath: Assets/GameMain/Activities/Collector/UI/CollectorStartPanel.prefab
     m_AssetNameAliases: []
   m_Config: {fileID: 11400000, guid: 3a7743889a3b11c43a6da59bfa883332, type: 2}

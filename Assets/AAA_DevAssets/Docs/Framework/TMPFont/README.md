@@ -7,7 +7,7 @@
 
 当前实现已改为 UPM 包 `com.ruacs.tmpfont-system`。在 Package Manager 使用 Git URL 安装，现有脚本 GUID 与配置路径保留。项目必须先提供 GameFramework / UnityGameFramework.Runtime 程序集，并配置 ITMPFontHost 与 Editor 字体路径接入；正式字体、字符集和语言配置仍在 Assets。安装/升级步骤见[包入口](../../../../../Packages/com.ruacs.tmpfont-system/README.md)和[迁移说明](../../../../../Packages/com.ruacs.tmpfont-system/MIGRATION.md)。
 
-当前工程的接入层是 [TMPFontProjectHost](../../../../GameMain/Scripts/Base/TMPFontProjectHost.cs) 与 [TMPFontProjectEditorBridge](../../../../GameMain/Editor/TMPFontProjectEditorBridge.cs)。GameEntry 在取到 TMPFontComponent 后先 Configure，再沿用预加载 SetLanguageConfig。包通过 host 同步 UI 主字体；工具通过 FontCharsetProjectBridge 使用项目原有 AssetUtility 解析路径。
+当前工程的接入层是 [TMPFontProjectHost](../../../../GameMain/Scripts/Base/TMPFontProjectHost.cs) 与 [TMPFontProjectEditorBridge](../../../Editor/UI/TMPFontProjectEditorBridge.cs)。GameEntry 在取到 TMPFontComponent 后先 Configure，再沿用预加载 SetLanguageConfig。包通过 host 同步 UI 主字体；工具通过 FontCharsetProjectBridge 使用项目原有 AssetUtility 解析路径。
 
 ## 1. 职责与配置关系
 

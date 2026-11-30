@@ -26,12 +26,13 @@ namespace Lokas
             if (multiplier <= 0) throw new ArgumentOutOfRangeException(nameof(multiplier));
             long amount = checked(entry.Amount * multiplier);
             if (entry.GrantMode == RewardGrantMode.AddQuantity)
-                return "×" + amount.ToString(CultureInfo.InvariantCulture);
-            return "∞ " + FormatDuration(amount);
+                return "x" + amount.ToString(CultureInfo.InvariantCulture);
+            return FormatDuration(amount);
         }
 
         public static string FormatDuration(long seconds)
         {
+            if (NumberFormatUtil.UsesUnifiedTimeUnits) return NumberFormatUtil.FormatDurationUnits(seconds);
             long hours = seconds / 3600;
             long minutes = seconds % 3600 / 60;
             long remainder = seconds % 60;
@@ -61,7 +62,7 @@ namespace Lokas
         {
             if (entry == null) throw new InvalidOperationException("Reward entry is missing.");
             entry.Validate();
-            Sprite icon = entry.Definition.GetIcon(entry.GrantMode);
+            Sprite icon = entry.DisplayIcon;
             string value = FormatValue(entry, multiplier);
             return new RewardItemViewData(icon, icon != null ? value : entry.DisplayName + "\n" + value, entry.DisplayName);
         }

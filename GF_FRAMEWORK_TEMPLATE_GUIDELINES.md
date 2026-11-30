@@ -524,7 +524,7 @@ Assets/GameMain/SubGame/{GameName}/Scripts/UI/
 Assets/GameMain/SubGame/{GameName}/UI/
 ```
 
-当前 `Tools/UI/UI Panel Manager` 仅会生成通用 UI 到 `Assets/GameMain/Scripts/UI/Panel/` 和 `Assets/GameMain/UI/UIPanel/`。在工具支持 `GameName` 参数前，它不能作为子游戏 UI 的脚手架；新增子游戏 UI 时应按上述目标路径创建，并手工完成注册。不要为了使用该工具而把子游戏 UI 放回公共目录。
+`Tools/UI/UI Panel Manager` 默认将通用页面的脚本和 Prefab 分别写入 `Assets/GameMain/Scripts/UI/Panel/` 和 `Assets/GameMain/UI/UIPanel/`。普通模块页在 `UIForm` 表末列填写 `Module`，工具将页面脚本写入 `Assets/GameMain/Modules/{Module}/Scripts/UI/Panels/`，将 Prefab 写入 `Assets/GameMain/Modules/{Module}/UI/Panels/`。运行时按后者加载 Prefab。商城主页及三个礼包页填写 `Shop`。在工具支持 `GameName` 参数前，它不能作为子游戏 UI 的脚手架；新增子游戏 UI 时应按上述目标路径创建，并手工完成注册。不要为了使用该工具而把子游戏 UI 放回公共目录。
 
 ### 6.2 新增页面必须同步的内容
 
@@ -572,7 +572,7 @@ Tools/DataTable/Generate DataTables
 新增编辑器工具除声明 `MenuItem` 外，还必须同步注册到：
 
 ```text
-Assets/GameMain/Editor/CustomToolBars/CustomToolBars.cs
+Assets/AAA_DevAssets/Editor/CustomToolBars/CustomToolBars.cs
 ```
 
 具体注册位置为 `ShowToolsMenu()`，保证常用工具能从顶部 Toolbar 的 `Tools` 下拉菜单进入。工具菜单分类名称应与 `Tools/{Category}/{ToolName}` 的 `Category` 保持一致，避免同一个工具在 Unity 菜单和 Toolbar 中使用不同归类。
@@ -620,9 +620,10 @@ Assets/GameMain/SubGame/{GameName}/ScriptableObjects/Database/
 Assets/GameMain/ScriptableObjects/SubGameAssetRegistryConfig.asset
 Assets/GameMain/ScriptableObjects/Avatar/
 Assets/GameMain/ScriptableObjects/Reward/
-Assets/GameMain/ScriptableObjects/Shop/
 Assets/GameMain/ScriptableObjects/Common/
 ```
+
+商城专用 SO 归入 `Assets/GameMain/Modules/Shop/Data/`，预加载仍使用 `Shop/ShopCatalog` 逻辑名。
 
 禁止将新增 SO 直接堆放在 `ScriptableObjects` 根目录或 `Create` 临时目录中。
 

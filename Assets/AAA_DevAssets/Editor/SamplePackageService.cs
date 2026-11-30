@@ -83,6 +83,7 @@ namespace Lokas.Editor
                 .Select(path => new SamplePackageDependency { path = path, guid = AssetDatabase.AssetPathToGUID(path) }).ToArray();
             // 明确路径 + Recurse，不启用 IncludeDependencies / IncludeLibraryAssets。
             AssetDatabase.ExportPackage(new[] { manifest.Root, manifest.SceneRoot }, package, ExportPackageOptions.Recurse);
+            if (Application.platform == RuntimePlatform.OSXEditor) SamplePackageArchive.NormalizeMacExport(package);
             var files = SamplePackageArchive.Inspect(package, manifest);
             var expected = new HashSet<string>(ownPaths, StringComparer.Ordinal);
             if (!expected.SetEquals(files.Select(value => value.path))) throw new InvalidOperationException("Exported contents differ from owned asset list.");

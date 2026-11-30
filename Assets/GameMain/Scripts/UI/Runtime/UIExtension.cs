@@ -227,7 +227,7 @@ public static class UIExtension
             return false;
         }
 
-        string assetName = AssetUtility.GetUIFormAsset(drUIForm.AssetName);
+        string assetName = AssetUtility.GetUIFormAsset(drUIForm.AssetName, drUIForm.Module);
         if (string.IsNullOrEmpty(assetName))
         {
             return false;
@@ -246,6 +246,23 @@ public static class UIExtension
 
         return uiGroup.HasUIForm(assetName);
     }
+
+    internal static void PlayClickVibration()
+    {
+        if (GameEntry.SaveData != null) GameEntry.Vibrate(10);
+    }
+
+    public static void AddSafeClickWithSound(this UnityEngine.UI.Button button, System.Action action, int soundId = SoundId.UI_Click)
+    {
+        button.AddSafeClick(() =>
+        {
+            GameEntry.Sound?.PlayUISound(soundId);
+            action?.Invoke();
+        });
+    }
+
+    public static MainUIPanel GetMainPanel(this UIComponent uiComponent) =>
+        uiComponent?.GetUIForm(UIFormId.MainUIPanel) as MainUIPanel;
 
     public static UGuiForm GetUIForm(this UIComponent uiComponent, UIFormId uiFormId, string uiGroupName = null)
     {
@@ -271,7 +288,7 @@ public static class UIExtension
             return null;
         }
 
-        string assetName = AssetUtility.GetUIFormAsset(drUIForm.AssetName);
+        string assetName = AssetUtility.GetUIFormAsset(drUIForm.AssetName, drUIForm.Module);
         if (string.IsNullOrEmpty(assetName))
         {
             return null;
@@ -322,6 +339,12 @@ public static class UIExtension
             return null;
         }
 
+        if (uiFormId == (int)UIFormId.ShopUIPanel && !ShopUIPanel.IsEnabled)
+        {
+            ShopUIPanel.ShowDisabledToast();
+            return null;
+        }
+
         IDataTable<DRUIForm> dtUIForm = GameEntry.DataTable.GetDataTable<DRUIForm>();
         if (dtUIForm == null)
         {
@@ -336,7 +359,7 @@ public static class UIExtension
             return null;
         }
 
-        string assetName = AssetUtility.GetUIFormAsset(drUIForm.AssetName);
+        string assetName = AssetUtility.GetUIFormAsset(drUIForm.AssetName, drUIForm.Module);
         if (string.IsNullOrEmpty(assetName))
         {
             Log.Warning("Can not open UI form '{0}', asset name is empty.", uiFormId.ToString());
@@ -452,5 +475,28 @@ public static class UIExtension
         return new Vector2(layoutElement.preferredWidth, layoutElement.preferredHeight);
     }
     #endregion
+
+    internal static UniTask<bool> PlayPowerFlyToAsync(UGuiForm source, RectTransform end,
+        System.Threading.CancellationToken token, Sprite sprite = null)
+    {
+        if (end == null) return UniTask.FromResult(false);
+
+        return RewardFlightUIPanel.PlayRewardAsync(RewardFlightKind.Power, new RewardFlightRequest
+        {
+            Source = source,
+            Sprite = sprite != null ? sprite : end.GetComponent<UnityEngine.UI.Image>()?.sprite,
+            Start = new Vector2(Screen.width * .5f, Screen.height * .5f),
+            End = RewardScreenPosition(end),
+            SizeReference = end
+        }, token);
+    }
+
+    private static Vector2 RewardScreenPosition(RectTransform rect)
+    {
+        Canvas canvas = rect.GetComponentInParent<Canvas>()?.rootCanvas;
+        Camera camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        return RectTransformUtility.WorldToScreenPoint(camera, rect.position);
+    }
+
 }
 

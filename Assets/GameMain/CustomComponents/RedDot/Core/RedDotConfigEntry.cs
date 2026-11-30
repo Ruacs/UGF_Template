@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace UnityGameFramework.Runtime.RedDot
+namespace Lokas
 {
     [Serializable]
     public sealed class RedDotConfigEntry

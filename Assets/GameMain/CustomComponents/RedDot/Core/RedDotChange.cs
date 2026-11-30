@@ -1,4 +1,4 @@
-namespace UnityGameFramework.Runtime.RedDot
+namespace Lokas
 {
     public readonly struct RedDotChange
     {

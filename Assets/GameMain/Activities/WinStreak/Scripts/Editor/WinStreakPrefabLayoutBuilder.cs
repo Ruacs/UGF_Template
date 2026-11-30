@@ -66,7 +66,7 @@ namespace Lokas.Activities.WinStreak.Editor
 
             RectTransform safe = CreateNode(root.transform, "WinStreakSafeArea", Vector2.zero, Vector2.one);
             TMP_Text title = CreateText(safe, "Title", new Vector2(0.20f, 0.925f), new Vector2(0.80f, 0.975f),
-                34f, TextAlignmentOptions.Center, Color.white, "HEXA STREAK");
+                34f, TextAlignmentOptions.Center, Color.white, "Win Streak");
             CreateArt(safe, "Logo", "Test_UI_05.png", new Vector2(0.27f, 0.815f),
                 new Vector2(0.73f, 0.945f));
             Button close = CreateIconButton(safe, "Btn_Close", "Test_UI_37.png", new Vector2(0.035f, 0.91f),
@@ -273,7 +273,7 @@ namespace Lokas.Activities.WinStreak.Editor
             CreateArt(card, "Logo", "Test_UI_05.png", new Vector2(0.22f, 0.78f),
                 new Vector2(0.78f, 1.04f));
             TMP_Text title = CreateText(card, "Title", new Vector2(0.16f, 0.71f),
-                new Vector2(0.84f, 0.79f), 30f, TextAlignmentOptions.Center, Hex("22466E"), "HEXA STREAK");
+                new Vector2(0.84f, 0.79f), 30f, TextAlignmentOptions.Center, Hex("22466E"), "Win Streak");
             CreateArt(card, "RulePreview", "Test_UI_16.png", new Vector2(0.14f, 0.34f),
                 new Vector2(0.86f, 0.70f));
             RectTransform timerBg = CreateImage(card, "CountdownBg", new Vector2(0.30f, 0.275f),
@@ -337,29 +337,88 @@ namespace Lokas.Activities.WinStreak.Editor
         private static void BuildEnd(GameObject root)
         {
             ClearChildren(root.transform);
+            SetRect((RectTransform)root.transform, Vector2.zero, Vector2.one);
             Image overlay = EnsureImage(root);
             overlay.sprite = null;
-            overlay.color = new Color(0.02f, 0.08f, 0.17f, 0.80f);
-            RectTransform card = CreateImage(root.transform, "WinStreakEndCard", new Vector2(0.07f, 0.17f),
-                new Vector2(0.93f, 0.82f), Hex("EAF6FF"));
-            CreateArt(card, "Sky", "bg_main.png", new Vector2(0f, 0.40f), Vector2.one, false);
-            CreateArt(card, "Logo", "Test_UI_05.png", new Vector2(0.23f, 0.78f),
-                new Vector2(0.77f, 1.03f));
-            CreateArt(card, "TowerBottom", "tower_bottom.png", new Vector2(0.10f, 0.29f),
-                new Vector2(0.90f, 0.66f));
-            CreateArt(card, "Balloon", "Test_UI_31.png", new Vector2(0.69f, 0.48f),
-                new Vector2(0.94f, 0.75f));
-            TMP_Text title = CreateText(card, "Title", new Vector2(0.15f, 0.70f), new Vector2(0.85f, 0.79f),
-                32f, TextAlignmentOptions.Center, Hex("214D79"), "HEXA STREAK");
-            TMP_Text summary = CreateText(card, "Summary", new Vector2(0.12f, 0.14f),
-                new Vector2(0.88f, 0.31f), 31f, TextAlignmentOptions.Center, Hex("294B6B"), "BEST STREAK 0");
-            Button close = CreateButton(card, "Btn_Close", new Vector2(0.23f, 0.02f),
-                new Vector2(0.77f, 0.13f), Hex("FF8A23"));
-            CreateText(close.transform, "Label", Vector2.zero, Vector2.one, 36f,
-                TextAlignmentOptions.Center, Color.white, "CONTINUE");
+            overlay.color = new Color(0.02f, 0.04f, 0.10f, 0.80f);
+            overlay.raycastTarget = true;
+            RectTransform card = CreateNode(root.transform, "WinStreakEndCard", Vector2.one * .5f, Vector2.one * .5f);
+            card.sizeDelta = new Vector2(950f, 1438f);
+            CreateEndArt(card, "Background", LoadAtlasSprite(TexturePath + "Atlas_WinStreak.png", "tower_popup_end"),
+                0f, 0f, 950f, 1438f);
+            CreateEndArt(card, "Ribbon", LoadCommonSprite("Common_bg_title_success"), 0f, 650f, 1080f, 264f);
+            TMP_Text title = CreateEndText(card, "Title", "Win Streak", 0f, 700f, 820f, 110f, 88f,
+                "Title_Popup_OutlinePurpleShadow");
+            RectTransform timer = (RectTransform)((GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>("Assets/GameMain/UI/UIPrefabs/Items/CountdownView.prefab"), card)).transform;
+            timer.name = "CountdownView";
+            PositionEndNode(timer, 0f, 600f, 257f, 88f);
+            TMP_Text countdown = timer.GetComponentInChildren<TMP_Text>(true);
+            countdown.name = "Countdown";
+            countdown.text = "00:00:00";
+            countdown.fontSize = 34f;
+            countdown.gameObject.GetComponent<TMPStyleApplier>().SetStyleKey("Shared_Timer_OutlineBrownShadow", false);
+            TMP_Text summary = CreateEndText(card, "Summary", "Win Streak is over!\nStay tuned for our next event!",
+                0f, 380f, 850f, 150f, 54f, "Title_ShopPack_OutlineBlueShadow");
+            summary.gameObject.AddComponent<UnityGameFramework.Runtime.UIStringKey>().Key = "WinStreak.End.Message";
+            Button close = CreateEndArt(card, "Btn_Close", LoadCommonSprite("Common_bg_popup"),
+                0f, -525f, 490f, 192f).gameObject.AddComponent<Button>();
+            Image closeImage = close.GetComponent<Image>();
+            closeImage.type = Image.Type.Sliced;
+            closeImage.preserveAspect = false;
+            closeImage.raycastTarget = true;
+            close.targetGraphic = closeImage;
+            TMP_Text closeLabel = CreateEndText(close.transform, "Label", "Close", 0f, 4f, 430f, 130f, 72f,
+                "Button_Primary_OutlineGreen");
+            closeLabel.gameObject.AddComponent<UnityGameFramework.Runtime.UIStringKey>().Key = "WinStreak.End.Close";
+            Button headerClose = CreateEndArt(card, "HeaderClose", LoadCommonSprite("Common_btn_close"),
+                440f, 670f, 146f, 147f).gameObject.AddComponent<Button>();
+            headerClose.targetGraphic = headerClose.GetComponent<Image>();
+            headerClose.targetGraphic.raycastTarget = true;
             WinStreakEndUIPanel panel = RequiredComponent<WinStreakEndUIPanel>(root);
-            panel.BindSerializedReferences(title, summary, close);
+            panel.BindSerializedReferences(title, summary, close, headerClose, countdown);
             EditorUtility.SetDirty(panel);
+        }
+
+        private static void PositionEndNode(RectTransform rect, float x, float y, float width, float height)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * .5f;
+            rect.anchoredPosition = new Vector2(x, y);
+            rect.sizeDelta = new Vector2(width, height);
+            rect.localScale = Vector3.one;
+        }
+
+        private static RectTransform CreateEndArt(Transform parent, string name, Sprite sprite,
+            float x, float y, float width, float height)
+        {
+            RectTransform rect = CreateImage(parent, name, Vector2.one * .5f, Vector2.one * .5f, Color.white);
+            PositionEndNode(rect, x, y, width, height);
+            rect.GetComponent<Image>().sprite = sprite;
+            return rect;
+        }
+
+        private static TMP_Text CreateEndText(Transform parent, string name, string value,
+            float x, float y, float width, float height, float size, string style)
+        {
+            TMP_Text text = CreateText(parent, name, Vector2.one * .5f, Vector2.one * .5f,
+                size, TextAlignmentOptions.Center, Color.white, value);
+            PositionEndNode(text.rectTransform, x, y, width, height);
+            text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/GameMain/Fonts/MFont_BASE.asset");
+            text.enableAutoSizing = true;
+            text.fontSizeMin = size * .75f;
+            text.fontSizeMax = size;
+            text.gameObject.AddComponent<TMPStyleApplier>().SetStyleKey(style, false);
+            return text;
+        }
+
+        private static Sprite LoadCommonSprite(string name) => LoadAtlasSprite(
+            "Assets/GameMain/UI/Textures/Common/Atlas_Common.png", name);
+
+        private static Sprite LoadAtlasSprite(string path, string name)
+        {
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (asset is Sprite sprite && sprite.name == name) return sprite;
+            throw new InvalidOperationException("Win Streak sprite is missing: " + path + "/" + name);
         }
 
         private static T RequiredComponent<T>(GameObject root) where T : Component
@@ -406,6 +465,30 @@ namespace Lokas.Activities.WinStreak.Editor
 
         private static Sprite LoadSprite(string fileName)
         {
+            switch (fileName)
+            {
+                case "Test_UI_01.png": return LoadAtlasSprite(TexturePath + "Atlas_WinStreak.png", "tower_tutorial_icon_progress_rewards");
+                case "Test_UI_02.png": return LoadAtlasSprite(TexturePath + "Atlas_WinStreak.png", "tower_progress_node_green");
+                case "Test_UI_05.png": return LoadAtlasSprite(TexturePath + "Atlas_WinStreak.png", "tower_title_bg");
+                case "Test_UI_16.png": return LoadAtlasSprite(TexturePath + "Atlas_WinStreak.png", "tower_tutorial_icon_hex_levels");
+                case "Test_UI_31.png": return LoadAtlasSprite(TexturePath + "Atlas_WinStreak.png", "tower_cat_diver");
+                case "Test_UI_33.png": return LoadAtlasSprite(TexturePath + "Atlas_WinStreak.png", "tower_progress_node_purple");
+                case "Test_UI_37.png": return LoadCommonSprite("Common_btn_close");
+                case "arrow.png": return LoadCommonSprite("Common_arrow_rank_tip_1");
+                case "bg_main.png": fileName = "tower_bg_middle.png"; break;
+                case "bg_top.png": fileName = "tower_bg_top.png"; break;
+                case "tower_top.png": fileName = "tower_rock_wall_Top.png"; break;
+                case "tower_main.png": fileName = "tower_rock_wall_middle.png"; break;
+                case "tower_bottom.png": fileName = "tower_rock_wall_bottom.png"; break;
+                case "stage_Blue.png":
+                case "stage_green.png":
+                case "stage_red.png": fileName = "tower_platform_01.png"; break;
+                default:
+                    if (fileName.StartsWith("Chest/Chest_", StringComparison.Ordinal))
+                        return LoadAtlasSprite("Assets/GameMain/UI/Textures/Chest/Atlas_chest_act_01.png",
+                            "chest_act_01_" + System.IO.Path.GetFileNameWithoutExtension(fileName).Substring("Chest_".Length));
+                    break;
+            }
             string path = TexturePath + fileName;
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sprite == null) throw new InvalidOperationException("Win Streak sprite is missing: " + path);

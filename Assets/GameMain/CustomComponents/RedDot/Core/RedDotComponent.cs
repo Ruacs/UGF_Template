@@ -1,15 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityGameFramework.Runtime;
-using UnityGameFramework.Runtime.RedDot;
-namespace GF_Mahjong.RedDot
+
+namespace Lokas
 {
+    /// <summary>游戏唯一红点入口；写入后同步聚合并通知受影响节点。</summary>
     public sealed class RedDotComponent : GameFrameworkComponent
     {
         private readonly RedDotTree m_Tree = new();
         private readonly RedDotRuleRegistry m_RuleRegistry = new();
-        private bool m_NeedRefresh;
-
         public event Action<RedDotChange> Changed;
 
         protected override void Awake()
@@ -18,80 +17,41 @@ namespace GF_Mahjong.RedDot
             m_Tree.Changed += OnTreeChanged;
         }
 
-        private void LateUpdate()
-        {
-            if (!m_NeedRefresh)
-                return;
-
-            m_NeedRefresh = false;
-            m_Tree.Refresh();
-        }
-
-        public void SetActive(string path, bool active)
-        {
-            SetCount(path, active ? 1 : 0);
-        }
-
+        public RedDotNode Register(string path) => m_Tree.GetOrCreate(path);
+        public void SetActive(string path, bool active) => SetCount(path, active ? 1 : 0);
         public void SetCount(string path, int count)
         {
             m_Tree.SetCount(path, count);
-            m_NeedRefresh = true;
+            m_Tree.Refresh();
         }
-
-        public void Clear(string path)
+        public void AddCount(string path, int delta = 1) => SetCount(path, checked(Register(path).SelfCount + delta));
+        public void Clear(string path) => SetCount(path, 0);
+        public void ClearAll()
         {
-            SetCount(path, 0);
+            m_Tree.ClearAll();
+            m_Tree.Refresh();
         }
-
-        public bool IsActive(string path)
-        {
-            return m_Tree.IsActive(path);
-        }
-
-        public int GetCount(string path)
-        {
-            return m_Tree.GetCount(path);
-        }
+        public bool IsActive(string path) => GetCount(path) > 0;
+        public int GetCount(string path) => m_Tree.GetCount(path);
+        public RedDotNode GetNode(string path) => m_Tree.TryGet(path, out var node) ? node : null;
 
         public void RegisterRule(IRedDotRule rule, bool refreshImmediately = true)
         {
             m_RuleRegistry.Register(rule);
-            if (refreshImmediately && rule != null)
-                RefreshRule(rule.Path);
+            if (refreshImmediately && rule != null) RefreshRule(rule.Path);
         }
-
-        public void UnregisterRule(string path)
-        {
-            m_RuleRegistry.Unregister(path);
-        }
-
+        public void UnregisterRule(string path) => m_RuleRegistry.Unregister(path);
         public void RefreshRule(string path)
         {
-            if (!m_RuleRegistry.TryGet(path, out IRedDotRule rule))
-                return;
-
-            SetCount(path, rule.EvaluateCount());
+            if (m_RuleRegistry.TryGet(path, out var rule)) SetCount(path, rule.EvaluateCount());
         }
-
         public void RefreshAllRules()
         {
-            foreach (IRedDotRule rule in m_RuleRegistry.GetAll())
-                SetCount(rule.Path, rule.EvaluateCount());
+            foreach (var rule in m_RuleRegistry.GetAll()) m_Tree.SetCount(rule.Path, rule.EvaluateCount());
+            m_Tree.Refresh();
         }
-
-        public IEnumerable<RedDotNode> GetAllNodes()
-        {
-            return m_Tree.GetAllNodes();
-        }
-
-        private void OnTreeChanged(RedDotChange change)
-        {
-            Changed?.Invoke(change);
-        }
-
-        private void OnDestroy()
-        {
-            m_Tree.Changed -= OnTreeChanged;
-        }
+        public IEnumerable<RedDotNode> GetAllNodes() => m_Tree.GetAllNodes();
+        private void OnTreeChanged(RedDotChange change) => Changed?.Invoke(change);
+        private void OnDestroy() => m_Tree.Changed -= OnTreeChanged;
     }
 }

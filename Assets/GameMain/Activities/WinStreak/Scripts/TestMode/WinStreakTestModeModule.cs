@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,45 +23,45 @@ namespace Lokas.Activities.WinStreak
         }
 
         public string OwnerId => WinStreakActivityModule.Id;
-        public string PageName => "Win Streak";
+        public string PageName => "连胜挑战";
         public string ModuleName => "Progress";
         public int Order => 115;
 
         public void Build(TestModePage page, TestModeModuleContext context)
         {
             page.AddItem<TestModeInfoItem>("WinStreakState")
-                .SetLabel("Win Streak State")
+                .SetLabel("连胜状态")
                 .SetValueGetter(() => FormatState(m_WinStreak.GetSnapshot()));
 
             page.AddItem<TestModeInfoItem>("WinStreakProgress")
-                .SetLabel("Win Streak Progress")
+                .SetLabel("连胜进度")
                 .SetValueGetter(() => FormatProgress(m_WinStreak.GetSnapshot()));
 
             page.AddItem<TestModeButtonItem>("JoinWinStreak")
-                .SetLabel("Win Streak Entry")
-                .SetButtonText("Join Win Streak")
+                .SetLabel("连胜入口")
+                .SetButtonText("加入连胜")
                 .OnClick(() => JoinWinStreak(context));
 
             TestModeIntStepperItem wins = page.AddItem<TestModeIntStepperItem>("SimulateWinCount");
-            wins.SetLabel("Wins To Simulate")
+            wins.SetLabel("模拟胜场数")
                 .SetRange(1, MaxSimulatedWins)
                 .SetValue(1)
                 .SetNotifyOnStepButtonOrInputEnd(true);
 
             TestModeButtonItem simulateWins = page.AddItem<TestModeButtonItem>("SimulateWins")
-                .SetLabel("Win Streak Progress")
-                .SetButtonText("Simulate +1 Win")
+                .SetLabel("连胜进度")
+                .SetButtonText("模拟+1胜")
                 .OnClick(() => SimulateWins(wins.Value, context));
             wins.OnValueChanged(value => simulateWins.SetButtonText($"Simulate +{value} Wins"));
 
             page.AddItem<TestModeButtonItem>("SimulateLoss")
-                .SetLabel("Win Streak Reset")
-                .SetButtonText("Simulate Loss")
+                .SetLabel("连胜重置")
+                .SetButtonText("模拟失败")
                 .OnClick(() => SimulateLoss(context));
 
             page.AddItem<TestModeButtonItem>("ResetWinStreakData")
-                .SetLabel("Win Streak Data")
-                .SetButtonText("Reset Win Streak Data")
+                .SetLabel("连胜数据")
+                .SetButtonText("重置连胜数据")
                 .OnClick(() => ResetData(context));
         }
 

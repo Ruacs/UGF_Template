@@ -1,11 +1,9 @@
-﻿using GF_Mahjong.RedDot;
 using GameEntry = Lokas.GameEntry;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityGameFramework.Runtime.RedDot;
 
-namespace GF_Mahjong.UI
+namespace Lokas
 {
     public class RedDotCountBinder : MonoBehaviour
     {
@@ -38,6 +36,15 @@ namespace GF_Mahjong.UI
                 m_TMPText = GetComponent<TextMeshProUGUI>();
         }
 
+        private RedDotComponent m_Source;
+
+        private void Update()
+        {
+            if (m_Source == GameEntry.RedDot) return;
+            Subscribe();
+            Refresh();
+        }
+
         private void OnEnable()
         {
             Subscribe();
@@ -63,24 +70,22 @@ namespace GF_Mahjong.UI
 
         private void Subscribe()
         {
-            if (GameEntry.RedDot == null)
-                return;
-
-            GameEntry.RedDot.Changed -= OnRedDotChanged;
-            GameEntry.RedDot.Changed += OnRedDotChanged;
+            Unsubscribe();
+            if (!isActiveAndEnabled) return;
+            m_Source = GameEntry.RedDot;
+            if (m_Source != null) m_Source.Changed += OnRedDotChanged;
         }
 
         private void Unsubscribe()
         {
-            if (GameEntry.RedDot == null)
-                return;
-
-            GameEntry.RedDot.Changed -= OnRedDotChanged;
+            if (m_Source != null) m_Source.Changed -= OnRedDotChanged;
+            m_Source = null;
         }
 
         private void OnRedDotChanged(RedDotChange change)
         {
-            if (change.Path == m_Path)
+            string path = m_Path;
+            if (!string.IsNullOrWhiteSpace(path) && change.Path == RedDotTree.NormalizePath(path))
                 Refresh();
         }
 

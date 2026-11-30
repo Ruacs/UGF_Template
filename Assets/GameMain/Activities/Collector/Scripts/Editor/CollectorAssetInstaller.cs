@@ -15,21 +15,20 @@ namespace Lokas.Activities.Collector.Editor
     public static class CollectorAssetInstaller
     {
         private const string RootPath = "Assets/GameMain/Activities/Collector";
-        private const string ConfigPath = RootPath + "/ScriptableObjects/Config/HexaCollector202609.asset";
+        private const string ConfigPath = RootPath + "/ScriptableObjects/Config/CollectionDefault.asset";
         private const string DefinitionPath = RootPath + "/ScriptableObjects/Registry/CollectorActivityDefinition.asset";
-        private const string RewardDefinitionsPath = RootPath + "/ScriptableObjects/Rewards/Definitions";
-        private const string RewardBundlesPath = RootPath + "/ScriptableObjects/Rewards/HexaCollector202609";
+        private const string RewardBundlesPath = RootPath + "/ScriptableObjects/Rewards/CollectionDefault";
         private const string CatalogPath = "Assets/GameMain/ScriptableObjects/ActivitySystem/ActivityModuleCatalog.asset";
         private const string UiPath = RootPath + "/UI";
         private const string UiFormTextPath = "Assets/GameMain/DataTables/UIForm.txt";
         private const int MainUiFormId = UIFormIdRanges.CollectorMain;
 
-        private const string SharedMoneyDefinitionPath = "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Rewards/Definitions/currency_money.asset";
-        private const string SharedExtraMoveDefinitionPath = "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Rewards/Definitions/game_extra_move.asset";
-        private const string SharedDrillDefinitionPath = "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Rewards/Definitions/game_drill.asset";
-        private const string SharedUnlimitedLifeDefinitionPath = "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Rewards/Definitions/effect_unlimited_life.asset";
-        private const string SharedHammerDefinitionPath = "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Rewards/Definitions/game_hammer.asset";
-        private const string SharedBombDefinitionPath = "Assets/GameMain/Activities/SeasonPass/ScriptableObjects/Rewards/Definitions/game_bomb.asset";
+        private const string SharedMoneyDefinitionPath = "Assets/GameMain/ScriptableObjects/Reward/Definitions/Common_Coins.asset";
+        private const string SharedExtraMoveDefinitionPath = "Assets/GameMain/ScriptableObjects/Reward/Definitions/HexaAway_ExtraMove.asset";
+        private const string SharedDrillDefinitionPath = "Assets/GameMain/ScriptableObjects/Reward/Definitions/HexaAway_Drill.asset";
+        private const string SharedUnlimitedLifeDefinitionPath = "Assets/GameMain/ScriptableObjects/Reward/Definitions/Common_Power.asset";
+        private const string SharedHammerDefinitionPath = "Assets/GameMain/ScriptableObjects/Reward/Definitions/HexaAway_Hammer.asset";
+        private const string SharedBombDefinitionPath = "Assets/GameMain/ScriptableObjects/Reward/Definitions/HexaAway_TNT.asset";
         private const string CommonChestStylePath = "Assets/GameMain/ScriptableObjects/Reward/Chests/Chest_Common.asset";
 
         [MenuItem("Tools/Activity/Collector/Install UI Route")]
@@ -37,35 +36,15 @@ namespace Lokas.Activities.Collector.Editor
         {
             EnsureFolder(RootPath + "/ScriptableObjects/Config");
             EnsureFolder(RootPath + "/ScriptableObjects/Registry");
-            EnsureFolder(RewardDefinitionsPath);
             EnsureFolder(RewardBundlesPath);
             int nextConfigId = GetNextConfigId();
 
-            RewardDefinitionSO money = LoadOrCreateRewardDefinition(
-                RewardDefinitionsPath + "/currency_money.asset", "common", "currency.money", "金币",
-                RewardResourceKind.Currency, LoadSourceIcon(SharedMoneyDefinitionPath, RewardGrantMode.AddQuantity),
-                null, ref nextConfigId);
-            RewardDefinitionSO extraMove = LoadOrCreateRewardDefinition(
-                RewardDefinitionsPath + "/game_extra_move.asset", "Game", "game.extra_move", "额外步数",
-                RewardResourceKind.Item, LoadSourceIcon(SharedExtraMoveDefinitionPath, RewardGrantMode.AddQuantity),
-                "effect.unlimited_game.extra_move", ref nextConfigId);
-            RewardDefinitionSO unlimitedLife = LoadOrCreateRewardDefinition(
-                RewardDefinitionsPath + "/effect_unlimited_life.asset", "Game", "life", "生命",
-                RewardResourceKind.Life, LoadSourceIcon(SharedUnlimitedLifeDefinitionPath, RewardGrantMode.UnlimitedUse),
-                "effect.unlimited_life", ref nextConfigId);
-            RewardDefinitionSO drill = LoadOrCreateRewardDefinition(
-                RewardDefinitionsPath + "/game_drill.asset", "Game", "game.drill", "钻头",
-                RewardResourceKind.Item, LoadSourceIcon(SharedDrillDefinitionPath, RewardGrantMode.AddQuantity),
-                "effect.unlimited_game.drill", ref nextConfigId);
-            RewardDefinitionSO hammer = LoadOrCreateRewardDefinition(
-                RewardDefinitionsPath + "/game_hammer.asset", "Game", "game.hammer", "锤子",
-                RewardResourceKind.Item, LoadSourceIcon(SharedHammerDefinitionPath, RewardGrantMode.AddQuantity),
-                "effect.unlimited_game.hammer", ref nextConfigId);
-            RewardDefinitionSO bomb = LoadOrCreateRewardDefinition(
-                RewardDefinitionsPath + "/game_bomb.asset", "Game", "game.bomb", "炸弹",
-                RewardResourceKind.Item, LoadSourceIcon(SharedBombDefinitionPath, RewardGrantMode.AddQuantity),
-                "effect.unlimited_game.bomb", ref nextConfigId);
-
+            RewardDefinitionSO money = RequiredReward(SharedMoneyDefinitionPath);
+            RewardDefinitionSO extraMove = RequiredReward(SharedExtraMoveDefinitionPath);
+            RewardDefinitionSO unlimitedLife = RequiredReward(SharedUnlimitedLifeDefinitionPath);
+            RewardDefinitionSO drill = RequiredReward(SharedDrillDefinitionPath);
+            RewardDefinitionSO hammer = RequiredReward(SharedHammerDefinitionPath);
+            RewardDefinitionSO bomb = RequiredReward(SharedBombDefinitionPath);
             RewardChestStyleSO chestStyle = AssetDatabase.LoadAssetAtPath<RewardChestStyleSO>(CommonChestStylePath);
             if (chestStyle == null)
                 Debug.LogWarning($"[Collector] Common chest style is missing: {CommonChestStylePath}");
@@ -121,14 +100,13 @@ namespace Lokas.Activities.Collector.Editor
             {
                 config.SetInstallationData(
                     "hexa_collector_202609",
-                    "HEXA COLLECTOR",
+                    "Collection Event",
                     "COLLECTOR",
                     1788393600,
                     1790812800,
                     unlockLevel: 1,
                     editorAlwaysUnlocked: true,
                     targetCount: 50,
-                    collectionPerWin: 1,
                     collectibleIcon: null,
                     tasks: new[]
                     {
@@ -152,11 +130,13 @@ namespace Lokas.Activities.Collector.Editor
                         Task(18, 800, rewards[17]),
                         Task(19, 800, rewards[18])
                     });
+                EditorUtility.SetDirty(config);
             }
-
-            // 让旧版本配置资产也显式序列化新增的每局收集数量字段，同时保留设计师已经调整的值。
-            config.SetCollectionPerWin(config.CollectionPerWin);
-            EditorUtility.SetDirty(config);
+            if (string.IsNullOrWhiteSpace(config.HomeWidgetAssetName))
+            {
+                config.SetHomeWidgetAssetName(UiPath + "/CollectorHomeWidget.prefab");
+                EditorUtility.SetDirty(config);
+            }
 
             var pages = new[]
             {
@@ -164,11 +144,21 @@ namespace Lokas.Activities.Collector.Editor
                     CollectorPageKeys.Main,
                     MainUiFormId,
                     "CollectorMainPanel",
-                    UiPath + "/CollectorMainPanel.prefab")
+                    UiPath + "/CollectorMainPanel.prefab"),
+                new ActivityPageDefinition(
+                    CollectorPageKeys.Rules,
+                    UIFormIdRanges.CollectorRules,
+                    "CollectorRulesPanel",
+                    UiPath + "/CollectorRulesPanel.prefab"),
+                new ActivityPageDefinition(
+                    CollectorPageKeys.Start,
+                    UIFormIdRanges.CollectorStartPage,
+                    "CollectorStartPanel",
+                    UiPath + "/CollectorStartPanel.prefab")
             };
 
             CollectorActivityDefinition definition = LoadOrCreate<CollectorActivityDefinition>(DefinitionPath, out _);
-            definition.SetInstallationData(config, new[] { GameMode.Game.ToString() }, pages);
+            definition.SetInstallationData(config, new[] { GameMode.HexaAway.ToString() }, pages);
             EditorUtility.SetDirty(definition);
 
             ActivityModuleCatalogConfig catalog = LoadOrCreate<ActivityModuleCatalogConfig>(CatalogPath);
@@ -180,6 +170,8 @@ namespace Lokas.Activities.Collector.Editor
             EditorUtility.SetDirty(catalog);
 
             EnsureUiFormRow(MainUiFormId, "Collector主页面", "CollectorMainPanel", "Default");
+            EnsureUiFormRow(UIFormIdRanges.CollectorRules, "Collector规则页面", "CollectorRulesPanel", "Dialog");
+            EnsureUiFormRow(UIFormIdRanges.CollectorStartPage, "Collector开始页面", "CollectorStartPanel", "Dialog");
             UIFormPanelGeneratorWindow.SynchronizeRegistrationFiles();
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -202,19 +194,6 @@ namespace Lokas.Activities.Collector.Editor
             asset = ScriptableObject.CreateInstance<T>();
             AssetDatabase.CreateAsset(asset, assetPath);
             return asset;
-        }
-
-        private static RewardDefinitionSO LoadOrCreateRewardDefinition(string path, string scope, string resourceKey,
-            string label, RewardResourceKind kind, Sprite icon, string unlimitedUseKey, ref int nextConfigId)
-        {
-            RewardDefinitionSO definition = LoadOrCreate<RewardDefinitionSO>(path, out bool created);
-            EnsureConfigId(definition, ref nextConfigId);
-            if (created)
-            {
-                definition.Configure(scope, resourceKey, label, icon, kind, unlimitedUseKey);
-                EditorUtility.SetDirty(definition);
-            }
-            return definition;
         }
 
         private static CollectorRewardDefinition Bundle(string fileName, RewardChestStyleSO chestStyle,
@@ -256,17 +235,12 @@ namespace Lokas.Activities.Collector.Editor
             return new CollectorTaskDefinition(tier, requiredCount, reward);
         }
 
-        private static Sprite LoadSourceIcon(string path, RewardGrantMode grantMode)
+        private static RewardDefinitionSO RequiredReward(string path)
         {
-            RewardDefinitionSO source = AssetDatabase.LoadAssetAtPath<RewardDefinitionSO>(path);
-            if (source == null)
-            {
-                Debug.LogWarning($"[Collector] Shared reward definition is missing: {path}");
-                return null;
-            }
-            return source.GetIcon(grantMode);
+            var definition = AssetDatabase.LoadAssetAtPath<RewardDefinitionSO>(path);
+            if (definition == null) throw new InvalidOperationException($"Missing game reward definition: {path}");
+            return definition;
         }
-
         private static void EnsureFolder(string folderPath)
         {
             if (AssetDatabase.IsValidFolder(folderPath)) return;

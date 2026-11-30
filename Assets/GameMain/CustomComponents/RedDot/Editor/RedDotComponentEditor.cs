@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using GF_Mahjong.RedDot;
 using UnityEditor;
 using UnityEngine;
-using UnityGameFramework.Runtime.RedDot;
 
+namespace Lokas.Editor
+{
 [CustomEditor(typeof(RedDotComponent))]
-public sealed class RedDotComponentEditor : Editor
+public sealed class RedDotComponentEditor : UnityEditor.Editor
 {
     private string m_SearchText = string.Empty;
     private bool m_OnlyActive;
@@ -114,4 +114,6 @@ public sealed class RedDotComponentEditor : Editor
 
         return depth;
     }
+}
+
 }

@@ -1,22 +1,12 @@
-using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Lokas.Activities.WinStreak.UI
 {
     /// <summary>连胜规则说明弹窗；图文内容由 Prefab 素材维护。</summary>
-    public sealed class WinStreakDetailUIPanel : UGuiForm
+    public sealed class WinStreakDetailUIPanel : RulesUIPanel
     {
-        [SerializeField] private Button m_CloseButton;
-        [SerializeField] private Button m_ContinueButton;
         private WinStreakActivityModule m_Module;
-
-        protected override void OnInit(object userData)
-        {
-            base.OnInit(userData);
-            if (m_CloseButton != null) m_CloseButton.AddSafeClick(() => Close());
-            if (m_ContinueButton != null) m_ContinueButton.AddSafeClick(OnContinue);
-        }
 
         protected override void OnOpen(object userData)
         {
@@ -33,17 +23,16 @@ namespace Lokas.Activities.WinStreak.UI
             module?.NotifyRulesPageClosed();
         }
 
-        private void OnContinue()
+        protected override void OnClickContinue()
         {
-            if (m_Module != null) m_Module.OpenMainAsync().Forget(Debug.LogException);
+            // The main page owns the reward tour and resumes after this page finishes closing.
             Close();
         }
 
 #if UNITY_EDITOR
         public void BindSerializedReferences(Button closeButton, Button continueButton)
         {
-            m_CloseButton = closeButton;
-            m_ContinueButton = continueButton;
+            BindRuleButtons(closeButton, continueButton);
         }
 #endif
     }

@@ -75,5 +75,120 @@
     <String Key="GameOver.Title2" Value="所向披靡" />
     <String Key="GameOver.Title3" Value="太棒了" />
     <String Key="GameOver.Title4" Value="完美酷" />
+    <String Key="Power.Full" Value="体力已满" />
+    <String Key="Shop.Starterpack" Value="新手礼包" />
+    <String Key="Shop.OFF" Value="折扣" />
+    <String Key="Shop.SpecialOffer" Value="特别优惠" />
+    <String Key="Shop.HOT" Value="热门" />
+    <String Key="Shop.NoAdsPack" Value="去广告包" />
+    <String Key="Shop.NoAds" Value="去除广告" />
+    <String Key="Shop.WatchAD" Value="观看广告" />
+    <String Key="Shop.DailyfreeCoin" Value="每日免费金币" />
+    <String Key="Shop.RemoveAd" Value="去广告" />
+    <String Key="Shop.RemoveAd.Desc" Value="永久移除&lt;br&gt;所有强制广告" />
+    <String Key="Shop.Coins" Value="金币" />
+    <String Key="Shop.BeginnerPack" Value="新手礼包" />
+    <String Key="Shop.LimitOnce" Value="限购一次" />
+    <String Key="Shop.Buy" Value="购买" />
+    <String Key="Shop.PurchaseSuccess" Value="购买成功" />
+    <String Key="Shop.ClaimSuccess" Value="领取成功" />
+    <String Key="Shop.PurchaseFailed" Value="购买失败" />
+    <String Key="Shop.Bonus" Value="&lt;color=#fe8f88&gt;额外赠送&lt;/color&gt; {0}%" />
+    <String Key="Shop.MostPopular" Value="热门" />
+    <String Key="Shop.BestValue" Value="超值" />
+    <String Key="Shop.Discount" Value="{0}%&lt;br&gt;&lt;color=#fe8f88&gt;减免&lt;/color&gt;" />
+    <String Key="Shop.IntermediatePack" Value="中级礼包" />
+    <String Key="Shop.SuperiorPack" Value="高级礼包" />
+    <String Key="SeasonPass.Rules.Title" Value="宝藏通行证" />
+    <String Key="SeasonPass.Rules.Heading" Value="赛季通行证" />
+    <String Key="SeasonPass.Rules.Step1" Value="不掉落，顺利通关" />
+    <String Key="SeasonPass.Rules.Step2" Value="收集活动道具！" />
+    <String Key="SeasonPass.Rules.ClaimRewards" Value="领取奖励！" />
+    <String Key="SeasonPass.Rules.Step3" Value="激活黄金通行证&lt;br&gt;领取&lt;color=#fff900&gt;更多奖励&lt;/color&gt;！" />
+    <String Key="Race.Rules.Title" Value="竞赛" />
+    <String Key="Race.Rules.Step1" Value="通关即可沿赛道前进！" />
+    <String Key="Race.Rules.Step2" Value="抢在对手之前到达终点。" />
+    <String Key="Race.Rules.Step3" Value="名次越高，奖励越丰厚！" />
+    <String Key="Collector.Rules.Title" Value="收集活动" />
+    <String Key="Collector.Rules.Step1" Value="通关即可收集活动代币！" />
+    <String Key="Collector.Rules.Step2" Value="填满进度条即可解锁奖励。" />
+    <String Key="Collector.Rules.Step3" Value="领取奖励，继续收集，迈向下一个里程碑！" />
+    <String Key="WinStreak.Rules.Title" Value="连胜挑战" />
+    <String Key="WinStreak.Rules.Step1" Value="连续通关，不要失败！" />
+    <String Key="WinStreak.Rules.Step2" Value="保持连胜，达到奖励里程碑。" />
+    <String Key="WinStreak.Rules.Step3" Value="领取你的奖励！关卡失败会中断连胜。" />
+    <String Key="GridSearch.Rules.Title" Value="格子探索" />
+    <String Key="GridSearch.Board.Hint" Value="开启格子、找齐目标，即可领取宝箱！" />
+    <String Key="GridSearch.Board.End" Value="活动已结束" />
+    <String Key="GridSearch.Rules.Step1" Value="通关即可获得工具！" />
+    <String Key="GridSearch.Rules.Step2" Value="使用工具开启格子，找出目标。" />
+    <String Key="GridSearch.Rules.Step3" Value="找齐目标即可领取奖励，并解锁下一块棋盘！" />
+    <String Key="GridSearch.Tool.Empty" Value="工具不足！" />
+    <String Key="StageChallenge.Rules.Title" Value="闯关挑战" />
+    <String Key="StageChallenge.Rules.Step1" Value="与 100 名玩家同场挑战！" />
+    <String Key="StageChallenge.Rules.Step2" Value="连续过关，不要失败！失败会退回上一关。" />
+    <String Key="StageChallenge.Rules.Step3" Value="与其他获胜者平分 10000 金币！" />
+    <String Key="Race.Result.Finish" Value="到达终点！" />
+    <String Key="Challenge.Title" Value="闯关挑战" />
+    <String Key="Challenge.Reward" Value="奖励" />
+    <String Key="Challenge.Levels" Value="关卡" />
+    <String Key="Challenge.Players" Value="玩家" />
+    <String Key="Challenge.FindingPlayers" Value="正在寻找与你等级相近的玩家" />
+    <String Key="Challenge.Congrats" Value="恭喜！" />
+    <String Key="Challenge.YourShare" Value="你的份额：" />
+    <String Key="Challenge.Winners" Value="你将与其他获胜者&lt;br&gt;平分大奖！" />
+    <String Key="Challenge.StartDescription" Value="闯关挑战开始了！&lt;br&gt;连续通过 {0} 关且不失败，即可赢得大奖！" />
+    <String Key="Challenge.Start" Value="开始" />
+    <String Key="Challenge.EndDescription" Value="闯关挑战已结束！&lt;br&gt;敬请期待下次活动" />
+    <String Key="Challenge.Continue" Value="继续" />
+    <String Key="Challenge.IntervalDescription" Value="本轮闯关挑战已结束&lt;br&gt;距离下一轮开始还有：" />
+    <String Key="Challenge.PlayAgain" Value="再玩一次" />
+    <String Key="Challenge.Rules.BeatLevels" Value="连续过关，不要失败！" />
+    <String Key="Challenge.PrizePool" Value="奖池：" />
+    <String Key="Shop.WelcomePack" Value="欢迎礼包" />
+    <String Key="Shop.PackUnavailable" Value="礼包暂未开放" />
+    <String Key="Shop.FeatureUnavailable" Value="功能未开放" />
+    <String Key="WinStreak.End.Message" Value="连胜挑战已结束！&#10;敬请期待下次活动！" />
+    <String Key="WinStreak.End.Close" Value="关闭" />
+    <String Key="Race.Start.Description" Value="抢先通关，赢取大奖！" />
+    <String Key="WinStreak.Start.Description" Value="连胜挑战开始了！&lt;br&gt;一次通关，&lt;color=#ffef00&gt;赢取丰厚奖励！&lt;/color&gt;" />
+    <String Key="Challenge.StageLevel" Value="第 {0} 关" />
+    <String Key="Challenge.LevelsRemaining" Value="再完成 {0} 关即可到达终点！" />
+    <String Key="Challenge.StageStart" Value="起点" />
+    <String Key="Challenge.RoundFailed" Value="本轮失败&lt;br&gt;{0} 分钟后开启下一轮" />
+    <String Key="SeasonPass.GoldPass" Value="黄金通行证" />
+    <String Key="SeasonPass.Activate" Value="激活" />
+    <String Key="SeasonPass.BonusBank.Title" Value="奖励金库" />
+    <String Key="SeasonPass.BonusBank.Description" Value="每收集 30 个活动道具，奖励金库存入 1000 金币。&lt;br&gt;激活黄金通行证，即可在活动结束时领取金币。" />
+    <String Key="SeasonPass.Popup.Title" Value="Hexa 通行证" />
+    <String Key="SeasonPass.Start.Message" Value="在限时内通关，&lt;br&gt;收集活动道具，&lt;br&gt;赢取特别奖励！" />
+    <String Key="SeasonPass.End.Message" Value="活动已结束！&lt;br&gt;敬请期待下次活动！" />
+    <String Key="SeasonPass.Purchase.Title" Value="终极黄金通行证" />
+    <String Key="SeasonPass.Purchase.Description" Value="活动结束前，&lt;br&gt;可获得额外奖励！" />
+    <String Key="GridSearch.Step" Value="第 {0} 阶段" />
+    <String Key="GridSearch.Completed.Title" Value="完成！" />
+    <String Key="GridSearch.Completed.Description" Value="所有阶段已完成！" />
+    <String Key="Activity.Ended" Value="已结束" />
+    <String Key="Activity.Time.DaysHours" Value="{0}天 {1:00}时" />
+    <String Key="Activity.Time.DaysClock" Value="{0}天 {1:00}时 {2:00}分 {3:00}秒" />
+    <String Key="Race.Result.Rank" Value="第 {0} 名" />
+    <String Key="WinStreak.NextCheckpoint" Value="下个目标 {0}" />
+    <String Key="Race.GoalDescription" Value="抢先通过 {0} 关！" />
+    <String Key="Activity.Entry.SeasonPass" Value="赛季通行证" />
+    <String Key="Activity.Entry.Race" Value="竞赛" />
+    <String Key="Activity.Entry.Collector" Value="收集活动" />
+    <String Key="Activity.Entry.WinStreak" Value="连胜挑战" />
+    <String Key="Activity.Entry.GridSearch" Value="格子探索" />
+    <String Key="Activity.Time.HoursMinutes" Value="{0}时 {1}分" />
+    <String Key="Activity.RewardClaimed" Value="奖励已领取" />
+    <String Key="Activity.Unavailable" Value="活动暂未开放" />
+    <String Key="Race.Result.Encouragement" Value="再接再厉，前3名才能获得丰富奖励" />
+    <String Key="Shop.Entry.NoAds" Value="去广告" />
+    <String Key="Shop.Entry.Starter" Value="新手礼包" />
+    <String Key="Shop.Entry.Welcome" Value="欢迎礼包" />
+    <String Key="Tips.VideoRewardFailed" Value="视频奖励失败！" />
+    <String Key="AddPower.GetNum" Value="+{0} 获取" />
+    <String Key="SeasonPass.Title" Value="赛季通行证" />
+    <String Key="Activity.Entry.Mining" Value="寻宝" />
   </Dictionary>
 </Dictionaries>

@@ -1,4 +1,4 @@
-using Ads;
+﻿using Ads;
 using DG.Tweening;
 using GameFramework;
 using System;
@@ -8,12 +8,13 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityGameFramework.Runtime;
 using Lokas.Activities.Collector;
+using Lokas.Activities.Race;
 using Lokas.Activities.Collector.UI;
 
 using Cysharp.Threading.Tasks;
 namespace Lokas
 {
-    public class MainUIPanel : UGuiForm
+    public partial class MainUIPanel : UGuiForm
     {
         [SerializeField] private RectTransform m_SettingRect;
         [SerializeField] private Button m_ProfileBtn;
@@ -33,6 +34,47 @@ namespace Lokas
         [SerializeField] private TMP_Text m_shopLockTips;
 
         [SerializeField] private RectTransform m_LevelRect;
+        internal RectTransform RewardStartTarget => m_LevelRect;
+        internal RectTransform HomeRewardTarget => m_LevelRect;
+        public PowerCurrency PowerCurrency => GetComponentInChildren<PowerCurrency>();
+        internal GoldCurrency GoldCurrency => GetComponentInChildren<GoldCurrency>();
+        private Tween m_RewardLandingTween;
+        private GiftPackEntry[] m_GiftPackEntries;
+        private float m_GiftPackRefresh;
+
+        internal void PlayGoldRollFrom(int fromValue, float duration) =>
+            GoldCurrency?.PlayRollFrom(fromValue, duration);
+
+        internal async UniTask PresentRaceStartRewardAsync(RaceActivityModule module, IDisposable displayHold)
+        {
+            var token = m_ActivityPopupLifetime?.Token ?? this.GetCancellationTokenOnDestroy();
+            try
+            {
+                using (displayHold)
+                {
+                    var power = PowerCurrency;
+                    if (power != null) await UIExtension.PlayPowerFlyToAsync(this, power.rt_icon, token, power.Icon);
+                }
+                if (Available && module.IsOpen) await module.OpenMainAsync(token);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        }
+
+        public void OpenShopFromHome()
+        {
+            if (GameEntry.Shop?.EnableShop != true) { ShopUIPanel.ShowDisabledToast(); return; }
+            if (GameEntry.Shop.IsAvailable && !GameEntry.UI.HasUIForm(UIFormId.ShopUIPanel))
+                GameEntry.UI.OpenUIForm(UIFormId.ShopUIPanel, m_ProcedureMenu);
+        }
+
+        internal void TryBounceStartButton(ClaimRewardsUIPanel claim)
+        {
+            if (claim == null || m_LevelRect == null || !m_LevelRect.gameObject.activeInHierarchy) return;
+            m_RewardLandingTween?.Kill();
+            Vector3 scale = m_LevelRect.localScale;
+            m_RewardLandingTween = m_LevelRect.DOPunchScale(scale * .1f, .28f, 2, .35f).SetUpdate(true)
+                .OnKill(() => { if (m_LevelRect != null) m_LevelRect.localScale = scale; });
+        }
         [SerializeField] private ButtonStateController m_StartStateBtn;
         [SerializeField] private TMP_Text m_LevelTMP;
 
@@ -83,7 +125,10 @@ namespace Lokas
             SetUIInteractable();
             m_ActivityEntryLauncher?.Bind();
             BindCollectorModule();
+            m_GiftPackEntries = GetComponentsInChildren<GiftPackEntry>(true);
+            RefreshGiftPackVisibility();
             TryOpenRankReward();
+            StartActivityPopups();
             AdsAnalytics.EventWithName("首页_打开");
             AdsManager.ShowBanner(AdsServerConfig.PrimaryGameMode);
         }
@@ -95,11 +140,29 @@ namespace Lokas
             SetStartBtnState();
             SetUIInteractable();
             BindCollectorModule();
+            RefreshGiftPackVisibility();
             base.OnReveal();
+        }
+
+        protected override void OnUpdate(float elapseSeconds, float realElapseSeconds)
+        {
+            base.OnUpdate(elapseSeconds, realElapseSeconds);
+            m_GiftPackRefresh += realElapseSeconds;
+            if (m_GiftPackRefresh < 1f) return;
+            m_GiftPackRefresh = 0;
+            RefreshGiftPackVisibility();
+        }
+
+        private void RefreshGiftPackVisibility()
+        {
+            if (m_GiftPackEntries == null) return;
+            foreach (var entry in m_GiftPackEntries) entry.RefreshVisibility();
         }
 
         protected override void OnClose(bool isShutdown, object userData)
         {
+            StopActivityPopups();
+            m_RewardLandingTween?.Kill();
             m_ActivityEntryLauncher?.Unbind();
             UnbindCollectorModule();
             base.OnClose(isShutdown, userData);

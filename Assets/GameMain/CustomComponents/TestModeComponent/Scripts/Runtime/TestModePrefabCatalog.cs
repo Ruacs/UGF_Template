@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
 using UnityEngine;
 
@@ -12,9 +13,15 @@ namespace Lokas
         [SerializeField] private TestModeDropdownItem m_DropdownItemPrefab;
         [SerializeField] private TestModeSliderItem m_SliderItemPrefab;
         [SerializeField] private TestModeInfoItem m_InfoItemPrefab;
+        [SerializeField] private TestModeInputItem m_InputItemPrefab;
 
         public T GetItemPrefab<T>() where T : TestModeItemBase
         {
+            if (typeof(T) == typeof(TestModeInputItem))
+            {
+                return m_InputItemPrefab as T;
+            }
+
             if (typeof(T) == typeof(TestModeButtonItem))
             {
                 return m_ButtonItemPrefab as T;
@@ -49,3 +56,4 @@ namespace Lokas
         }
     }
 }
+#endif

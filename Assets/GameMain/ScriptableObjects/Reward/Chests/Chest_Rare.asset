@@ -10,9 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1d2ae078ed6254498d4e78c387f5f52, type: 3}
-  m_Name: Chest_Rare
+  m_Name: Chest_Rank_2
   m_EditorClassIdentifier: 
   id: 10007
-  displayName: "\u7A00\u6709"
-  sprite: {fileID: -458714841, guid: 6dbefb4c79f123e48834efdcf6670207, type: 3}
+  displayName: "\u7B2C2\u540D"
+  sprite: {fileID: 334909231, guid: 340c13d2da55d49a291ad7c91690ad14, type: 3}
   m_Tier: 1
+  m_OpenedSprite: {fileID: 490687108, guid: 340c13d2da55d49a291ad7c91690ad14, type: 3}
+  m_PresentationKey: RankGiftBox
+  m_PresentationVariant: 1

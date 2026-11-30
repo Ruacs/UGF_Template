@@ -11,6 +11,7 @@ namespace Ads
         private static SubGameServerConfigRegistry s_Games = new();
         private static readonly IServerConfigSource s_Source = new YzServerConfigSource();
         public static CommonAdsServerConfig Common { get; private set; } = new();
+        public static event System.Action Changed;
 
         // 主玩法来自 GameManager 的明确配置；不根据当前进入的副玩法或安装顺序推断。
         public static GameMode PrimaryGameMode =>
@@ -29,11 +30,15 @@ namespace Ads
             return TryGet(PrimaryGameMode, out var config) && config.TryGetCurrentLevel(out level);
         }
 
+        internal static bool IsPrimaryStageUnlocked(int unlockLevel) =>
+            unlockLevel <= 0 || GameEntry.SubGames?.Get(PrimaryGameMode)?.DisplayLevel >= unlockLevel;
+
         public static void Load()
         {
             if (s_Games.IsLoaded) return;
             Common.Load(s_Source);
             s_Games.Load(s_Source);
+            Changed?.Invoke();
         }
 
         // SDK 初始化回调允许刷新预加载阶段的缺省值；不再被先前的 Load() 吞掉。
@@ -41,6 +46,7 @@ namespace Ads
         {
             Common.Load(s_Source);
             s_Games.Load(s_Source, force: true);
+            Changed?.Invoke();
             Log.Info("Common and registered subgame server configs loaded.");
         }
 
@@ -49,6 +55,7 @@ namespace Ads
         {
             s_Games = new SubGameServerConfigRegistry();
             Common = new CommonAdsServerConfig();
+            Changed = null;
         }
     }
 }

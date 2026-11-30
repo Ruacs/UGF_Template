@@ -11,6 +11,8 @@ public class RewardDataSO : IdOnlyConfigSO
 
     public IReadOnlyList<RewardEntry> Entries => m_Entries;
     public RewardChestStyleSO ChestStyle => m_ChestStyle;
+    public Sprite DisplayIcon => m_ChestStyle != null ? m_ChestStyle.ClosedSprite
+        : m_Entries != null && m_Entries.Count == 1 ? m_Entries[0]?.DisplayIcon : null;
 
     public void ValidateEntries()
     {

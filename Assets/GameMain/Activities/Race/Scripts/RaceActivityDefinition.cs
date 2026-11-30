@@ -13,7 +13,10 @@ namespace Lokas.Activities.Race
         public override IActivityModule CreateModule()
         {
             if (m_Config == null) throw new InvalidOperationException("Race definition has no configuration asset.");
-            return new RaceActivityModule(m_Config, GameIds);
+            return new RaceActivityModule(m_Config, GameIds)
+            {
+                ServerUnlockLevel = () => Ads.AdsServerConfig.Common.RaceUnlockLevel
+            };
         }
 
 #if UNITY_EDITOR

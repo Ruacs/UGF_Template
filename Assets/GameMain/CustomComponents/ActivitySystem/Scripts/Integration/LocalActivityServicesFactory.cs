@@ -39,7 +39,8 @@ namespace Lokas
         {
             var storage = new ActivityStorage(m_Storage, scope.ProfileId, scope.ModuleId);
             return new ActivityServices(m_Clock, storage, m_Facts,
-                m_Rewards == null ? new GameFrameworkActivityRewardGateway(storage, m_RewardReceiver?.Invoke(scope)) : m_Rewards(scope),
+                m_Rewards == null ? new GameFrameworkActivityRewardGateway(storage, m_RewardReceiver?.Invoke(scope),
+                    scope.ProfileId.Length + ":" + scope.ProfileId + ":" + scope.ModuleId.Length + ":" + scope.ModuleId) : m_Rewards(scope),
                 m_UI == null ? new GameFrameworkActivityUI(scope) : m_UI(scope));
         }
     }

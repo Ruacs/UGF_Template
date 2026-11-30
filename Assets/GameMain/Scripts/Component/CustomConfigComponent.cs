@@ -23,6 +23,14 @@ namespace Lokas
         public RewardDataBaseSO RewardConfig => m_RewardConfig;
 
 
+        [Tooltip("奖励目录的公共 SO 逻辑资源名，通过预加载读取，场景不直接引用奖励资产。")]
+        [SerializeField] private string m_RewardCatalogAssetName = RewardCatalogSO.DefaultAssetName;
+        public string RewardCatalogAssetName => m_RewardCatalogAssetName;
+        public RewardCatalogSO RewardCatalog { get; private set; }
+        public void SetRewardCatalog(RewardCatalogSO catalog) { catalog.ValidateDefinitions(); RewardCatalog = catalog; }
+
+
+
         public void SetRewardConfig(RewardDataBaseSO rewardDataBaseSO)
         {
             m_RewardConfig = rewardDataBaseSO;

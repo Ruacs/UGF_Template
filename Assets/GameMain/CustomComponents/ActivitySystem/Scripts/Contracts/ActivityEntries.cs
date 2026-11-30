@@ -24,6 +24,9 @@ namespace Lokas
         public int BadgeCount { get; }
         public int Order { get; }
         public DateTimeOffset? CountdownEndUtc { get; }
+        internal int? LockedUntilLevel { get; set; }
+        internal int? HomeBadgeValue { get; set; }
+        internal (int Tier, float Fill)? HomeProgress { get; set; }
 
         public ActivityEntryInfo(string entryId, string titleKey, string iconKey = null, string instanceId = null,
             bool visible = true, bool interactable = true, string unavailableReasonKey = null,

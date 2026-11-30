@@ -1,0 +1,1359 @@
+fileFormatVersion: 2
+guid: ed7eaa7f7b71f2749a2db58b1e4d836e
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: bg_reward_detail
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 1047
+        width: 132
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 62, y: 84, z: 62, w: 63}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a19c0a241a077fd49b1088d88ac14b21
+      internalID: 1505719870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_arrow_rank_tip_1
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 1204
+        width: 110
+        height: 108
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 512b388725fb36e4a8718ccf622e56e5
+      internalID: 832738735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_arrow_rank_tip_2
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 1128
+        width: 108
+        height: 110
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2c8181335768b241ac10b23ed719d82
+      internalID: 756136771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_avatar_bg
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 1550
+        width: 92
+        height: 154
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 42, y: 72, z: 42, w: 74}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b313eeac488c8b544862113ddf605323
+      internalID: 985005570
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_bg_language_item
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1240
+        width: 360
+        height: 153
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 167, y: 0, z: 167, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4cee0ee6bb6e2c49a31ca44684c7d33
+      internalID: -781869239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_bg_popup
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 569
+        width: 154
+        height: 192
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 73, y: 0, z: 73, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 197e8aae41f5a88438ce083d0079640b
+      internalID: -1094977090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_bg_prop_count
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 1
+        width: 74
+        height: 74
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32c2a8907debc1b4d8e3d8b2a6c43a18
+      internalID: 1623219155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_bg_title
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1395
+        width: 598
+        height: 182
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ed27fca53d6ab054592101ea0d9a6530
+      internalID: -1978996636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_bg_title_move_short
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1579
+        width: 924
+        height: 219
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4572e42794ae1a24e871e37657ae4d47
+      internalID: 571302030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_bg_title_success
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1800
+        width: 1016
+        height: 248
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d853d800eb3dbcb43921abb23f1bbf4e
+      internalID: -1923745237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_bg_toast
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 908
+        width: 132
+        height: 137
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 62, y: 73, z: 62, w: 56}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd330e9e02cd5f94cb56b1376457499a
+      internalID: 889730985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_border_language
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 396
+        width: 154
+        height: 171
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 73, y: 90, z: 73, w: 73}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b83987967d75cf6489c269ec599d08cf
+      internalID: -2086825483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_btn_close
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 91
+        width: 154
+        height: 155
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82542406abd62b74793f8f54eeeeff66
+      internalID: 1206530711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_btn_move_short_gray
+      rect:
+        serializedVersion: 2
+        x: 498
+        y: 77
+        width: 127
+        height: 162
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 59, y: 85, z: 60, w: 69}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f1d920adddc66a743b2ed344d10fa7cd
+      internalID: 1234901916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_btn_move_short_yellow
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 70
+        width: 136
+        height: 162
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 60, y: 85, z: 60, w: 69}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cdfd81193104dfe4eb7a619f6c70c4a8
+      internalID: 906939887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_checkbox_off
+      rect:
+        serializedVersion: 2
+        x: 611
+        y: 248
+        width: 52
+        height: 53
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 22, y: 22, z: 22, w: 23}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 357f500465f763d4383e25319973598d
+      internalID: 1836107279
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_checkmark
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 240
+        width: 60
+        height: 60
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa61c9276878bd04cbeccb608d87d203
+      internalID: 391494305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_checkmark_sign
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 773
+        width: 132
+        height: 133
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48fdbc2395e78974987d4c90359f9a6e
+      internalID: 591623763
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_icon_ad
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 329
+        width: 74
+        height: 83
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9db9cb01248f3c5499d4cca8dc2baa94
+      internalID: -44851241
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_icon_guide_hand
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1032
+        width: 247
+        height: 206
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dcba168da52b97b4b8ba2f092102524a
+      internalID: 1290304382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_icon_lock
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 322
+        width: 71
+        height: 90
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0637609fb760d554c80a3703bcded013
+      internalID: -1955716612
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_icon_prop_add
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 303
+        width: 74
+        height: 74
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ddf466c231505e45bfe35802dcbeb0b
+      internalID: 53356573
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_icon_red_dot
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 0
+        width: 68
+        height: 68
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2b4b6ff630fcf7e428a03f151b8bba91
+      internalID: -247719366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_icon_setting
+      rect:
+        serializedVersion: 2
+        x: 783
+        y: 150
+        width: 140
+        height: 140
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f70cb426383601f4b97b78cef8dec66e
+      internalID: 1249081376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_icon_time
+      rect:
+        serializedVersion: 2
+        x: 797
+        y: 322
+        width: 86
+        height: 90
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2ad6ec5d23425234fa79de6eb1e0c6e5
+      internalID: 1157873024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_mask_language
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 822
+        width: 246
+        height: 208
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 118, y: 0, z: 120, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b668cda49c34d54d8f76a95027a96d5
+      internalID: 1982412760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 397
+        width: 204
+        height: 423
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 98, y: 210, z: 98, w: 205}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fed0926b114409f48903a989a7c143fa
+      internalID: -1994895088
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p2
+      rect:
+        serializedVersion: 2
+        x: 594
+        y: 414
+        width: 295
+        height: 858
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 143, y: 0, z: 144, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bbef70fe0e7e4634e890b2d7c79c8903
+      internalID: 1529671941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p3
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 726
+        width: 230
+        height: 667
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 111, y: 0, z: 111, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0c8ae5f21b7599846995cc888e34ab38
+      internalID: -950763833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p4
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 1432
+        width: 118
+        height: 116
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 55, y: 54, z: 55, w: 54}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d2bd459e33a93e4d960204d0a1ef32a
+      internalID: -515627433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p5
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 302
+        width: 204
+        height: 422
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 98, y: 210, z: 98, w: 204}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ea8a6ff753142404e82ba4fd7569c89a
+      internalID: 2083447842
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p6
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 1314
+        width: 118
+        height: 116
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 55, y: 54, z: 55, w: 54}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1926f9afd60a0244f880aa5c9c1c7983
+      internalID: -877050054
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p7
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 726
+        width: 230
+        height: 667
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 111, y: 0, z: 111, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3337500920cef344a812f1243917d54d
+      internalID: 1251402060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ic_Coins_s
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 509
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 42b2937cc09f4a743a27a3aff724b320
+      internalID: 178472544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ic_live_s
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 379
+        width: 128
+        height: 128
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b4f75fe14c2d25149835ec9e31c1ad5a
+      internalID: 520139869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ic_plus
+      rect:
+        serializedVersion: 2
+        x: 718
+        y: 272
+        width: 49
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b9c603a0df3a02146b579c6199e08809
+      internalID: -1377802619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MainUI_bg_currency
+      rect:
+        serializedVersion: 2
+        x: 643
+        y: 2
+        width: 64
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 13, y: 0, z: 43, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64ff501bbffc18b42b50d9f3b552ea4c
+      internalID: -336295108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: pointer_reward_detail
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 763
+        width: 88
+        height: 79
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8ba26c847e9b43409030dd8c398d031
+      internalID: -329599197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_avatar_frame_bg
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 639
+        width: 132
+        height: 132
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: de3ff95b9be9b044eadcb074e7b6fc70
+      internalID: -1431146440
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_bg_frame
+      rect:
+        serializedVersion: 2
+        x: 709
+        y: 3
+        width: 86
+        height: 86
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 39, y: 39, z: 39, w: 39}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e86d71764d7856243a0844a78fcd95fe
+      internalID: -415561859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_bg_name
+      rect:
+        serializedVersion: 2
+        x: 190
+        y: 28
+        width: 168
+        height: 167
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 80, y: 80, z: 80, w: 79}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6f23279a7c2439445a268050b25df7ae
+      internalID: -443553429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_bg_name_input
+      rect:
+        serializedVersion: 2
+        x: 885
+        y: 292
+        width: 84
+        height: 85
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 38, y: 39, z: 38, w: 38}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 62cf94dfbfa104046b1d3128100cfff8
+      internalID: 47953274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_btn_refresh_name
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 236
+        width: 52
+        height: 64
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 23, y: 28, z: 21, w: 28}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3fa3dae00c2ef78488f5b013ed72a540
+      internalID: 1937595801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_checkmark_avatar
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 242
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8bda67468ff133e49a0c7ab1c66f263c
+      internalID: -221578471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_checkmark_frame
+      rect:
+        serializedVersion: 2
+        x: 926
+        y: 1706
+        width: 93
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 41, y: 42, z: 44, w: 42}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ce775e18c36908e469615bf576d40760
+      internalID: 1520359225
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ProfileUI_icon_refresh_name
+      rect:
+        serializedVersion: 2
+        x: 665
+        y: 269
+        width: 51
+        height: 51
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d40f5d42fd1312140b2b03e557028163
+      internalID: 1130462787
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SetUI_bg_toggle
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 197
+        width: 198
+        height: 198
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4ea977cf89282104c8b7fefa6582cfca
+      internalID: 807294086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SetUI_icon_close
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 6
+        width: 188
+        height: 189
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19cd5709cf59ad24d94f7447ebff077f
+      internalID: -1124609202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SetUI_icon_home
+      rect:
+        serializedVersion: 2
+        x: 478
+        y: 241
+        width: 71
+        height: 59
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08c3cb5d4db11d84890faf26d43314ba
+      internalID: 290898785
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SetUI_icon_language
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 1
+        width: 67
+        height: 67
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 435d2831ed0758849acda7e29ddee337
+      internalID: 132633478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SetUI_icon_music
+      rect:
+        serializedVersion: 2
+        x: 248
+        y: 844
+        width: 92
+        height: 92
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 087125b9783f3fa46b9896140d532d8f
+      internalID: 1728530393
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SetUI_icon_sound
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 1036
+        width: 108
+        height: 90
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c855a27cd89737a438373d163a180833
+      internalID: 1759323237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: SetUI_icon_vibrate
+      rect:
+        serializedVersion: 2
+        x: 249
+        y: 938
+        width: 104
+        height: 96
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 622b8688a6675ea42b36f18d228ac01e
+      internalID: -24997268
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ic_time_bg
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 4
+        width: 66
+        height: 71
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 29, y: 37, z: 29, w: 26}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9c55f1a56c35194491d32bb6bb22338
+      internalID: 499117102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ic_Avatar_sel
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 234
+        width: 160
+        height: 160
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 12e13e206aed03448bef7410b7a749f0
+      internalID: 285322032
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Common_p8
+      rect:
+        serializedVersion: 2
+        x: 600
+        y: 1274
+        width: 298
+        height: 303
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 145, y: 150, z: 145, w: 145}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad0bb18eab10aad40933650bd5237fb7
+      internalID: -1902432411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: e712089354ff85942aa638ea7d5f2a0b
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      Common_arrow_rank_tip_1: 832738735
+      Common_arrow_rank_tip_2: 756136771
+      Common_avatar_bg: 985005570
+      Common_bg_language_item: -781869239
+      Common_bg_popup: -1094977090
+      Common_bg_prop_count: 1623219155
+      Common_bg_title: -1978996636
+      Common_bg_title_move_short: 571302030
+      Common_bg_title_success: -1923745237
+      Common_bg_toast: 889730985
+      Common_border_language: -2086825483
+      Common_btn_close: 1206530711
+      Common_btn_move_short_gray: 1234901916
+      Common_btn_move_short_yellow: 906939887
+      Common_checkbox_off: 1836107279
+      Common_checkmark: 391494305
+      Common_checkmark_sign: 591623763
+      Common_icon_ad: -44851241
+      Common_icon_guide_hand: 1290304382
+      Common_icon_lock: -1955716612
+      Common_icon_prop_add: 53356573
+      Common_icon_red_dot: -247719366
+      Common_icon_setting: 1249081376
+      Common_icon_time: 1157873024
+      Common_mask_language: 1982412760
+      Common_p1: -1994895088
+      Common_p2: 1529671941
+      Common_p3: -950763833
+      Common_p4: -515627433
+      Common_p5: 2083447842
+      Common_p6: -877050054
+      Common_p7: 1251402060
+      Common_p8: -1902432411
+      MainUI_bg_currency: -336295108
+      ProfileUI_avatar_frame_bg: -1431146440
+      ProfileUI_bg_frame: -415561859
+      ProfileUI_bg_name: -443553429
+      ProfileUI_bg_name_input: 47953274
+      ProfileUI_btn_refresh_name: 1937595801
+      ProfileUI_checkmark_avatar: -221578471
+      ProfileUI_checkmark_frame: 1520359225
+      ProfileUI_icon_refresh_name: 1130462787
+      SetUI_bg_toggle: 807294086
+      SetUI_icon_close: -1124609202
+      SetUI_icon_home: 290898785
+      SetUI_icon_language: 132633478
+      SetUI_icon_music: 1728530393
+      SetUI_icon_sound: 1759323237
+      SetUI_icon_vibrate: -24997268
+      bg_reward_detail: 1505719870
+      ic_Avatar_sel: 285322032
+      ic_Coins_s: 178472544
+      ic_live_s: 520139869
+      ic_plus: -1377802619
+      ic_time_bg: 499117102
+      pointer_reward_detail: -329599197
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

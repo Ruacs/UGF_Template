@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace UnityGameFramework.Runtime.RedDot
+namespace Lokas
 {
     [CreateAssetMenu(menuName = "GameMain/Red Dot/Config Database", fileName = "RedDotConfigDatabase")]
     public sealed class RedDotConfigDatabase : ScriptableObject

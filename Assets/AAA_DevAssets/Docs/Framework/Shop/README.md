@@ -2,13 +2,13 @@
 
 [文档导航](../../README.md) · [框架模块](../README.md)
 
-职责、接入与限制依据当前实现；本文的验收项不代表本轮已执行运行验证。
+商城入口在 `Assets/GameMain/Modules/Shop/`。`Scripts` 放组件与商品类型，`Data` 放目录和商品配置，`Prefabs` 放组件与基础预制体，`Scripts/UI/Panels` 放商城和礼包页面脚本，`UI/Panels` 放对应的 Prefab，`UI/Widgets` 放卡片和列表，`Editor` 放商城工具与测试。启动时通过 `Shop/ShopCatalog` 加载商品目录。
 
 ## 1. ShopComponent 商店
 
 **功能**：读取商品目录、过滤可见商品、查询价格、验证并发起购买、回调结果。公共解锁跟随主玩法进度。
 
-**配置/新增**：在 ShopComponent 绑定 ShopCatalogSO 并启用 EnableShop；把 ShopItemConfigSO 加入目录，配置唯一商品 ID、排序、价格类型、奖励及 IAP 产品 ID。IAP 还需目标平台 SDK/商品配置有效，创建 SO 不会自动创建平台商品。
+**配置/新增**：在 ShopComponent 设置目录逻辑名（默认 `Shop/ShopCatalog`）。`ProcedurePreload` 在启动时加载目录并赋给商城组件。礼包放入 bundles，独立商品放入 singleSections。商品明确填写展示类型、限购条件、支付方式和实际奖励。IAP 商品关联 ShopProductConfigSO，由它提供目标平台 SKU 和回退显示价格。创建 SO 后仍需在支付平台登记商品。
 
 **使用顺序**：
 
@@ -19,4 +19,4 @@
 
 **验收**：未解锁/禁用、空目录、金币不足、重复点击、等待 SDK 回调、失败再试、购买成功与页面重开。真实 IAP 成功链需在相应平台环境验证，Editor 显示商品不是支付通过。
 
-依据：[ShopComponent](../../../../GameMain/CustomComponents/Shop/Scripts/ShopComponent.cs)、[ShopItemView 事件说明](../../../../GameMain/CustomComponents/Shop/Scripts/UI/ShopItemViewEventsUsage.md)。
+依据：[ShopComponent](../../../../GameMain/Modules/Shop/Scripts/ShopComponent.cs)、[ShopItemView 事件说明](../../../../GameMain/Modules/Shop/Scripts/UI/ShopItemViewEventsUsage.md)。

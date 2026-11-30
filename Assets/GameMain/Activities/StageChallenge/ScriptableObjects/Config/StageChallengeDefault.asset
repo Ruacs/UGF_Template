@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba2d5ef067526984ab61ddb6718c82ea, type: 3}
+  m_Name: StageChallengeDefault
+  m_EditorClassIdentifier: 
+  m_ChallengeId: stage_challenge_default
+  m_DisplayName: Stage Challenge
+  m_EntryLabel: Challenge.Title
+  m_UnlockLevel: 40
+  m_EditorAlwaysOpen: 0
+  m_DefaultEventId: 2
+  m_EntryIcon: {fileID: 21300000, guid: b19e451b590b7984c879c7708bc04038, type: 3}
+  m_Events:
+  - m_EventId: 1
+    m_StepCount: 7
+    m_IntervalSeconds: 1200
+    m_RewardCoinPool: 10000
+    m_JoinedUserCount: 100
+    m_AllStepClearMinRate: 0.04
+    m_AllStepClearMaxRate: 0.06
+    m_CrowdDecay: 1.05
+  - m_EventId: 2
+    m_StepCount: 5
+    m_IntervalSeconds: 1800
+    m_RewardCoinPool: 10000
+    m_JoinedUserCount: 100
+    m_AllStepClearMinRate: 0.06
+    m_AllStepClearMaxRate: 0.07
+    m_CrowdDecay: 1.05
+  m_WeeklySchedule:
+    Enabled: 1
+    Windows:
+    - StartDay: 4
+      StartSecond: 0
+      EndDay: 7
+      EndSecond: 0
+      IncludeEndSecond: 0
+  m_ContentSelection:
+    Enabled: 1
+    Rules:
+    - MinStageLevel: 1
+      MaxStageLevel: 100
+      EventIds: 01000000
+    - MinStageLevel: 101
+      MaxStageLevel: -1
+      EventIds: 02000000

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
 using TMPro;
 using UnityEngine;
@@ -157,7 +158,7 @@ namespace Lokas
             tmp.text = text;
             tmp.color = Color.white;
             tmp.fontSize = 45f;
-            tmp.fontStyle = FontStyles.Bold;
+            if (UGuiForm.S_TMPMainFont != null) tmp.font = UGuiForm.S_TMPMainFont;
             tmp.alignment = alignment;
             tmp.enableAutoSizing = true;
             tmp.fontSizeMax = 45f;
@@ -180,3 +181,4 @@ namespace Lokas
         }
     }
 }
+#endif

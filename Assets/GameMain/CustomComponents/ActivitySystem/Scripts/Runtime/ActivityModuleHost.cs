@@ -17,6 +17,7 @@ namespace Lokas
             public Exception LastError;
             public IActivityEntryProvider Provider;
             public Action OnEntriesChanged;
+            public DateTimeOffset? NextEntryRefreshUtc;
             public IReadOnlyList<ActivityEntrySnapshot> Entries = Array.Empty<ActivityEntrySnapshot>();
             public readonly UniTaskCompletionSource Initialized = new UniTaskCompletionSource();
             public UniTaskCompletionSource Stopped;
@@ -79,6 +80,27 @@ namespace Lokas
                 return order != 0 ? order : string.CompareOrdinal(a.Entry.EntryId, b.Entry.EntryId);
             });
             return result.AsReadOnly();
+        }
+
+        public void RefreshScheduledEntries()
+        {
+            if (m_ShuttingDown) return;
+            foreach (var pair in new List<KeyValuePair<string, Registration>>(m_Modules))
+            {
+                Registration registration = pair.Value;
+                if (registration.State != ActivityModuleState.Ready || !registration.NextEntryRefreshUtc.HasValue ||
+                    registration.Context.Clock.UtcNow < registration.NextEntryRefreshUtc.Value) continue;
+                registration.NextEntryRefreshUtc = null;
+                RefreshEntries(pair.Key, registration);
+            }
+        }
+
+        internal void RefreshAllEntries()
+        {
+            if (m_ShuttingDown) return;
+            foreach (var pair in new List<KeyValuePair<string, Registration>>(m_Modules))
+                RefreshEntries(pair.Key, pair.Value, notify: false);
+            NotifyEntriesChanged();
         }
 
         public async UniTask RegisterAsync(IActivityModuleFactory factory, IEnumerable<string> gameIds = null,
@@ -254,9 +276,10 @@ namespace Lokas
                 result.Add(new ActivityEntrySnapshot(id, registration.Generation, entry));
             }
             registration.Entries = result.AsReadOnly();
+            registration.NextEntryRefreshUtc = (registration.Module as IActivityEntrySchedule)?.NextEntryRefreshUtc;
         }
 
-        private void RefreshEntries(string id, Registration registration)
+        private void RefreshEntries(string id, Registration registration, bool notify = true)
         {
             if (registration.State != ActivityModuleState.Ready) return;
             try { ReadEntries(id, registration); }
@@ -266,7 +289,7 @@ namespace Lokas
                 registration.LastError = error;
                 ReportError(error);
             }
-            NotifyEntriesChanged();
+            if (notify) NotifyEntriesChanged();
         }
 
         private void NotifyEntriesChanged()

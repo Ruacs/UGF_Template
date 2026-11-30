@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96f63c09f033dd046b0340fb748446df, type: 3}
+  m_Name: ShopItemConfig_BeginnerPack
+  m_EditorClassIdentifier: 
+  id: 10002
+  displayName: Starter Pack
+  sprite: {fileID: -418070248, guid: b24e7d330f731fd45bafd28e72cb2914, type: 3}
+  sortOrder: 0
+  visible: 1
+  viewType: 3
+  contentText: 
+  contentLocalizationKey: Shop.BeginnerPack
+  descriptionLocalizationKey: 
+  viewTags: []
+  rewards:
+  - target: 5
+    definition: {fileID: 11400000, guid: 4ff0bc9a7f3de7c45bc2eacc559e3f7b, type: 2}
+    grantMode: 0
+    iconOverride: {fileID: 1912932204, guid: b24e7d330f731fd45bafd28e72cb2914, type: 3}
+    count: 4000
+    descriptionText: 
+  - target: 5
+    definition: {fileID: 11400000, guid: 46281edb9b5fced4cbe80fedbe286fe2, type: 2}
+    grantMode: 0
+    iconOverride: {fileID: 0}
+    count: 3
+    descriptionText: 
+  - target: 5
+    definition: {fileID: 11400000, guid: 58bed111d15761a4783bc21a7d546f6d, type: 2}
+    grantMode: 0
+    iconOverride: {fileID: 0}
+    count: 3
+    descriptionText: 
+  - target: 5
+    definition: {fileID: 11400000, guid: 3e177966eb7034b48a705394be28b4bb, type: 2}
+    grantMode: 0
+    iconOverride: {fileID: 0}
+    count: 3
+    descriptionText: 
+  priceType: 3
+  paymentCurrency: {fileID: 0}
+  price: 7.99
+  productConfig: {fileID: 11400000, guid: 6bb4438bc5d0a5f4fa8712f6ee07cce7, type: 2}
+  purchaseLimit: 0
+  purchaseRecordKey: 
+  claimPolicy: 0
+  dailyClaimLimit: 1
+  claimCooldownSeconds: 21600
+  claimRecordKey: 
+  hideWhenOwned: 1
+  showBonus: 0
+  bonusPercent: 0
+  badge: 0
+  discountPercent: 90

@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   id: 10092
   m_Entries:
-  - m_Definition: {fileID: 11400000, guid: 4b69af6e57142b247811dc800eda8ae8, type: 2}
+  - m_Definition: {fileID: 11400000, guid: 66ef537b7c4c59c4aa0dbd8eab1ee103, type: 2}
     m_GrantMode: 1
     m_Amount: 900
+    m_OverrideIcon: {fileID: 0}
     m_LegacyMinuteRequest: 0
-  m_ChestStyle: {fileID: 0}
+  m_ChestStyle: {fileID: 11400000, guid: ea481cb8bf9c04f9db24f51892f11583, type: 2}

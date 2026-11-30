@@ -1,4 +1,4 @@
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using System;
 using System.Globalization;
 using Cysharp.Threading.Tasks;
@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Lokas.Activities.Race
 {
-    /// <summary>Race 专属测试页；仅在编辑器和开发包中注册。</summary>
+    /// <summary>Race 专属测试页；随活动注册，由统一 TestMode 启用入口控制可见性。</summary>
     public sealed class RaceTestModeModule : ITestModeModule
     {
         private const int MaxSimulatedWins = 99;
@@ -22,40 +22,40 @@ namespace Lokas.Activities.Race
         }
 
         public string OwnerId => RaceActivityModule.Id;
-        public string PageName => "Race";
+        public string PageName => "竞赛";
         public string ModuleName => "Progress";
         public int Order => 110;
 
         public void Build(TestModePage page, TestModeModuleContext context)
         {
             page.AddItem<TestModeInfoItem>("RaceState")
-                .SetLabel("Race State")
+                .SetLabel("竞速状态")
                 .SetValueGetter(() => FormatState(m_Race.GetSnapshot()));
 
             page.AddItem<TestModeInfoItem>("RaceProgress")
-                .SetLabel("Race Progress")
+                .SetLabel("竞速进度")
                 .SetValueGetter(() => FormatProgress(m_Race.GetSnapshot()));
 
             page.AddItem<TestModeButtonItem>("StartRace")
-                .SetLabel("Race Entry")
-                .SetButtonText("Start Race")
+                .SetLabel("竞速入口")
+                .SetButtonText("开始竞速")
                 .OnClick(() => StartRace(context));
 
             TestModeIntStepperItem wins = page.AddItem<TestModeIntStepperItem>("SimulateWinCount");
-            wins.SetLabel("Wins To Simulate")
+            wins.SetLabel("模拟胜场数")
                 .SetRange(1, MaxSimulatedWins)
                 .SetValue(1)
                 .SetNotifyOnStepButtonOrInputEnd(true);
 
             TestModeButtonItem simulateWins = page.AddItem<TestModeButtonItem>("SimulateWins")
-                .SetLabel("Race Progress")
-                .SetButtonText("Simulate +1 Win")
+                .SetLabel("竞速进度")
+                .SetButtonText("模拟+1胜")
                 .OnClick(() => SimulateWins(wins.Value, context));
             wins.OnValueChanged(value => simulateWins.SetButtonText($"Simulate +{value} Win"));
 
             page.AddItem<TestModeButtonItem>("ResetRaceData")
-                .SetLabel("Race Data")
-                .SetButtonText("Reset Race Data")
+                .SetLabel("竞速数据")
+                .SetButtonText("重置竞速数据")
                 .OnClick(() => ResetRaceData(context));
         }
 

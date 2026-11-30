@@ -30,5 +30,8 @@ namespace Lokas
         /// </summary>
         public const int VFX_Eat = 31001;
         public const int FX_StarFly = 30001;
+        public const int GoldArrivalEffect = 30002;
+        public const int PropArrivalEffect = 30003;
+        public const int RewardAppearanceStar = 30004;
     }
 }

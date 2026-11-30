@@ -14,7 +14,9 @@ namespace Lokas
         public static RedDotComponent RedDot { get; private set; }
         public static ShopComponent Shop { get; private set; }
         public static RankComponent Rank { get; private set; }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
         public static TestModeComponent TestMode { get; private set; }
+#endif
         public static ActivityComponent Activity { get; private set; }
 
         public static DefaultGameManagerComponent DefaultGameManager { get; private set; }
@@ -25,21 +27,11 @@ namespace Lokas
         {
             CustomConfig = UnityGameFramework.Runtime.GameEntry.GetComponent<CustomConfigComponent>();
             SaveData = UnityGameFramework.Runtime.GameEntry.GetComponent<SaveDataComponent>();
-            if (SaveData == null && Base != null)
-            {
-                SaveData = Base.gameObject.AddComponent<SaveDataComponent>();
-                Log.Info("[GameEntry] SaveDataComponent was missing and has been added at runtime.");
-            }
+            if (SaveData == null)
+                throw new System.InvalidOperationException("[GameEntry] SaveDataComponent is missing from the launcher scene.");
 
-            if (SaveData != null)
-            {
-                GameManager.InitializeSubGames(SaveData.Store);
-                SaveData.Initialize();
-            }
-            else
-            {
-                Log.Warning("[GameEntry] SaveDataComponent is missing. Please add it to the Game Framework entry object.");
-            }
+            GameManager.InitializeSubGames(SaveData.Store);
+            SaveData.Initialize();
 
             FlyItem = UnityGameFramework.Runtime.GameEntry.GetComponent<FlyItemUIComponent>();
             FloatingText = UnityGameFramework.Runtime.GameEntry.GetComponent<FloatingTextComponent>();
@@ -49,7 +41,9 @@ namespace Lokas
             RedDot = UnityGameFramework.Runtime.GameEntry.GetComponent<RedDotComponent>();
             Shop = UnityGameFramework.Runtime.GameEntry.GetComponent<ShopComponent>();
             Rank = UnityGameFramework.Runtime.GameEntry.GetComponent<RankComponent>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             TestMode = UnityGameFramework.Runtime.GameEntry.GetComponent<TestModeComponent>();
+#endif
             Activity = UnityGameFramework.Runtime.GameEntry.GetComponent<ActivityComponent>();
 
             DefaultGameManager = UnityGameFramework.Runtime.GameEntry.GetComponent<DefaultGameManagerComponent>();

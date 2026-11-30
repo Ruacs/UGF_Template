@@ -1,18 +1,45 @@
-using System;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using UnityEngine;
+using UnityEngine.UI;
 using UnityGameFramework.Runtime;
 
 namespace Lokas
 {
+    /// <summary>Owns test-mode availability, entry points and module lifetime.</summary>
     public class TestModeComponent : GameFrameworkComponent
     {
-        [SerializeField] private TestModeUI m_TestModeUI;
-        [SerializeField] private GameObject m_TestModeRoot;
-        [SerializeField] private KeyCode m_ToggleKey = KeyCode.BackQuote;
+        [Header("Input")]
+        [SerializeField] private KeyCode m_ToggleKey = KeyCode.F12;
 
-        private bool m_LastEnabled;
+        [Header("Floating Entry")]
+        [Tooltip("关闭后隐藏整个按钮及点击热区；F12 仍可使用。")]
+        [SerializeField] private bool m_ShowFloatingButton = true;
+        [Tooltip("录屏时勾选：入口完全透明，但原位置仍可点击；不影响 F12。")]
+        [SerializeField] private bool m_HideFloatingButtonIcon;
+        [SerializeField] private Button m_FloatingButton;
+        [SerializeField, HideInInspector] private CanvasGroup m_FloatingButtonCanvasGroup;
 
+        [Header("Window")]
+        [SerializeField] private TestModeWindow m_Window;
+
+        private bool m_IsEnabled;
+        private bool m_PresentationDirty;
         private TestModeModuleRegistry m_Modules;
+
+        public bool IsEnabled { get => m_IsEnabled; set => SetEnabled(value); }
+        public bool IsWindowVisible => IsEnabled && isActiveAndEnabled && m_Window != null && m_Window.IsVisible;
+        internal bool SimulateIapSuccess { get; set; }
+        public bool ShowFloatingButton
+        {
+            get => m_ShowFloatingButton;
+            set { m_ShowFloatingButton = value; RefreshVisibility(); }
+        }
+        public bool HideFloatingButtonIcon
+        {
+            get => m_HideFloatingButtonIcon;
+            set { m_HideFloatingButtonIcon = value; RefreshVisibility(); }
+        }
+
         public TestModeModuleRegistry Modules
         {
             get
@@ -22,175 +49,92 @@ namespace Lokas
                     m_Modules = new TestModeModuleRegistry(SimulateRankReward);
                     m_Modules.Register(new AdsTestModeModule());
                     m_Modules.Register(new RuntimeTestModeModule());
+                    m_Modules.Register(new CheatTestModeModule());
                 }
                 return m_Modules;
             }
         }
 
-        public bool IsWindowVisible => IsEnabled && m_TestModeUI != null && m_TestModeUI.IsTestModeRootActive();
-
-        public bool RegisterModule(ITestModeModule module)
+        protected override void Awake()
         {
-            bool registered = Modules.Register(module);
-            BindUI();
-            return registered;
+            base.Awake();
+            if (m_FloatingButtonCanvasGroup == null && m_FloatingButton != null)
+                m_FloatingButtonCanvasGroup = m_FloatingButton.GetComponent<CanvasGroup>();
+            if (m_Window != null) m_Window.BindModules(Modules);
         }
 
-        public bool UnregisterModule(ITestModeModule module) => m_Modules != null && m_Modules.Unregister(module);
+        private void OnEnable()
+        {
+            if (m_FloatingButton != null) m_FloatingButton.onClick.AddListener(ToggleVisible);
+            if (m_Window != null) m_Window.CloseRequested += Hide;
+            RefreshVisibility();
+        }
+
+        private void OnDisable()
+        {
+            if (m_FloatingButton != null) m_FloatingButton.onClick.RemoveListener(ToggleVisible);
+            if (m_Window != null) m_Window.CloseRequested -= Hide;
+            Hide();
+            if (m_FloatingButton != null) m_FloatingButton.gameObject.SetActive(false);
+        }
 
         private void OnDestroy()
         {
+            if (m_Window != null) m_Window.BindModules(null);
             m_Modules?.Dispose();
             m_Modules = null;
         }
 
-        private bool m_IsEnabled = false;
-        public bool IsEnabled { get => m_IsEnabled; set => m_IsEnabled = value; }
+        private void OnValidate() => m_PresentationDirty = true;
+
+        private void Update()
+        {
+            if (m_PresentationDirty) RefreshVisibility();
+            if (IsEnabled && m_ToggleKey != KeyCode.None && Input.GetKeyDown(m_ToggleKey))
+                ToggleVisible();
+        }
+
+        public bool RegisterModule(ITestModeModule module) => Modules.Register(module);
+        public bool UnregisterModule(ITestModeModule module) => m_Modules != null && m_Modules.Unregister(module);
 
         public void SetEnabled(bool enabled)
         {
             m_IsEnabled = enabled;
+            if (!enabled) SimulateIapSuccess = false;
             RefreshVisibility();
-        }
-
-        protected override void Awake()
-        {
-            base.Awake();
-            if (!IsSceneObject(m_TestModeUI))
-            {
-                m_TestModeUI = null;
-            }
-
-            if (!IsSceneObject(m_TestModeRoot))
-            {
-                m_TestModeRoot = null;
-            }
-
-            if (m_TestModeUI == null)
-            {
-                m_TestModeUI = GetComponentInChildren<TestModeUI>(true);
-            }
-
-            if (m_TestModeRoot == null && m_TestModeUI != null)
-            {
-                m_TestModeRoot = m_TestModeUI.gameObject;
-            }
-        }
-
-        private void Start()
-        {
-            BindUI();
-            RefreshVisibility();
-        }
-
-        private void Update()
-        {
-            if (m_LastEnabled != IsEnabled)
-            {
-                RefreshVisibility();
-            }
-
-            if (IsEnabled && m_ToggleKey != KeyCode.None && Input.GetKeyDown(m_ToggleKey))
-            {
-                ToggleVisible();
-            }
         }
 
         public void RefreshVisibility()
         {
-            BindUI();
-
-            if (m_TestModeUI != null)
+            m_PresentationDirty = false;
+            bool available = IsEnabled && isActiveAndEnabled;
+            if (m_FloatingButtonCanvasGroup != null)
             {
-                m_TestModeUI.SetAvailable(IsEnabled);
+                // CanvasGroup keeps Button colour transitions from revealing the icon during recording.
+                m_FloatingButtonCanvasGroup.alpha = m_HideFloatingButtonIcon ? 0f : 1f;
+                m_FloatingButtonCanvasGroup.interactable = true;
+                m_FloatingButtonCanvasGroup.blocksRaycasts = true;
             }
-
-            // Enabling test mode only exposes its entry point. The heavy debug window
-            // remains closed until Show/ToggleVisible is requested explicitly.
-            else if (!IsEnabled && m_TestModeRoot != null)
-            {
-                m_TestModeRoot.SetActive(false);
-            }
-
-            m_LastEnabled = IsEnabled;
+            if (m_FloatingButton != null)
+                m_FloatingButton.gameObject.SetActive(available && m_ShowFloatingButton);
+            if (!available) Hide();
         }
 
         public void Show()
         {
-            SetVisible(true);
+            if (!IsEnabled || !isActiveAndEnabled || m_Window == null) return;
+            m_Window.SetVisible(true);
         }
 
         public void Hide()
         {
-            SetVisible(false);
+            if (m_Window != null) m_Window.SetVisible(false);
         }
 
         public void ToggleVisible()
         {
-            if (!IsEnabled) return;
-            BindUI();
-            if (m_TestModeUI != null)
-            {
-                m_TestModeUI.ToggleTestModeRootActive();
-                return;
-            }
-
-            if (m_TestModeRoot != null)
-            {
-                m_TestModeRoot.SetActive(!m_TestModeRoot.activeSelf);
-            }
-        }
-
-        private void SetVisible(bool visible)
-        {
-            visible = visible && IsEnabled;
-            BindUI();
-            if (m_TestModeUI != null)
-            {
-                m_TestModeUI.SetAvailable(IsEnabled);
-                m_TestModeUI.SetTestModeRootActive(visible);
-                return;
-            }
-
-            if (m_TestModeRoot != null)
-            {
-                m_TestModeRoot.SetActive(visible);
-            }
-        }
-
-        private void BindUI()
-        {
-            if (!IsSceneObject(m_TestModeUI))
-            {
-                m_TestModeUI = null;
-            }
-
-            if (!IsSceneObject(m_TestModeRoot))
-            {
-                m_TestModeRoot = null;
-            }
-
-            if (m_TestModeUI == null)
-            {
-                m_TestModeUI = GetComponentInChildren<TestModeUI>(true);
-            }
-
-            if (m_TestModeUI == null)
-            {
-                if (!IsEnabled && m_TestModeRoot != null)
-                {
-                    m_TestModeRoot.SetActive(false);
-                }
-
-                return;
-            }
-
-            if (m_TestModeRoot == null)
-            {
-                m_TestModeRoot = m_TestModeUI.gameObject;
-            }
-
-            m_TestModeUI.BindModules(Modules);
+            if (IsWindowVisible) Hide();
+            else Show();
         }
 
         public void SimulateRankReward(int rank)
@@ -212,15 +156,6 @@ namespace Lokas
             mainUI?.TryOpenRankReward().Forget();
         }
 
-        private static bool IsSceneObject(Component component)
-        {
-            return component != null && IsSceneObject(component.gameObject);
-        }
-
-        private static bool IsSceneObject(GameObject gameObject)
-        {
-            return gameObject != null && gameObject.scene.IsValid() && gameObject.scene.isLoaded;
-        }
-
     }
 }
+#endif

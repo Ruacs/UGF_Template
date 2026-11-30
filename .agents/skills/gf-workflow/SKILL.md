@@ -50,7 +50,7 @@ description: "在使用 Lokas 命名空间和 GF 模板规范的 Unity 工程中
 | --- | --- | --- |
 | 查模块功能、组件配置与使用方式 | [模块手册总览](../../../Assets/AAA_DevAssets/Docs/README.md)，再按模块进入专题 | 只读涉及模块；手册区分当前实现、调用限制和验收要求，不把验收清单当作运行通过记录。 |
 | 局部 Bug、现有组件绑定或 Widget 调整 | 目标代码、Prefab、直接依赖；本 Skill 的小任务边界 | 有新增 GF 窗口、存档、资源注册或生命周期影响时才加对应行。 |
-| 新增/改变独立 GF UI 窗口、制作页面 Prefab | [UI 制作流程](../../../Assets/AAA_DevAssets/Docs/Framework/UI/PageWorkflow.md) 与 [Prefab 规范](../../../Assets/AAA_DevAssets/Docs/Framework/UI/PrefabRules.md)；[规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §6；[注册映射](../../../Assets/AAA_DevAssets/Docs/Framework/RegistrationMap.md) 的 UI 注册行 | UIForm 文本、bytes、ID、Prefab、分组、暂停/多实例规则和资源域同步。UI Panel Manager 只生成公共页；区分配置 ID 与实例 SerialId。 |
+| 新增/改变独立 GF UI 窗口、制作页面 Prefab | [UI 制作流程](../../../Assets/AAA_DevAssets/Docs/Framework/UI/PageWorkflow.md) 与 [Prefab 规范](../../../Assets/AAA_DevAssets/Docs/Framework/UI/PrefabRules.md)；[规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §6；[注册映射](../../../Assets/AAA_DevAssets/Docs/Framework/RegistrationMap.md) 的 UI 注册行 | UIForm 文本、bytes、ID、Prefab、分组、暂停/多实例规则和资源域同步。UI Panel Manager 支持公共页和填写 `Module` 的普通模块页；区分配置 ID 与实例 SerialId。 |
 | 新增 SO、改变资源键/归属或加载 | [规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §7/§10；[注册映射](../../../Assets/AAA_DevAssets/Docs/Framework/RegistrationMap.md) 的资源域部分 | 按字段需要选 IdOnlyConfigSO/DisplayConfigSO；配置、注册键、路径和收集一致；移动资产或改加载协议先按高风险处理。 |
 | 场景、Procedure、Config、DataTable | [注册映射](../../../Assets/AAA_DevAssets/Docs/Framework/RegistrationMap.md) 对应行；[规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §8 | 场景表、生成物、Build Settings、Procedure、资源注册是独立环节；只做本次需要的环节并验证链路。 |
 | 新增子游戏 | [当前新增流程](../../../Assets/AAA_DevAssets/Docs/Framework/SubGame/Integration.md)；按该游戏需求查注册映射/模块接入 | 管理器显式加入 GameManager 列表，经 GameEntry.SubGames 路由；提供场景键/Procedure/进度，切场景阶段准备首屏资源；不改公共层引用具体游戏。 |
@@ -59,7 +59,7 @@ description: "在使用 Lokas 命名空间和 GF 模板规范的 Unity 工程中
 | 多语言文本、图片、字符集/字体 | [规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §9；相关现有源文件和生成入口 | Key 集合、源/目标语言、字符集、TMP SDF、语言图片与收集同步；已有语言 Skill 可按需使用。 |
 | 可复用活动接入、活动页面或生命周期 | [活动接入](../../../Assets/AAA_DevAssets/Docs/Framework/Activity/Integration.md) 对应小节；[规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §5.9 | 公共宿主/契约与具体活动分离，通过 GameEntry.Activities/Catalog 显式装配；声明游戏来源；停用清理/保存成功后才允许移除，默认保留存档。核实当前工具能力，不推定已有移除/导入工具。 |
 | 示例导出、移除、回装或完整工程交付 | [示例管理](../../../Assets/AAA_DevAssets/Docs/Samples/SamplePackages.md)；完整工程交付另查 [README](../../../README.md) 的交付章节 | 使用 Tools/Template/Sample SubGames，先备份和检查依赖；包与同名 .unitypackage.json 一起保留，不直接删目录、不重排 ID/GUID/存档 Key；按零/单/双示例及重复导入/恢复矩阵验收。 |
-| 新增可复用编辑器工具 | [规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §6.4 | 菜单用 Tools/{Category}/{ToolName}，同步到 Assets/GameMain/Editor/CustomToolBars/CustomToolBars.cs 的 ShowToolsMenu()；不得借一次绑定扩建工具体系。 |
+| 新增可复用编辑器工具 | [规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) §6.4 | 菜单用 Tools/{Category}/{ToolName}，同步到 Assets/AAA_DevAssets/Editor/CustomToolBars/CustomToolBars.cs 的 ShowToolsMenu()；不得借一次绑定扩建工具体系。 |
 | 框架设计、新模板规划或公共契约变更 | [完整规范](../../../GF_FRAMEWORK_TEMPLATE_GUIDELINES.md) 相关领域；需要整体设计时再阅读全文 | 区分当前实现与目标能力，先明确授权范围、兼容性及迁移方式。 |
 
 ## 工具与事实来源

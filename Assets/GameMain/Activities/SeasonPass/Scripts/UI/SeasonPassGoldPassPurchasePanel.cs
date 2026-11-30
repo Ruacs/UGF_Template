@@ -1,84 +1,85 @@
 using Cysharp.Threading.Tasks;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Lokas.Activities.SeasonPass.UI
 {
-    /// <summary>Gold Pass 购买页。当前购买成功由活动模块模拟，后续可替换为商店支付结果。</summary>
     public sealed class SeasonPassGoldPassPurchasePanel : UGuiForm
     {
-        [SerializeField] private TMP_FontAsset m_TextFont;
-
-        [SerializeField] private Button m_GetButton;
         [SerializeField] private Button m_CloseButton;
+        private SeasonPassGoldPassPurchaseView m_View;
         private SeasonPassActivityModule m_Module;
-        private bool m_IsPurchasing;
+        private ShopComponent m_Shop;
 
         protected override void OnInit(object userData)
         {
             base.OnInit(userData);
-            if (m_GetButton == null) m_GetButton = FindButton("Btn_Get");
-            if (m_CloseButton == null) m_CloseButton = FindButton("Btn_Close");
-            if (m_GetButton != null) m_GetButton.AddSafeClick(OnClickGet);
-            else Debug.LogWarning("[SeasonPassGoldPassPurchasePanel] The Prefab needs a Btn_Get button.");
-            if (m_CloseButton != null) m_CloseButton.AddSafeClick(() => Close());
-            else Debug.LogWarning("[SeasonPassGoldPassPurchasePanel] The Prefab needs a Btn_Close button.");
-            ApplyConfiguredFont();
+            m_View = GetComponentInChildren<SeasonPassGoldPassPurchaseView>(true);
+            if (m_CloseButton != null)
+                m_CloseButton.AddSafeClickWithSound(() => Close(), SoundId.SFX_UI_Close);
+            else
+                Debug.LogError("Gold Pass purchase panel requires a close button.", this);
+
+            if (m_View != null && m_View.PurchaseButton != null)
+                m_View.PurchaseButton.AddSafeClickWithSound(() => PurchaseAsync().Forget(Debug.LogException));
         }
 
         protected override void OnOpen(object userData)
         {
             base.OnOpen(userData);
-            ApplyConfiguredFont();
             m_Module = (userData as ActivityPageUserData)?.Request.Arguments as SeasonPassActivityModule;
-            if (m_Module == null)
-                Debug.LogWarning("[SeasonPassGoldPassPurchasePanel] Expected SeasonPassActivityModule as page arguments.");
+            if (m_Module != null) m_Module.GoldPassPurchaseChanged += Refresh;
+            m_Shop = GameEntry.Shop;
+            if (m_Shop != null)
+            {
+                m_Shop.OnProductInfoUpdated += Refresh;
+                m_Shop.OnEnableShopChanged += OnShopEnabledChanged;
+                m_Shop.RefreshProductInfo();
+            }
             Refresh();
         }
 
         protected override void OnClose(bool isShutdown, object userData)
         {
-            base.OnClose(isShutdown, userData);
+            if (m_Module != null) m_Module.GoldPassPurchaseChanged -= Refresh;
+            if (m_Shop != null)
+            {
+                m_Shop.OnProductInfoUpdated -= Refresh;
+                m_Shop.OnEnableShopChanged -= OnShopEnabledChanged;
+            }
             m_Module = null;
-            m_IsPurchasing = false;
-        }
-
-        private void OnClickGet()
-        {
-            PurchaseAsync().Forget(Debug.LogException);
-        }
-
-        private async UniTask PurchaseAsync()
-        {
-            if (m_IsPurchasing || m_Module == null) return;
-            m_IsPurchasing = true;
-            Refresh();
-            bool purchased = await m_Module.ActivatePremiumAsync();
-            m_IsPurchasing = false;
-            if (purchased) Close();
-            else Refresh();
+            m_Shop = null;
+            base.OnClose(isShutdown, userData);
         }
 
         private void Refresh()
         {
-            if (m_GetButton == null) return;
-            m_GetButton.interactable = !m_IsPurchasing && m_Module != null && !m_Module.GetSnapshot().IsPremiumActivated;
+            if (m_View == null || m_View.PurchaseButton == null) return;
+            ShopProductConfigSO product = m_View.Product;
+            m_View.PurchaseButton.interactable = m_Module != null && m_Module.CanPurchaseGoldPass &&
+                (Ads.AdsManager.IsIapEnabled || m_Module.HasPaidGoldPassPendingSave) &&
+                product != null && !string.IsNullOrWhiteSpace(product.productId);
+            m_View.SetPrice(m_Module?.HasPaidGoldPassPendingSave == true
+                ? GameEntry.Localization.GetString(LocalizationKeys.Btn_Retry)
+                : m_Shop?.GetProductPriceText(product) ?? product?.GetFallbackPriceText());
         }
 
-        private void ApplyConfiguredFont()
-        {
-            if (m_TextFont == null) return;
-            foreach (TMP_Text text in GetComponentsInChildren<TMP_Text>(true)) text.font = m_TextFont;
-        }
+        private void OnShopEnabledChanged(bool enabled) => Refresh();
 
-        private Button FindButton(string buttonName)
+        private async UniTask PurchaseAsync()
         {
-            foreach (Button button in GetComponentsInChildren<Button>(true))
+            SeasonPassActivityModule module = m_Module;
+            if (module == null || m_View == null) return;
+
+            var purchase = await module.PurchaseGoldPassAsync(m_View.Product);
+            if (this == null || !ReferenceEquals(module, m_Module)) return;
+
+            ShopBuyResultToast.Show(purchase.Result, purchase.Message);
+            if (purchase.Result == ShopBuyResult.Success)
             {
-                if (button.name == buttonName) return button;
+                GameEntry.Sound?.PlayUISound(SoundId.SFX_Pass_PurchaseSuccess);
+                Close();
             }
-            return null;
         }
     }
 }

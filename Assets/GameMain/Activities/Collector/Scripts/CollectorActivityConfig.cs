@@ -44,15 +44,15 @@ namespace Lokas.Activities.Collector
     public sealed class CollectorActivityConfig : ScriptableObject
     {
         [SerializeField] private string m_CollectorId = "hexa_collector_202609";
-        [SerializeField] private string m_DisplayName = "HEXA COLLECTOR";
+        [SerializeField] private string m_DisplayName = "Collection Event";
         [SerializeField] private string m_EntryLabel = "COLLECTOR";
         [SerializeField] private long m_StartUtcUnixSeconds;
         [SerializeField] private long m_EndUtcUnixSeconds;
         [SerializeField] private int m_UnlockLevel = 1;
         [SerializeField] private bool m_EditorAlwaysUnlocked = true;
         [SerializeField] private int m_TargetCount = 50;
-        [SerializeField, Min(1)] private int m_CollectionPerWin = 1;
         [SerializeField] private Sprite m_CollectibleIcon;
+        [SerializeField] private string m_HomeWidgetAssetName;
         [SerializeField] private CollectorTaskDefinition[] m_Tasks = Array.Empty<CollectorTaskDefinition>();
 
         public string CollectorId => m_CollectorId;
@@ -61,17 +61,20 @@ namespace Lokas.Activities.Collector
         public int UnlockLevel => m_UnlockLevel;
         public bool EditorAlwaysUnlocked => m_EditorAlwaysUnlocked;
         public int TargetCount => m_TargetCount;
-        /// <summary>每个目标游戏的胜利事实增加的收集数量。</summary>
-        public int CollectionPerWin => m_CollectionPerWin;
         public Sprite CollectibleIcon => m_CollectibleIcon;
+        public string HomeWidgetAssetName => m_HomeWidgetAssetName;
         public IReadOnlyList<CollectorTaskDefinition> Tasks => m_Tasks;
+        [SerializeField] private ActivityWeeklySchedule m_WeeklySchedule = new ActivityWeeklySchedule();
+        public ActivityWeeklySchedule WeeklySchedule => m_WeeklySchedule;
+        public ActivityPeriod GetPeriod(DateTimeOffset now) => m_WeeklySchedule.Resolve(now, StartUtc, EndUtc);
+
         public DateTimeOffset StartUtc => DateTimeOffset.FromUnixTimeSeconds(m_StartUtcUnixSeconds);
         public DateTimeOffset EndUtc => DateTimeOffset.FromUnixTimeSeconds(m_EndUtcUnixSeconds);
 
         public bool IsActiveAt(DateTimeOffset utcNow)
         {
             DateTimeOffset now = utcNow.ToUniversalTime();
-            return now >= StartUtc && now < EndUtc;
+            return GetPeriod(now).Contains(now);
         }
 
         public CollectorTaskDefinition GetTask(int tier)
@@ -95,6 +98,7 @@ namespace Lokas.Activities.Collector
 
         public void ValidateConfiguration()
         {
+            m_WeeklySchedule.Validate();
             ActivityContract.RequireId(m_CollectorId, nameof(m_CollectorId));
             if (string.IsNullOrWhiteSpace(m_DisplayName))
                 throw new InvalidOperationException("Collector display name is required.");
@@ -106,8 +110,6 @@ namespace Lokas.Activities.Collector
                 throw new InvalidOperationException("Collector unlock level cannot be negative.");
             if (m_TargetCount <= 0)
                 throw new InvalidOperationException("Collector target count must be positive.");
-            if (m_CollectionPerWin <= 0)
-                throw new InvalidOperationException("Collector collection per win must be positive.");
             if (m_Tasks == null || m_Tasks.Length == 0)
                 throw new InvalidOperationException("Collector needs at least one task reward.");
 
@@ -115,9 +117,7 @@ namespace Lokas.Activities.Collector
             foreach (CollectorTaskDefinition task in m_Tasks)
             {
                 if (task == null) throw new InvalidOperationException("Collector contains a null task definition.");
-                // RequiredCount is the amount for this task only. It is intentionally allowed
-                // to repeat (for example 50/50/50/50/50) because progress resets when a tier
-                // is completed instead of carrying into the next tier.
+                // RequiredCount is the amount for this task only, so multiple tiers may have the same target.
                 task.Validate(previousTier);
                 previousTier = task.Tier;
             }
@@ -127,19 +127,11 @@ namespace Lokas.Activities.Collector
         }
 
 #if UNITY_EDITOR
-        /// <summary>
-        /// 将新增字段写回已有配置资产。安装器会用当前值调用一次，避免旧资产因未序列化新字段而在重载后丢失默认值。
-        /// </summary>
-        public void SetCollectionPerWin(int collectionPerWin)
-        {
-            if (collectionPerWin <= 0)
-                throw new ArgumentOutOfRangeException(nameof(collectionPerWin));
-            m_CollectionPerWin = collectionPerWin;
-        }
+        public void SetHomeWidgetAssetName(string assetName) => m_HomeWidgetAssetName = assetName;
 
         public void SetInstallationData(string collectorId, string displayName, string entryLabel,
             long startUtcUnixSeconds, long endUtcUnixSeconds, int unlockLevel, bool editorAlwaysUnlocked,
-            int targetCount, int collectionPerWin, Sprite collectibleIcon, CollectorTaskDefinition[] tasks)
+            int targetCount, Sprite collectibleIcon, CollectorTaskDefinition[] tasks)
         {
             m_CollectorId = collectorId;
             m_DisplayName = displayName;
@@ -149,7 +141,6 @@ namespace Lokas.Activities.Collector
             m_UnlockLevel = unlockLevel;
             m_EditorAlwaysUnlocked = editorAlwaysUnlocked;
             m_TargetCount = targetCount;
-            m_CollectionPerWin = collectionPerWin;
             m_CollectibleIcon = collectibleIcon;
             m_Tasks = tasks ?? Array.Empty<CollectorTaskDefinition>();
         }

@@ -78,4 +78,25 @@ namespace Lokas
             Won = won;
         }
     }
+
+    /// <summary>目标游戏确认胜利后提供该局实际消除的 Tile 数量。</summary>
+    public sealed class ActivityTilesClearedFact : IActivityGameFact
+    {
+        private readonly ActivityLevelCompletedFact m_Completion;
+
+        public string FactId => m_Completion.FactId;
+        public string GameId => m_Completion.GameId;
+        public string SessionId => m_Completion.SessionId;
+        public long Sequence => m_Completion.Sequence;
+        public DateTimeOffset OccurredAtUtc => m_Completion.OccurredAtUtc;
+        public int Count { get; }
+
+        public ActivityTilesClearedFact(ActivityLevelCompletedFact completion, int count)
+        {
+            m_Completion = completion ?? throw new ArgumentNullException(nameof(completion));
+            if (!completion.Won) throw new ArgumentException("Tile collection requires a win.", nameof(completion));
+            if (count <= 0) throw new ArgumentOutOfRangeException(nameof(count));
+            Count = count;
+        }
+    }
 }

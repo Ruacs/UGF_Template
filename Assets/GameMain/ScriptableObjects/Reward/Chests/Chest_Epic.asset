@@ -10,9 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b1d2ae078ed6254498d4e78c387f5f52, type: 3}
-  m_Name: Chest_Epic
+  m_Name: Chest_Rank_3
   m_EditorClassIdentifier: 
   id: 10008
-  displayName: "\u53F2\u8BD7"
-  sprite: {fileID: -540887308, guid: 6dbefb4c79f123e48834efdcf6670207, type: 3}
+  displayName: "\u7B2C3\u540D"
+  sprite: {fileID: -1681533131, guid: 340c13d2da55d49a291ad7c91690ad14, type: 3}
   m_Tier: 2
+  m_OpenedSprite: {fileID: 190026695, guid: 340c13d2da55d49a291ad7c91690ad14, type: 3}
+  m_PresentationKey: RankGiftBox
+  m_PresentationVariant: 2

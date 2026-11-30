@@ -1,8 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
 using Cysharp.Threading.Tasks;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,129 +9,126 @@ namespace Lokas.Activities.Race.UI
     public sealed class RaceStartUIPanel : UGuiForm
     {
         private RaceActivityModule m_Module;
-        private TMP_Text m_Countdown;
-        private TMP_Text[] m_RewardTexts;
-        private Button m_StartButton;
-        private Button m_CloseButton;
+        [SerializeField] private RewardChestView[] m_RewardChests;
+        [SerializeField] private Button m_StartButton;
+        [SerializeField] private Button m_CloseButton;
+        [SerializeField] private CountdownView m_Countdown;
         private bool m_IsStarting;
-        private float m_NextCountdownRefresh;
+        private float m_NextRefreshAt;
+        private int m_OpenVersion;
+        private int m_BoundEventId;
 
         protected override void OnInit(object userData)
         {
             base.OnInit(userData);
-            if (!BindPrefab())
-            {
-                enabled = false;
-                return;
-            }
-            m_StartButton.AddSafeClick(OnClickStart);
-            m_CloseButton.AddSafeClick(() => Close());
+            if (m_StartButton != null) m_StartButton.AddSafeClickWithSound(OnClickStart);
+            if (m_CloseButton != null) m_CloseButton.AddSafeClickWithSound(() => Close(), SoundId.SFX_UI_Close);
         }
 
         protected override void OnOpen(object userData)
         {
             base.OnOpen(userData);
-            m_Module = ExtractModule(userData);
+            m_OpenVersion++;
+            var arguments = ActivityStartPageArguments.FromUserData(userData);
+            m_Module = arguments?.Module as RaceActivityModule ?? ExtractModule(userData);
             if (m_Module != null) m_Module.StateChanged += Refresh;
+            BindRewards();
             Refresh();
+            arguments?.ConfirmShownAsync(this).Forget(Debug.LogException);
+        }
+
+        public override void InitLocalization()
+        {
+            base.InitLocalization();
+            if (m_RewardChests != null)
+                foreach (RewardChestView chest in m_RewardChests)
+                    if (chest != null) chest.RefreshLocalization();
         }
 
         protected override void OnClose(bool isShutdown, object userData)
         {
+            m_OpenVersion++;
             if (m_Module != null) m_Module.StateChanged -= Refresh;
             m_Module = null;
+            m_Countdown?.Clear();
             m_IsStarting = false;
+            if (m_RewardChests != null)
+                foreach (RewardChestView chest in m_RewardChests)
+                    if (chest != null) chest.HidePreview();
             base.OnClose(isShutdown, userData);
         }
 
         private void Update()
         {
-            if (m_Module == null || Time.unscaledTime < m_NextCountdownRefresh) return;
-            m_NextCountdownRefresh = Time.unscaledTime + 1f;
-            RefreshCountdown(m_Module.GetSnapshot());
+            if (m_Module == null || Time.unscaledTime < m_NextRefreshAt) return;
+            m_NextRefreshAt = Time.unscaledTime + 1f;
+            if (!m_Module.IsOpen) { if (Available) Close(); return; }
+            Refresh();
         }
 
-        private bool BindPrefab()
+        private void BindRewards()
         {
-            m_Countdown = RaceUiLookup.Text(transform, "Root/Content/RemainTimeArea_back/RemainTimeArea/RemainTime");
-            m_RewardTexts = new[]
+            if (m_RewardChests == null) return;
+            m_BoundEventId = m_Module?.CurrentEventId ?? 0;
+            var rewards = m_Module?.CurrentRankRewards;
+            for (int index = 0; index < m_RewardChests.Length; index++)
             {
-                RaceUiLookup.Text(transform, "Root/Content/RewardArea/Top/RewardValue"),
-                RaceUiLookup.Text(transform, "Root/Content/RewardArea/Second/RewardValue"),
-                RaceUiLookup.Text(transform, "Root/Content/RewardArea/Third/RewardValue")
-            };
-            m_StartButton = RaceUiLookup.Button(transform, "Root/Content/BtnArea/FreeStartBtn");
-            m_CloseButton = RaceUiLookup.Button(transform, "Root/Btn_Close");
-            if (m_Countdown != null && m_StartButton != null && m_CloseButton != null)
-            {
-                foreach (TMP_Text rewardText in m_RewardTexts)
-                    if (rewardText == null) return false;
-                return true;
+                RewardChestView chest = m_RewardChests[index];
+                if (chest == null) continue;
+                RewardDataSO bundle = rewards != null && index < rewards.Count ? rewards[index]?.Reward : null;
+                chest.HidePreview();
+                chest.gameObject.SetActive(bundle != null && bundle.Entries.Count > 0);
+                if (bundle != null) chest.Bind(bundle.DisplayIcon, bundle.Entries);
             }
-            return false;
         }
 
         private void Refresh()
         {
-            if (m_Module == null) return;
-            RaceSnapshot snapshot = m_Module.GetSnapshot();
-            RefreshCountdown(snapshot);
-            for (int index = 0; index < m_RewardTexts.Length; index++)
-            {
-                bool visible = index < snapshot.RankRewards.Count;
-                m_RewardTexts[index].gameObject.SetActive(visible);
-                if (visible) m_RewardTexts[index].text = DescribeRewards(snapshot.RankRewards[index].Rewards);
-            }
-            m_StartButton.interactable = snapshot.CanJoin && !m_IsStarting;
-        }
-
-        private void RefreshCountdown(RaceSnapshot snapshot)
-        {
+            var snapshot = m_Module?.GetSnapshot();
             if (m_Countdown != null)
-                m_Countdown.text = RaceUiFactory.FormatCountdown(snapshot.EndUtc - DateTimeOffset.UtcNow);
+            {
+                if (m_Module != null)
+                    m_Countdown.SetEndTime(m_Module.Config.GetPeriod(DateTimeOffset.UtcNow).EndUtc);
+                else m_Countdown.Clear();
+            }
+            if (m_Module != null && m_BoundEventId != m_Module.CurrentEventId) BindRewards();
+            if (m_StartButton != null)
+                m_StartButton.interactable = snapshot != null && !m_IsStarting && snapshot.CanJoin;
         }
 
-        private void OnClickStart()
-        {
-            StartAsync().Forget(Debug.LogException);
-        }
+        private void OnClickStart() => StartAsync().Forget(Debug.LogException);
 
         private async UniTask StartAsync()
         {
-            if (m_IsStarting || m_Module == null) return;
+            if (m_IsStarting || m_Module == null || !m_Module.GetSnapshot().CanJoin) return;
+            RaceActivityModule module = m_Module;
+            var home = GameEntry.UI.GetUIForm(UIFormId.MainUIPanel) as MainUIPanel;
+            if (home == null || !home.Available || home.PowerCurrency == null || home.PowerCurrency.rt_icon == null)
+                throw new InvalidOperationException("Race start requires the home page and its power currency view.");
+            int version = m_OpenVersion;
             m_IsStarting = true;
             Refresh();
+            using IDisposable displayHold = home.PowerCurrency.HoldDisplay();
             try
             {
-                if (await m_Module.StartRaceAsync())
+                if (await module.StartRaceAsync())
                 {
-                    await m_Module.OpenMainAsync();
-                    Close();
+                    if (version != m_OpenVersion || !ReferenceEquals(m_Module, module) || !home.Available) return;
+                    Close(false);
+                    await home.PresentRaceStartRewardAsync(module, displayHold);
                 }
             }
             finally
             {
-                m_IsStarting = false;
-                if (m_Module != null) Refresh();
+                if (version == m_OpenVersion && ReferenceEquals(m_Module, module))
+                {
+                    m_IsStarting = false;
+                    Refresh();
+                }
             }
         }
 
         private static RaceActivityModule ExtractModule(object userData) =>
             (userData as ActivityPageUserData)?.Request.Arguments as RaceActivityModule;
-
-        private static string DescribeRewards(IReadOnlyList<RewardEntry> rewards)
-        {
-            if (rewards == null || rewards.Count == 0) return string.Empty;
-            var values = new List<string>();
-            foreach (RewardEntry reward in rewards)
-            {
-                if (reward == null) continue;
-                var builder = new StringBuilder();
-                if (!string.IsNullOrWhiteSpace(reward.DisplayName)) builder.Append(reward.DisplayName).Append(' ');
-                builder.Append(reward.RequestAmount);
-                values.Add(builder.ToString());
-            }
-            return string.Join(" ", values);
-        }
     }
 }

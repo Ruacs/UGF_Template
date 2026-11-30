@@ -18,6 +18,10 @@ namespace Lokas.Activities.SeasonPass.UI
         [SerializeField] private TMP_Text m_RequiredChargeText;
         [Tooltip("奖励列表的总充能时间线（0 到 1），独立于主页顶部的当前 Tier 局部进度。")]
         [SerializeField] private Image m_ProgressFill;
+        [SerializeField] private Image m_MilestoneBadge;
+        [SerializeField] private Sprite m_IncompleteBadge;
+        [SerializeField] private Sprite m_CompletedBadge;
+        [SerializeField] private GameObject m_CurrentHighlight;
 
         [Header("Reward Lanes")]
         [SerializeField] private RewardLaneBindings m_FreeLane = new RewardLaneBindings();
@@ -28,6 +32,7 @@ namespace Lokas.Activities.SeasonPass.UI
         private Action<int> m_OnClaimPremium;
         private Action m_OnPremiumLaneClick;
         private bool m_FreeClaimListenerBound;
+        private bool m_FreeLaneListenerBound;
         private bool m_PremiumClaimListenerBound;
         private bool m_PremiumLaneListenerBound;
         private bool m_CanClaimFree;
@@ -57,30 +62,32 @@ namespace Lokas.Activities.SeasonPass.UI
             [SerializeField] private Button m_RewardButton;
             [SerializeField] private Button m_ClaimButton;
             [SerializeField] private TMP_Text m_ClaimButtonText;
+            [SerializeField] private GameObject m_ClaimGlow;
             [SerializeField] private GameObject m_LockedMask;
             [SerializeField] private GameObject m_ClaimedMask;
+            [SerializeField] private RectTransform m_ClaimedMark;
+            private IReadOnlyList<RewardEntry> m_Rewards;
+            private Tween m_ClaimGlowTween;
+            private Tween m_ClaimedFeedbackTween;
 
             public Button RewardButton => m_RewardButton;
             public Button ClaimButton => m_ClaimButton;
-
-            public void SetRewardPreviewInteractable(bool interactable)
-            {
-                if (m_RewardContentRoot == null) return;
-                foreach (Button button in m_RewardContentRoot.GetComponentsInChildren<Button>(true))
-                    button.interactable = interactable;
-            }
+            public RewardItemView SingleRewardView => m_RewardSlot != null ? m_RewardSlot.SingleItemView : null;
 
             public void Refresh(SeasonPassRewardDefinition bundle, IReadOnlyList<RewardEntry> rewards, RewardState state,
                 bool showLockedMask, bool allowRewardCardClick)
             {
+                m_Rewards = rewards;
                 bool hasRewards = state != RewardState.Empty;
                 bool claimed = state == RewardState.Claimed;
                 bool canClaim = state == RewardState.Claimable;
 
+                if (m_ClaimButtonText != null && GameEntry.Localization != null)
+                    m_ClaimButtonText.text = GameEntry.Localization.GetString(LocalizationKeys.Btn_Claim);
                 SetText(m_RewardsText, Describe(rewards));
                 if (m_RewardSlot != null) m_RewardSlot.Bind(bundle);
                 if (m_RewardContentRoot != null) m_RewardContentRoot.gameObject.SetActive(hasRewards);
-                // 奖励卡不直接领取；未购买高级通行证时用于打开购买页。
+                // 宝箱由奖励槽绑定并处理预览。高级卡片的背景点击用于打开购买页。
                 if (m_RewardButton != null) m_RewardButton.interactable = allowRewardCardClick;
                 if (m_ClaimButton != null)
                 {
@@ -88,18 +95,72 @@ namespace Lokas.Activities.SeasonPass.UI
                     m_ClaimButton.gameObject.SetActive(canClaim);
                 }
 
+                SetActive(m_ClaimGlow, canClaim);
+                RefreshClaimGlow();
+                if (!claimed) StopClaimedFeedback();
                 SetActive(m_ClaimedMask, claimed);
                 SetActive(m_LockedMask, showLockedMask && hasRewards);
             }
+
+            public void RefreshLocalization()
+            {
+                if (m_ClaimButtonText != null && GameEntry.Localization != null)
+                    m_ClaimButtonText.text = GameEntry.Localization.GetString(LocalizationKeys.Btn_Claim);
+                SetText(m_RewardsText, Describe(m_Rewards));
+                if (m_RewardSlot != null) m_RewardSlot.RefreshLocalization();
+            }
+
+            public void RefreshClaimGlow()
+            {
+                if (m_ClaimGlow == null || !m_ClaimGlow.activeInHierarchy)
+                {
+                    StopClaimGlow();
+                    return;
+                }
+                if (m_ClaimGlowTween != null) return;
+
+                m_ClaimGlowTween = m_ClaimGlow.transform
+                    .DOLocalRotate(new Vector3(0f, 0f, -360f), 8f, RotateMode.FastBeyond360)
+                    .SetRelative().SetEase(Ease.Linear).SetLoops(-1).SetUpdate(true);
+            }
+
+            public void StopClaimGlow()
+            {
+                m_ClaimGlowTween?.Kill();
+                m_ClaimGlowTween = null;
+            }
+
+            public void PlayClaimedFeedback()
+            {
+                StopClaimedFeedback();
+                if (m_ClaimedMark == null || !m_ClaimedMark.gameObject.activeInHierarchy) return;
+
+                Vector3 restScale = m_ClaimedMark.localScale;
+                m_ClaimedFeedbackTween = m_ClaimedMark.DOPunchScale(restScale * .28f, .34f, 3, .4f)
+                    .SetUpdate(true)
+                    .OnKill(() =>
+                    {
+                        if (m_ClaimedMark != null) m_ClaimedMark.localScale = restScale;
+                        m_ClaimedFeedbackTween = null;
+                    });
+            }
+
+            public void StopClaimedFeedback() => m_ClaimedFeedbackTween?.Kill();
         }
 
         private void OnEnable()
         {
             EnsureClaimListener();
+            m_FreeLane.RefreshClaimGlow();
+            m_PremiumLane.RefreshClaimGlow();
         }
 
         private void OnDisable()
         {
+            m_FreeLane.StopClaimGlow();
+            m_PremiumLane.StopClaimGlow();
+            m_FreeLane.StopClaimedFeedback();
+            m_PremiumLane.StopClaimedFeedback();
             m_ProgressTween?.Kill();
             m_ProgressTween = null;
             m_HasProgressTarget = false;
@@ -111,6 +172,8 @@ namespace Lokas.Activities.SeasonPass.UI
             m_ProgressTween = null;
             if (m_FreeClaimListenerBound && m_FreeLane.ClaimButton != null)
                 m_FreeLane.ClaimButton.onClick.RemoveListener(ClaimFree);
+            if (m_FreeLaneListenerBound && m_FreeLane.RewardButton != null)
+                m_FreeLane.RewardButton.onClick.RemoveListener(OnRewardCardClicked);
             if (m_PremiumClaimListenerBound && m_PremiumLane.ClaimButton != null)
                 m_PremiumLane.ClaimButton.onClick.RemoveListener(ClaimPremium);
             if (m_PremiumLaneListenerBound && m_PremiumLane.RewardButton != null)
@@ -144,15 +207,28 @@ namespace Lokas.Activities.SeasonPass.UI
 
             RewardState freeState = GetRewardState(tier.FreeRewards, tier.FreeClaimed, unlocked, tier.CanClaimFree);
             m_CanClaimFree = freeState == RewardState.Claimable && onClaimFree != null;
-            m_FreeLane.Refresh(tier.FreeReward, tier.FreeRewards, freeState, showLockedMask: false, allowRewardCardClick: false);
-            m_FreeLane.SetRewardPreviewInteractable(true);
+            m_FreeLane.Refresh(tier.FreeReward, tier.FreeRewards, freeState,
+                showLockedMask: false, allowRewardCardClick: freeState != RewardState.Empty);
 
             RewardState premiumState = GetRewardState(tier.PremiumRewards, tier.PremiumClaimed, unlocked, tier.CanClaimPremium);
             m_CanClaimPremium = premiumState == RewardState.Claimable && onClaimPremium != null;
             m_PremiumLane.Refresh(tier.PremiumReward, tier.PremiumRewards, premiumState,
                 showLockedMask: !premiumActivated, allowRewardCardClick: !premiumActivated);
-            m_PremiumLane.SetRewardPreviewInteractable(premiumActivated);
         }
+
+        public void RefreshRewardLocalization()
+        {
+            m_FreeLane.RefreshLocalization();
+            m_PremiumLane.RefreshLocalization();
+        }
+
+        internal void PlayClaimedFeedback(SeasonPassTrack track)
+        {
+            (track == SeasonPassTrack.Premium ? m_PremiumLane : m_FreeLane).PlayClaimedFeedback();
+        }
+
+        internal RewardItemView GetSingleRewardView(SeasonPassTrack track) =>
+            (track == SeasonPassTrack.Premium ? m_PremiumLane : m_FreeLane).SingleRewardView;
 
         public void ApplyFont(TMP_FontAsset font)
         {
@@ -166,6 +242,11 @@ namespace Lokas.Activities.SeasonPass.UI
             {
                 m_FreeLane.ClaimButton.onClick.AddListener(ClaimFree);
                 m_FreeClaimListenerBound = true;
+            }
+            if (!m_FreeLaneListenerBound && m_FreeLane.RewardButton != null)
+            {
+                m_FreeLane.RewardButton.onClick.AddListener(OnRewardCardClicked);
+                m_FreeLaneListenerBound = true;
             }
             if (!m_PremiumClaimListenerBound && m_PremiumLane.ClaimButton != null)
             {
@@ -181,33 +262,67 @@ namespace Lokas.Activities.SeasonPass.UI
 
         private void ClaimFree()
         {
-            if (m_CanClaimFree) m_OnClaimFree?.Invoke(m_Tier);
+            if (!m_CanClaimFree) return;
+            UIExtension.PlayClickVibration();
+            GameEntry.Sound?.PlayUISound(SoundId.SFX_UI_Click);
+            m_OnClaimFree?.Invoke(m_Tier);
+        }
+
+        private void OnRewardCardClicked()
+        {
+            UIExtension.PlayClickVibration();
+            GameEntry.Sound?.PlayUISound(SoundId.SFX_UI_Click);
         }
 
         private void ClaimPremium()
         {
-            if (m_CanClaimPremium) m_OnClaimPremium?.Invoke(m_Tier);
+            if (!m_CanClaimPremium) return;
+            UIExtension.PlayClickVibration();
+            GameEntry.Sound?.PlayUISound(SoundId.SFX_UI_Click);
+            m_OnClaimPremium?.Invoke(m_Tier);
         }
 
         private void OpenGoldPassPurchase()
         {
-            if (!m_PremiumActivated) m_OnPremiumLaneClick?.Invoke();
+
+            UIExtension.PlayClickVibration();
+            GameEntry.Sound?.PlayUISound(SoundId.SFX_UI_Click);
+            if (m_PremiumActivated) return;
+            m_OnPremiumLaneClick?.Invoke();
         }
 
         private void RefreshMilestone(SeasonPassTierSnapshot tier, float tierProgressFill)
         {
             SetText(m_TierText, tier.Tier.ToString());
-            SetText(m_RequiredChargeText,tier.RequiredCharge.ToString());
+            SetText(m_RequiredChargeText, tier.RequiredCharge.ToString());
             SetProgress(Mathf.Clamp01(tierProgressFill));
+        }
+
+        internal void SetDisplayedProgress(float fill)
+        {
+            m_ProgressTween?.Kill();
+            m_ProgressTween = null;
+            m_ProgressTarget = Mathf.Clamp01(fill);
+            m_HasProgressTarget = true;
+            ApplyDisplayedFill(m_ProgressTarget);
+        }
+
+        internal void SetCurrentHighlight(bool isCurrent) => SetActive(m_CurrentHighlight, isCurrent);
+
+        private void ApplyDisplayedFill(float fill)
+        {
+            if (m_ProgressFill != null) m_ProgressFill.fillAmount = fill;
+            if (m_MilestoneBadge != null)
+                m_MilestoneBadge.sprite = fill >= 1f ? m_CompletedBadge : m_IncompleteBadge;
         }
 
         private void SetProgress(float target)
         {
             if (m_ProgressFill == null) return;
 
-            if (!m_HasProgressTarget)
+            if (!Application.isPlaying || !m_HasProgressTarget)
             {
-                m_ProgressFill.fillAmount = target;
+                ApplyDisplayedFill(target);
                 m_ProgressTarget = target;
                 m_HasProgressTarget = true;
                 return;
@@ -217,7 +332,7 @@ namespace Lokas.Activities.SeasonPass.UI
             m_ProgressTween?.Kill();
             m_ProgressTarget = target;
             m_ProgressTween = DOTween.To(() => m_ProgressFill.fillAmount,
-                    value => m_ProgressFill.fillAmount = value, target, ProgressTweenDuration)
+                    ApplyDisplayedFill, target, ProgressTweenDuration)
                 .SetEase(Ease.OutCubic)
                 .SetTarget(this);
         }

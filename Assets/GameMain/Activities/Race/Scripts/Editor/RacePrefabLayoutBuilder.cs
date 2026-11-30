@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Lokas.Activities.Race.UI;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityGameFramework.Runtime;
 
 namespace Lokas.Activities.Race.Editor
 {
@@ -24,7 +26,8 @@ namespace Lokas.Activities.Race.Editor
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             if (prefab == null) return;
             string marker = prefabPath == UiPath + "RaceMainUIPanel.prefab" ? "SafeArea" :
-                prefabPath == UiPath + "RaceStartUIPanel.prefab" ? "Root/Content/RaceArt" : "Root/Content/Content_01";
+                prefabPath == UiPath + "RaceStartUIPanel.prefab" ? "Root/Content/RaceArt" :
+                prefabPath == UiPath + "RaceResultUIPanel.prefab" ? "Root/NextButton" : "Root/Content/Content_01";
             if (prefab.transform.Find(marker) == null) RebuildDocumentLayout(prefabPath);
         }
 
@@ -33,6 +36,7 @@ namespace Lokas.Activities.Race.Editor
             RebuildDocumentLayout(UiPath + "RaceStartUIPanel.prefab");
             RebuildDocumentLayout(UiPath + "RaceMainUIPanel.prefab");
             RebuildDocumentLayout(UiPath + "RaceDetailUIPanel.prefab");
+            RebuildDocumentLayout(UiPath + "RaceResultUIPanel.prefab");
         }
 
         private static void RebuildDocumentLayout(string prefabPath)
@@ -44,6 +48,7 @@ namespace Lokas.Activities.Race.Editor
                 if (prefabPath == UiPath + "RaceStartUIPanel.prefab") BuildStart(root);
                 else if (prefabPath == UiPath + "RaceMainUIPanel.prefab") BuildMain(root);
                 else if (prefabPath == UiPath + "RaceDetailUIPanel.prefab") BuildDetail(root);
+                else if (prefabPath == UiPath + "RaceResultUIPanel.prefab") BuildResult(root);
                 else throw new InvalidOperationException(prefabPath);
                 RestoreTextValues(root.transform, textValues);
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -210,21 +215,6 @@ namespace Lokas.Activities.Race.Editor
                 BuildLane(cars, index, new Vector2(x, 0f), new Vector2(x + 0.2f, 1f));
             }
 
-            RectTransform result = CreateImage(safe, "RaceResultPanel", new Vector2(0.12f, 0.25f),
-                new Vector2(0.88f, 0.68f), new Color(0.17f, 0.12f, 0.40f, 0.98f));
-            RectTransform resultBody = CreateNode(result, "Bg", Vector2.zero, Vector2.one);
-            CreateArt(resultBody, "Gift", "race_step03_1989.png", new Vector2(0.15f, 0.40f),
-                new Vector2(0.85f, 0.73f));
-            CreateText(resultBody, "RankingText", new Vector2(0.17f, 0.74f), new Vector2(0.83f, 0.90f),
-                48f, TextAlignmentOptions.Center, Color.white);
-            CreateText(resultBody, "RewardValue", new Vector2(0.13f, 0.26f), new Vector2(0.87f, 0.39f),
-                25f, TextAlignmentOptions.Center, Color.white);
-            Button claim = CreateButton(resultBody, "NextBtn", new Vector2(0.25f, 0.08f),
-                new Vector2(0.75f, 0.22f), new Color(1f, 0.48f, 0.04f));
-            CreateText(claim.transform, "NextBtnText", Vector2.zero, Vector2.one, 40f,
-                TextAlignmentOptions.Center, Color.white);
-            result.gameObject.SetActive(false);
-
             Button detail = CreateButton(safe, "DetailBtn", new Vector2(0.87f, 0.925f),
                 new Vector2(0.97f, 0.976f), new Color(0.30f, 0.40f, 0.65f));
             detail.GetComponent<Image>().sprite = AssetDatabase.LoadAssetAtPath<Sprite>(CirclePath);
@@ -233,6 +223,70 @@ namespace Lokas.Activities.Race.Editor
             SetCloseButton(root.transform, new Vector2(0.04f, 0.925f), new Vector2(0.15f, 0.976f));
             CreateNode(safe, "GIftBoxAnimV2", Vector2.zero, Vector2.one).gameObject.SetActive(false);
             CreateNode(safe, "ConfettiBlast", Vector2.zero, Vector2.one).gameObject.SetActive(false);
+        }
+
+        private static void BuildResult(GameObject root)
+        {
+            RectTransform panel = Required(root.transform, "Root");
+            DisableLayout(panel);
+            ClearChildren(panel);
+            SetRect(panel, Vector2.zero, Vector2.one);
+            root.GetComponent<Image>().color = new Color(0, 0, 0, 0.68f);
+            root.GetComponent<Image>().raycastTarget = true;
+            Image panelImage = panel.GetComponent<Image>();
+            if (panelImage != null) { panelImage.color = Color.clear; panelImage.raycastTarget = false; }
+            var art = AssetDatabase.LoadAllAssetsAtPath("Assets/GameMain/Activities/Race/Textures/Race/Atlas_Race.png")
+                .OfType<Sprite>().ToDictionary(sprite => sprite.name);
+            var commonArt = AssetDatabase.LoadAllAssetsAtPath("Assets/GameMain/UI/Textures/ActivityShared/Atlas_ActivityCommon.png")
+                .OfType<Sprite>().ToDictionary(sprite => sprite.name);
+            RectTransform banner = CreateImage(panel, "FinishBanner", new Vector2(0.03f, 0.67f), new Vector2(0.97f, 0.775f), Color.white);
+            banner.GetComponent<Image>().sprite = art["horse_race_popup_title_bg"];
+            TMP_Text finish = CreateResultText(banner, "Title", new Vector2(0.1f, 0.18f), new Vector2(0.9f, 0.85f),
+                100, new Color(1f, 0.97f, 0.66f), "Title_Popup_OutlinePurpleShadow");
+            finish.text = "Finish!";
+            finish.gameObject.AddComponent<UIStringKey>().Key = "Race.Result.Finish";
+            RectTransform glow = CreateImage(panel, "RankGlow", new Vector2(0.5f, 0.53f), new Vector2(0.5f, 0.53f), Color.white);
+            glow.sizeDelta = new Vector2(560, 560);
+            glow.GetComponent<Image>().sprite = AssetDatabase.LoadAssetAtPath<Sprite>(
+                "Assets/GameMain/UI/Textures/Common/award_bg_light_01.png");
+            TMP_Text rank = CreateResultText(panel, "Rank", new Vector2(0.2f, 0.475f), new Vector2(0.8f, 0.585f),
+                148, new Color(1f, 0.77f, 0.04f), "Label_RankFirst_OutlineRedShadow");
+            rank.text = "1st";
+            Button next = CreateButton(panel, "NextButton", new Vector2(0.28f, 0.27f), new Vector2(0.72f, 0.35f), Color.white);
+            next.GetComponent<Image>().sprite = commonArt["activity_btn_green"];
+            next.GetComponent<Image>().type = Image.Type.Sliced;
+            TMP_Text nextLabel = CreateResultText(next.transform, "Label", new Vector2(0.08f, 0.12f), new Vector2(0.92f, 0.88f),
+                80, Color.white, "Shared_Positive_OutlineGreenShadow");
+            nextLabel.text = "Next";
+            nextLabel.gameObject.AddComponent<UIStringKey>().Key = "Btn.Next";
+            Vector2[] pieces = { new Vector2(.03f,.88f), new Vector2(.91f,.97f), new Vector2(.42f,.96f), new Vector2(.77f,.91f),
+                new Vector2(.18f,.84f), new Vector2(.96f,.79f), new Vector2(.08f,.69f), new Vector2(.69f,.61f),
+                new Vector2(.98f,.61f), new Vector2(.04f,.52f), new Vector2(.91f,.42f), new Vector2(.18f,.34f), new Vector2(.7f,.24f) };
+            Color[] colors = { Color.yellow, new Color(1,.17f,.15f), new Color(.02f,.9f,.96f), new Color(.3f,.9f,.03f), new Color(1,.35f,.72f) };
+            for (int index = 0; index < pieces.Length; index++)
+            {
+                RectTransform piece = CreateImage(panel, "Confetti_" + index, pieces[index], pieces[index], colors[index % colors.Length]);
+                piece.sizeDelta = new Vector2(12, index % 3 == 0 ? 38 : 22);
+                piece.localEulerAngles = new Vector3(0, 0, index % 2 == 0 ? 48 : -27);
+            }
+            var bindings = new SerializedObject(root.GetComponent<RaceResultUIPanel>());
+            bindings.FindProperty("m_RankText").objectReferenceValue = rank;
+            bindings.FindProperty("m_RankContent").objectReferenceValue = panel.gameObject;
+            bindings.FindProperty("m_NextButton").objectReferenceValue = next;
+            bindings.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static TMP_Text CreateResultText(Transform parent, string name, Vector2 min, Vector2 max,
+            float size, Color color, string style)
+        {
+            TMP_Text text = CreateText(parent, name, min, max, size, TextAlignmentOptions.Center, color);
+            text.font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/GameMain/Fonts/MFont_BASE.asset");
+            text.enableWordWrapping = false;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = size * .6f;
+            text.fontSizeMax = size;
+            text.gameObject.AddComponent<TMPStyleApplier>().SetStyleKey(style, false);
+            return text;
         }
 
         private static void BuildLane(Transform parent, int index, Vector2 min, Vector2 max)

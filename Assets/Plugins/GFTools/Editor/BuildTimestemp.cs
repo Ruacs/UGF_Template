@@ -10,7 +10,7 @@ public class BuildTimestamp
     [PostProcessBuild(1)]
     public static void OnPostprocessBuild(BuildTarget target, string path)
     {
-        if (target == BuildTarget.WebGL || target == BuildTarget.iOS || target == BuildTarget.tvOS) return;
+        if (target == BuildTarget.StandaloneOSX || target == BuildTarget.WebGL || target == BuildTarget.iOS || target == BuildTarget.tvOS) return;
 
         try
         {

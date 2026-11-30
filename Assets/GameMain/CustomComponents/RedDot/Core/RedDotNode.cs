@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace UnityGameFramework.Runtime.RedDot
+namespace Lokas
 {
     public sealed class RedDotNode
     {
@@ -21,7 +21,7 @@ namespace UnityGameFramework.Runtime.RedDot
         public bool IsActive => TotalCount > 0;
         public IReadOnlyDictionary<string, RedDotNode> Children => m_Children;
 
-        public RedDotNode GetOrAddChild(string name)
+        internal RedDotNode GetOrAddChild(string name)
         {
             if (m_Children.TryGetValue(name, out RedDotNode child))
                 return child;
@@ -32,7 +32,7 @@ namespace UnityGameFramework.Runtime.RedDot
             return child;
         }
 
-        public bool SetSelfCount(int count)
+        internal bool SetSelfCount(int count)
         {
             if (count < 0)
                 count = 0;
@@ -44,7 +44,7 @@ namespace UnityGameFramework.Runtime.RedDot
             return true;
         }
 
-        public int RecalculateTotalCount()
+        internal int RecalculateTotalCount()
         {
             int total = SelfCount;
             foreach (RedDotNode child in m_Children.Values)

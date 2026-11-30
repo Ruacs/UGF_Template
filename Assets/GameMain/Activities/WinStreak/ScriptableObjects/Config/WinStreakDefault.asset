@@ -1,0 +1,203 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db5da42f033204c498a3e23f8e046585, type: 3}
+  m_Name: WinStreakDefault
+  m_EditorClassIdentifier: 
+  m_EventId: 2
+  m_StreakId: hexa_win_streak_event_2_202609
+  m_DisplayName: Win Streak
+  m_EntryLabel: Activity.Entry.WinStreak
+  m_StartUtcUnixSeconds: 1793462400
+  m_EndUtcUnixSeconds: 1796054400
+  m_UnlockLevel: 40
+  m_ProgressPerWin: 1
+  m_ResetOnLoss: 1
+  m_EditorAlwaysUnlocked: 1
+  m_Checkpoints:
+  - m_Checkpoint: 2
+    m_RewardId: 5001
+    m_ChestTier: 0
+    m_Reward: {fileID: 11400000, guid: d5396fa6a2f48454d90992550dce8b52, type: 2}
+  - m_Checkpoint: 5
+    m_RewardId: 5002
+    m_ChestTier: 0
+    m_Reward: {fileID: 11400000, guid: 96d299ef8b8a90f4dab01f857979e667, type: 2}
+  - m_Checkpoint: 8
+    m_RewardId: 5003
+    m_ChestTier: 0
+    m_Reward: {fileID: 11400000, guid: 1dfba100d02a9a243a57a10060566299, type: 2}
+  - m_Checkpoint: 16
+    m_RewardId: 5005
+    m_ChestTier: 1
+    m_Reward: {fileID: 11400000, guid: ff2fa0b1bd375864d8e18d525b925ad1, type: 2}
+  - m_Checkpoint: 24
+    m_RewardId: 5006
+    m_ChestTier: 1
+    m_Reward: {fileID: 11400000, guid: e000eb6760b30be46b2994635b289ba0, type: 2}
+  - m_Checkpoint: 36
+    m_RewardId: 5007
+    m_ChestTier: 2
+    m_Reward: {fileID: 11400000, guid: a16e6cee29332214b933408b2bb61e6e, type: 2}
+  - m_Checkpoint: 48
+    m_RewardId: 5010
+    m_ChestTier: 2
+    m_Reward: {fileID: 11400000, guid: 84391446b09569246a329e762231147e, type: 2}
+  - m_Checkpoint: 70
+    m_RewardId: 5012
+    m_ChestTier: 3
+    m_Reward: {fileID: 11400000, guid: 266040bcc7c0d2f4383711cd7ad4ab4c, type: 2}
+  m_ContentSelection:
+    Enabled: 1
+    Rules:
+    - MinStageLevel: 1
+      MaxStageLevel: 200
+      EventIds: 01000000
+    - MinStageLevel: 201
+      MaxStageLevel: -1
+      EventIds: 0200000003000000
+  m_ContentGroups:
+  - EventId: 1
+    Checkpoints:
+    - m_Checkpoint: 2
+      m_RewardId: 5201
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: 1c01e338f830af84e82af74c8e572f3e, type: 2}
+    - m_Checkpoint: 5
+      m_RewardId: 5202
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: 3a2ec1c730ffbfc4283f2f7aee79484f, type: 2}
+    - m_Checkpoint: 8
+      m_RewardId: 5203
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: fce0c50c45c6b674bb6ad6a883b27bbf, type: 2}
+    - m_Checkpoint: 12
+      m_RewardId: 5204
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: a782e3a5029429043895439e8cdaeb8c, type: 2}
+    - m_Checkpoint: 17
+      m_RewardId: 5205
+      m_ChestTier: 1
+      m_Reward: {fileID: 11400000, guid: 5e466a7a09a0d4746af19790411f685f, type: 2}
+    - m_Checkpoint: 23
+      m_RewardId: 5206
+      m_ChestTier: 1
+      m_Reward: {fileID: 11400000, guid: 7d7961184b4731142ac546738c503a2c, type: 2}
+    - m_Checkpoint: 30
+      m_RewardId: 5207
+      m_ChestTier: 1
+      m_Reward: {fileID: 11400000, guid: 79d40c8920c394244afcecefe527ce98, type: 2}
+    - m_Checkpoint: 37
+      m_RewardId: 5208
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: 3429cf8a2c92877448c7dcb8e36538fb, type: 2}
+    - m_Checkpoint: 45
+      m_RewardId: 5209
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: bd0683b4c3b146c4fb579f46c8ce53a0, type: 2}
+    - m_Checkpoint: 60
+      m_RewardId: 5210
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: 8059098c22d840a40af48fec39bbdec7, type: 2}
+    - m_Checkpoint: 80
+      m_RewardId: 5211
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: 31ada04f6c5bf83448c2a837878d5dbb, type: 2}
+    - m_Checkpoint: 100
+      m_RewardId: 5212
+      m_ChestTier: 3
+      m_Reward: {fileID: 11400000, guid: 2c116a00b5011004c9f7ad6b51be6be3, type: 2}
+  - EventId: 2
+    Checkpoints:
+    - m_Checkpoint: 2
+      m_RewardId: 5001
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: d5396fa6a2f48454d90992550dce8b52, type: 2}
+    - m_Checkpoint: 5
+      m_RewardId: 5002
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: 96d299ef8b8a90f4dab01f857979e667, type: 2}
+    - m_Checkpoint: 8
+      m_RewardId: 5003
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: 1dfba100d02a9a243a57a10060566299, type: 2}
+    - m_Checkpoint: 16
+      m_RewardId: 5005
+      m_ChestTier: 1
+      m_Reward: {fileID: 11400000, guid: ff2fa0b1bd375864d8e18d525b925ad1, type: 2}
+    - m_Checkpoint: 24
+      m_RewardId: 5006
+      m_ChestTier: 1
+      m_Reward: {fileID: 11400000, guid: e000eb6760b30be46b2994635b289ba0, type: 2}
+    - m_Checkpoint: 36
+      m_RewardId: 5007
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: a16e6cee29332214b933408b2bb61e6e, type: 2}
+    - m_Checkpoint: 48
+      m_RewardId: 5010
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: 84391446b09569246a329e762231147e, type: 2}
+    - m_Checkpoint: 70
+      m_RewardId: 5012
+      m_ChestTier: 3
+      m_Reward: {fileID: 11400000, guid: 266040bcc7c0d2f4383711cd7ad4ab4c, type: 2}
+  - EventId: 3
+    Checkpoints:
+    - m_Checkpoint: 2
+      m_RewardId: 5001
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: d5396fa6a2f48454d90992550dce8b52, type: 2}
+    - m_Checkpoint: 5
+      m_RewardId: 5002
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: 96d299ef8b8a90f4dab01f857979e667, type: 2}
+    - m_Checkpoint: 8
+      m_RewardId: 5003
+      m_ChestTier: 0
+      m_Reward: {fileID: 11400000, guid: 1dfba100d02a9a243a57a10060566299, type: 2}
+    - m_Checkpoint: 16
+      m_RewardId: 5005
+      m_ChestTier: 1
+      m_Reward: {fileID: 11400000, guid: ff2fa0b1bd375864d8e18d525b925ad1, type: 2}
+    - m_Checkpoint: 24
+      m_RewardId: 5006
+      m_ChestTier: 1
+      m_Reward: {fileID: 11400000, guid: e000eb6760b30be46b2994635b289ba0, type: 2}
+    - m_Checkpoint: 36
+      m_RewardId: 5007
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: a16e6cee29332214b933408b2bb61e6e, type: 2}
+    - m_Checkpoint: 48
+      m_RewardId: 5010
+      m_ChestTier: 2
+      m_Reward: {fileID: 11400000, guid: 84391446b09569246a329e762231147e, type: 2}
+    - m_Checkpoint: 70
+      m_RewardId: 5012
+      m_ChestTier: 3
+      m_Reward: {fileID: 11400000, guid: 266040bcc7c0d2f4383711cd7ad4ab4c, type: 2}
+  m_WeeklySchedule:
+    Enabled: 1
+    Windows:
+    - StartDay: 0
+      StartSecond: 0
+      EndDay: 2
+      EndSecond: 25200
+      IncludeEndSecond: 1
+    - StartDay: 2
+      StartSecond: 28800
+      EndDay: 4
+      EndSecond: 54000
+      IncludeEndSecond: 1
+    - StartDay: 4
+      StartSecond: 57600
+      EndDay: 6
+      EndSecond: 82800
+      IncludeEndSecond: 1

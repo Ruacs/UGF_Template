@@ -1,12 +1,11 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Lokas.Activities.WinStreak.UI
 {
-    /// <summary>同一份塔段预制体通过类型切换为顶部、中段或底部。</summary>
+    /// <summary>塔段的业务类型；独立预制体分别编辑各自的布局。</summary>
     public enum TowerType
     {
         Top = 0,
@@ -15,11 +14,12 @@ namespace Lokas.Activities.WinStreak.UI
     }
 
     [Serializable]
-    public struct TowerTypeData
+    public struct WinStreakNodeStyle
     {
-        public Vector2 StagePosition;
-        public Vector2 CheckpointPosition;
-        public int ProgressTrackHeight;
+        [Tooltip("未领取：例如 purple / pink。")]
+        public Sprite DefaultSprite;
+        [Tooltip("领取后：与本组默认图配对，例如 blue / green。")]
+        public Sprite ClaimedSprite;
     }
 
     /// <summary>
@@ -29,6 +29,8 @@ namespace Lokas.Activities.WinStreak.UI
     public sealed class WinStreakCheckpointRowView : MonoBehaviour
     {
         [SerializeField] private TowerType m_TowerType = TowerType.Main;
+        [Tooltip("塔顶海面裁剪区域；可见时保持背景与塔体同步。")]
+        [SerializeField] private RectTransform m_SurfaceRect;
 
         [SerializeField] private RectTransform m_StageBoxRT;
         [SerializeField] private RectTransform m_CheckpointBadgeRT;
@@ -36,7 +38,6 @@ namespace Lokas.Activities.WinStreak.UI
 
         [Header("Labels")]
         [SerializeField] private TMP_Text m_Checkpoint;
-        [SerializeField] private TMP_Text m_Reward;
 
         [Header("Visuals")]
         [SerializeField] private Image m_Tower;
@@ -44,35 +45,36 @@ namespace Lokas.Activities.WinStreak.UI
         [SerializeField] private Image m_Stage;
         [Tooltip("当前节点负责的局部进度条；不是整个活动的总进度。")]
         [SerializeField] private Image m_ProgressFill;
-        [SerializeField] private RectTransform m_RewardTooltip;
         [SerializeField] private GameObject m_CheckpointBadge;
-        [SerializeField] private GameObject m_LockedState;
-        [SerializeField] private GameObject m_ReachedState;
         [SerializeField] private GameObject m_ClaimedState;
-        [SerializeField] private Sprite[] m_ChestSprites;
+        [Tooltip("平台图：0 张保留预制体图片；1 张全部复用；多张按节点序号循环，首个奖励从元素 0 开始。与宝箱档位无关。")]
         [SerializeField] private Sprite[] m_StageSprites;
-        [SerializeField] private Sprite[] m_TowerSprites;
+        [SerializeField] private Image m_DefaultNode;
+        [Tooltip("节点配色：0 组保留预制体图片；1 组全部复用；多组从下往上循环，首个奖励用第 0 组，塔底用最后一组。每组包含默认/已领取配对。")]
+        [SerializeField] private WinStreakNodeStyle[] m_NodeStyles;
+        [SerializeField] private RewardChestView m_ChestView;
 
         [Header("Interaction")]
         [SerializeField] private Button m_ClaimButton;
 
-        [SerializeField] private TowerTypeData[] m_TowerTypeDatas;
-
+        private int m_VisualIndex;
         private Action m_ClaimAction;
-        private RewardTooltipView m_RewardTooltipView;
         private int m_SegmentStart;
         private int m_SegmentEnd;
         private int m_ClaimCheckpoint = -1;
         private bool m_CanClaim;
+        [SerializeField] private WinStreakArtLayer m_ArtLayer;
+        private WinStreakArtLayer m_StageArtLayer;
 
         public TowerType Type => m_TowerType;
+        public RectTransform SurfaceRect => m_SurfaceRect;
         public int SegmentStart => m_SegmentStart;
         public int SegmentEnd => m_SegmentEnd;
 
         private void Awake()
         {
             ResolveOptionalReferences();
-            if (m_ClaimButton != null) m_ClaimButton.AddSafeClick(OnClickClaim);
+            if (m_ClaimButton != null) m_ClaimButton.AddSafeClickWithSound(OnClickClaim);
             // The authored row is also used as a runtime template. Keep the action hidden until
             // Bind supplies a reached, claimable checkpoint.
             SetClaimButtonVisible(-1f);
@@ -86,7 +88,21 @@ namespace Lokas.Activities.WinStreak.UI
             m_CanClaim = false;
         }
 
-        /// <summary>运行时复用同一份 TowerView 预制体时切换节点类型。</summary>
+        public void ConfigureArtLayer(Canvas owner, RectTransform viewport)
+        {
+            if (owner == null || viewport == null) return;
+            if (m_ArtLayer != null)
+                m_ArtLayer.Configure(owner, viewport, m_TowerType == TowerType.Top ? -1 : -2);
+            // StageBox also owns the chest/tooltip foreground. Only its rock platform belongs
+            // behind the progress track; keep its authored transform and viewport clipping.
+            if (m_Stage != null)
+            {
+                if (m_StageArtLayer == null)
+                    m_StageArtLayer = m_Stage.GetComponent<WinStreakArtLayer>() ?? m_Stage.gameObject.AddComponent<WinStreakArtLayer>();
+                m_StageArtLayer.Configure(owner, viewport, -1);
+            }
+        }
+        /// <summary>设置业务类型；独立预制体不在绑定时改写美术布局。</summary>
         public void SetTowerType(TowerType towerType)
         {
             m_TowerType = towerType;
@@ -116,14 +132,12 @@ namespace Lokas.Activities.WinStreak.UI
             SetTower(m_TowerType);
 
             if (m_Checkpoint != null) m_Checkpoint.SetText(checkpoint.Checkpoint.ToString());
-            SetSprite(m_Chest, m_ChestSprites, (int)checkpoint.ChestTier);
-            SetSprite(m_Stage, m_StageSprites, (int)checkpoint.ChestTier);
-            SetRewardText(checkpoint);
-            SetCheckpointState(checkpoint.IsReached, checkpoint.IsClaimed);
+            SetChestSprite(checkpoint);
+            SetCheckpointState(checkpoint.IsClaimed);
             SetSegmentProgress(currentProgress, segmentStart, segmentEnd);
 
             SetRewardVisible(true);
-            ShowRewardTooltip(checkpoint);
+            if (m_ChestView != null) m_ChestView.SetRewards(checkpoint.Rewards);
             SetClaimButtonVisible(currentProgress);
         }
 
@@ -147,7 +161,7 @@ namespace Lokas.Activities.WinStreak.UI
             if (m_Checkpoint != null) m_Checkpoint.SetText(baseCheckpoint.ToString());
             SetRewardVisible(false);
             SetStageVisible(false);
-            SetCheckpointState(reached: true, claimed: true);
+            SetCheckpointState(claimed: true);
             SetSegmentProgress(currentProgress);
             SetClaimButtonVisible(currentProgress);
         }
@@ -215,124 +229,60 @@ namespace Lokas.Activities.WinStreak.UI
 
         private void ResolveOptionalReferences()
         {
-            if (m_RewardTooltip != null && m_RewardTooltipView == null)
-                m_RewardTooltipView = m_RewardTooltip.GetComponent<RewardTooltipView>();
-
-            if (m_Reward == null && m_RewardTooltip != null && m_RewardTooltipView == null)
-                m_Reward = m_RewardTooltip.GetComponentInChildren<TMP_Text>(true);
+            if (m_ChestView == null && m_Chest != null)
+                m_ChestView = m_Chest.GetComponentInParent<RewardChestView>();
         }
 
-        private void ShowRewardTooltip(WinStreakCheckpointSnapshot checkpoint)
+        /// <summary>首个奖励为 0，向上递增；塔底为 -1。按顺序而非检查点数值交替。</summary>
+        public void SetVisualIndex(int index)
         {
-            if (m_RewardTooltipView != null)
-            {
-                m_RewardTooltipView.ShowPersistent(checkpoint.Rewards);
-                return;
-            }
-
-            // Compatibility fallback for older authored rows that only contain a text tooltip.
-            if (m_RewardTooltip != null) m_RewardTooltip.localScale = Vector3.one;
+            m_VisualIndex = index;
+            ApplyVisualStyle();
         }
 
-        private void SetRewardText(WinStreakCheckpointSnapshot checkpoint)
+        private void ApplyVisualStyle()
         {
-            if (m_Reward != null) m_Reward.SetText(DescribeReward(checkpoint));
+            if (m_Stage != null && m_StageSprites != null && m_StageSprites.Length > 0)
+                ApplySprite(m_Stage, m_StageSprites[CycleIndex(m_StageSprites.Length)]);
+            if (m_NodeStyles == null || m_NodeStyles.Length == 0) return;
+            WinStreakNodeStyle style = m_NodeStyles[CycleIndex(m_NodeStyles.Length)];
+            ApplySprite(m_DefaultNode, style.DefaultSprite);
+            if (m_ClaimedState != null)
+                ApplySprite(m_ClaimedState.GetComponent<Image>(), style.ClaimedSprite);
         }
 
-        private static string DescribeReward(WinStreakCheckpointSnapshot checkpoint)
+        private int CycleIndex(int count) => ((m_VisualIndex % count) + count) % count;
+
+        private static void ApplySprite(Image image, Sprite sprite)
         {
-            if (checkpoint == null || checkpoint.Rewards == null || checkpoint.Rewards.Count == 0)
-                return "REWARD";
-
-            var values = new List<string>();
-            foreach (RewardEntry reward in checkpoint.Rewards)
-            {
-                if (reward == null) continue;
-                string amount = reward.GrantMode == RewardGrantMode.UnlimitedUse
-                    ? string.Concat(reward.RequestAmount / 60, "m")
-                    : string.Concat("x", reward.RequestAmount);
-                values.Add(string.Concat(GetEnglishRewardName(reward.ResourceKey), " ", amount));
-            }
-            return values.Count == 0 ? "REWARD" : string.Join("  ", values);
-        }
-
-        private static string GetEnglishRewardName(string resourceKey)
-        {
-            return resourceKey switch
-            {
-                "currency.money" => "COINS",
-                "effect.unlimited_life" => "LIFE",
-                "game.hammer" => "HAMMER",
-                "game.drill" => "DRILL",
-                "game.bomb" => "BOMB",
-                _ => "REWARD"
-            };
-        }
-
-        private static void SetSprite(Image image, Sprite[] sprites, int index)
-        {
-            if (image == null) return;
-            if (sprites == null || index < 0 || index >= sprites.Length || sprites[index] == null)
-            {
-                image.enabled = false;
-                return;
-            }
-
-            image.sprite = sprites[index];
+            if (image == null || sprite == null) return;
+            image.sprite = sprite;
             image.enabled = true;
+        }
+
+        private void SetChestSprite(WinStreakCheckpointSnapshot checkpoint)
+        {
+            if (m_Chest == null) return;
+            RewardChestStyleSO style = checkpoint.Reward != null ? checkpoint.Reward.ChestStyle : null;
+            Sprite sprite = style != null
+                ? checkpoint.IsClaimed && style.OpenedSprite != null ? style.OpenedSprite : style.ClosedSprite
+                : null;
+            m_Chest.sprite = sprite;
+            m_Chest.enabled = sprite != null;
         }
 
         private void SetTower(TowerType towerType)
         {
-            TowerTypeData data;
-            bool hasData = TryGetTowerTypeData(towerType, out data);
-
-            if (m_Tower != null && m_TowerSprites != null)
-            {
-                int index = (int)towerType;
-                if (index >= 0 && index < m_TowerSprites.Length && m_TowerSprites[index] != null)
-                {
-                    m_Tower.sprite = m_TowerSprites[index];
-                    m_Tower.enabled = true;
-                }
-            }
-
-            if (hasData)
-            {
-                if (m_StageBoxRT != null) m_StageBoxRT.anchoredPosition = data.StagePosition;
-                if (m_CheckpointBadgeRT != null)
-                    m_CheckpointBadgeRT.anchoredPosition = data.CheckpointPosition;
-                if (m_ProgressTrackRT != null && towerType != TowerType.Top && data.ProgressTrackHeight > 0)
-                {
-                    Vector2 size = m_ProgressTrackRT.sizeDelta;
-                    size.y = data.ProgressTrackHeight;
-                    m_ProgressTrackRT.sizeDelta = size;
-                }
-            }
-
             if (m_ProgressTrackRT != null) m_ProgressTrackRT.gameObject.SetActive(towerType != TowerType.Top);
             SetStageVisible(towerType != TowerType.Bottom);
             SetRewardVisible(towerType != TowerType.Bottom);
         }
 
-        private bool TryGetTowerTypeData(TowerType towerType, out TowerTypeData data)
+        private void SetCheckpointState(bool claimed)
         {
-            int index = (int)towerType;
-            if (m_TowerTypeDatas != null && index >= 0 && index < m_TowerTypeDatas.Length)
-            {
-                data = m_TowerTypeDatas[index];
-                return true;
-            }
-
-            data = default;
-            return false;
-        }
-
-        private void SetCheckpointState(bool reached, bool claimed)
-        {
-            SetActive(m_LockedState, !reached && !claimed);
-            SetActive(m_ReachedState, reached && !claimed);
+            ApplyVisualStyle();
             SetActive(m_ClaimedState, claimed);
+            if (m_DefaultNode != null) m_DefaultNode.gameObject.SetActive(!claimed);
 
             if (m_CheckpointBadge == null) return;
 
@@ -360,7 +310,6 @@ namespace Lokas.Activities.WinStreak.UI
             if (rewardRoot == null)
             {
                 if (m_Chest != null) m_Chest.gameObject.SetActive(visible);
-                if (m_RewardTooltip != null) m_RewardTooltip.gameObject.SetActive(visible);
             }
 
             if (!visible) SetClaimButtonVisible(-1f);
@@ -381,11 +330,10 @@ namespace Lokas.Activities.WinStreak.UI
 
         private GameObject FindRewardRoot()
         {
+            if (m_ChestView != null) return m_ChestView.gameObject;
             Transform chestParent = m_Chest != null ? m_Chest.transform.parent : null;
             if (chestParent != null && chestParent != transform) return chestParent.gameObject;
 
-            Transform tooltipParent = m_RewardTooltip != null ? m_RewardTooltip.parent : null;
-            if (tooltipParent != null && tooltipParent != transform) return tooltipParent.gameObject;
             return null;
         }
 

@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
 using TMPro;
 using Lokas;
 using Lokas.Activities.Collector.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Lokas.Activities.Collector.Editor.Tests
 {
@@ -18,6 +20,7 @@ namespace Lokas.Activities.Collector.Editor.Tests
     public sealed class CollectorActivityTests
     {
         private const string MainPanelPrefabPath = "Assets/GameMain/Activities/Collector/UI/CollectorMainPanel.prefab";
+        private const string HomeWidgetPrefabPath = "Assets/GameMain/Activities/Collector/UI/CollectorHomeWidget.prefab";
         private readonly List<UnityEngine.Object> m_TestAssets = new List<UnityEngine.Object>();
 
         [TearDown]
@@ -29,13 +32,13 @@ namespace Lokas.Activities.Collector.Editor.Tests
         }
 
         [Test]
-        public void CompletedFactsAdvanceProgressAndIgnoreDuplicatesOrOtherGames()
+        public void WonTilesAdvanceAtArrivalAndIgnoreDuplicatesOrOtherGames()
         {
             var clock = new Clock();
             var storage = new Storage();
             var facts = new Facts();
             var rewards = new Rewards();
-            var module = new CollectorActivityModule(CreateConfig(collectionPerWin: 1), new[] { "Game" });
+            var module = new CollectorActivityModule(CreateConfig(), new[] { "Game" });
             int stateChanges = 0;
 
             try
@@ -49,31 +52,30 @@ namespace Lokas.Activities.Collector.Editor.Tests
                 Assert.That(initial.CurrentTask.Tier, Is.EqualTo(1));
                 Assert.That(initial.Progress01, Is.Zero);
 
-                facts.Publish(Fact("other-game", "Other", 1, clock.UtcNow, won: true));
+                facts.Publish(Tiles("other-game", "Other", 1, clock.UtcNow, 2));
                 facts.Publish(Fact("failed", "Game", 2, clock.UtcNow, won: false));
-                Assert.That(module.GetSnapshot().CollectedCount, Is.Zero);
+                facts.Publish(Fact("win-without-cells", "Game", 3, clock.UtcNow, won: true));
+                Assert.That(Pending(module).Count, Is.Zero);
 
-                facts.Publish(Fact("win-1", "Game", 3, clock.UtcNow, won: true));
-                facts.Publish(Fact("win-1", "Game", 3, clock.UtcNow, won: true));
+                var win = Tiles("win-1", "Game", 4, clock.UtcNow, 1);
+                facts.Publish(win);
+                facts.Publish(win);
+                Assert.That(module.GetSnapshot().CollectedCount, Is.Zero);
+                Assert.That(Pending(module).Count, Is.EqualTo(1));
+                Land(module, Pending(module));
                 CollectorSnapshot partial = module.GetSnapshot();
                 Assert.That(partial.CollectedCount, Is.EqualTo(1));
                 Assert.That(partial.CurrentTask.Tier, Is.EqualTo(1));
                 Assert.That(partial.Progress01, Is.EqualTo(0.5f));
 
-                facts.Publish(Fact("win-2", "Game", 4, clock.UtcNow, won: true));
+                facts.Publish(Tiles("win-2", "Game", 5, clock.UtcNow, 2));
+                Land(module, Pending(module));
                 CollectorSnapshot reached = module.GetSnapshot();
-                // Completing tier 1 advances to tier 2, whose progress starts at zero.
-                Assert.That(reached.CollectedCount, Is.Zero);
+                Assert.That(reached.CollectedCount, Is.EqualTo(1));
                 Assert.That(reached.CurrentTask.Tier, Is.EqualTo(2));
                 Assert.That(reached.Tasks[0].IsReached, Is.True);
                 Assert.That(reached.Tasks[0].CanClaim, Is.True);
                 Assert.That(stateChanges, Is.GreaterThanOrEqualTo(3));
-
-                facts.Publish(Fact("win-3", "Game", 5, clock.UtcNow, won: true));
-                CollectorSnapshot nextPartial = module.GetSnapshot();
-                Assert.That(nextPartial.CollectedCount, Is.EqualTo(1));
-                Assert.That(nextPartial.TargetCount, Is.EqualTo(2));
-                Assert.That(nextPartial.CurrentTask.Tier, Is.EqualTo(2));
 
                 Assert.That(module.ClaimAsync(1).GetAwaiter().GetResult().Status,
                     Is.EqualTo(ActivityRewardStatus.Granted));
@@ -90,42 +92,213 @@ namespace Lokas.Activities.Collector.Editor.Tests
         }
 
         [Test]
-        public void BatchedTestFactsResetProgressAtEachTierAndNotifyOnce()
+        public void PendingWinsSurviveReloadAndDuplicateArrivalCannotApplyAnotherBatch()
         {
             var clock = new Clock();
             var storage = new Storage();
             var facts = new Facts();
             var rewards = new Rewards();
-            var module = new CollectorActivityModule(CreateConfig(), new[] { "Game" });
-            int stateChanges = 0;
+            var config = CreateConfig();
+            var context = new Context(clock, storage, facts, rewards);
+            var module = new CollectorActivityModule(config, new[] { "Game" });
 
             try
             {
-                module.StateChanged += () => stateChanges++;
-                module.InitializeAsync(new Context(clock, storage, facts, rewards), default)
-                    .GetAwaiter().GetResult();
+                module.InitializeAsync(context, default).GetAwaiter().GetResult();
+                var firstWin = Tiles("before-reload", "Game", 1, clock.UtcNow, 1);
+                facts.Publish(firstWin);
+                module.ShutdownAsync().GetAwaiter().GetResult();
+                module = new CollectorActivityModule(config, new[] { "Game" });
+                module.InitializeAsync(context, default).GetAwaiter().GetResult();
+                Assert.That(module.GetSnapshot().CollectedCount, Is.Zero);
+                facts.Publish(firstWin);
+                Assert.That(Pending(module).Count, Is.EqualTo(1));
 
-                var batch = new List<ActivityLevelCompletedFact>
-                {
-                    Fact("batch-1", "Game", 1, clock.UtcNow, won: true),
-                    Fact("batch-2", "Game", 2, clock.UtcNow, won: true),
-                    Fact("batch-3", "Game", 3, clock.UtcNow, won: true)
-                };
-                MethodInfo process = typeof(CollectorActivityModule).GetMethod("ProcessTestFacts",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.That(process, Is.Not.Null);
-                process.Invoke(module, new object[] { batch });
-
+                var flight = Pending(module);
+                facts.Publish(Tiles("later-win", "Game", 2, clock.UtcNow, 2));
+                Land(module, flight);
+                Land(module, flight);
+                Assert.That(module.GetSnapshot().CollectedCount, Is.EqualTo(1));
+                Assert.That(Pending(module).Count, Is.EqualTo(2));
+                Land(module, Pending(module));
                 CollectorSnapshot snapshot = module.GetSnapshot();
                 Assert.That(snapshot.CurrentTask.Tier, Is.EqualTo(2));
                 Assert.That(snapshot.CollectedCount, Is.EqualTo(1));
                 Assert.That(snapshot.TargetCount, Is.EqualTo(2));
                 Assert.That(snapshot.Tasks[0].IsReached, Is.True);
-                Assert.That(stateChanges, Is.EqualTo(2),
-                    "Initialize and one batched StateChanged; intermediate wins must not refresh the UI.");
+                Assert.That(Pending(module).Count, Is.Zero);
             }
             finally
             {
+                module.ShutdownAsync().GetAwaiter().GetResult();
+            }
+        }
+
+        [Test]
+        public void AutoClaimGrantsAllReachedTiersOnceAfterLanding()
+        {
+            var clock = new Clock();
+            var facts = new Facts();
+            var rewards = new Rewards();
+            var module = new CollectorActivityModule(CreateConfig(), new[] { "Game" });
+            var autoClaim = typeof(CollectorActivityModule).GetMethod("ClaimReachedRewardsAsync",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            try
+            {
+                module.InitializeAsync(new Context(clock, new Storage(), facts, rewards), default)
+                    .GetAwaiter().GetResult();
+                facts.Publish(Tiles("both-tiers", "Game", 1, clock.UtcNow, 4));
+                Assert.That(TryClaim(), Is.False);
+
+                Land(module, Pending(module));
+                Assert.That(TryClaim(), Is.True);
+                Assert.That(module.GetSnapshot().Tasks[0].IsClaimed, Is.True);
+                Assert.That(module.GetSnapshot().Tasks[1].IsClaimed, Is.True);
+                Assert.That(TryClaim(), Is.False);
+                Assert.That(rewards.Grants, Is.EqualTo(2));
+            }
+            finally
+            {
+                module.ShutdownAsync().GetAwaiter().GetResult();
+            }
+
+            bool TryClaim() =>
+                ((UniTask<bool>)autoClaim.Invoke(module, new object[] { CancellationToken.None, null }))
+                .GetAwaiter().GetResult();
+        }
+
+        [TestCase(50, 3)]
+        [TestCase(150, 3)]
+        [TestCase(240, 3)]
+        [TestCase(1000, 11)]
+        public void HomeWidgetSignalsEachMilestoneAndWaitsForItsRewardPage(int wonTiles, int tierCount)
+        {
+            const int startingProgress = 60;
+            const int target = 100;
+            int totalProgress = startingProgress + wonTiles;
+            int completedTiers = Math.Min(tierCount, totalProgress / target);
+            var clock = new Clock();
+            var facts = new Facts();
+            var module = new CollectorActivityModule(CreateConfig(requiredCount: target, tierCount: tierCount), new[] { "Game" });
+            GameObject instance = null;
+            try
+            {
+                module.InitializeAsync(new Context(clock, new Storage(), facts, new Rewards()), default)
+                    .GetAwaiter().GetResult();
+                facts.Publish(Tiles("first-win", "Game", 1, clock.UtcNow, startingProgress));
+                Land(module, Pending(module));
+
+                instance = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(HomeWidgetPrefabPath));
+                var widget = instance.GetComponent<CollectorHomeWidget>();
+                var serialized = new SerializedObject(widget);
+                var fill = (Image)serialized.FindProperty("m_ProgressFill").objectReferenceValue;
+                var progress = (TMP_Text)serialized.FindProperty("m_Progress").objectReferenceValue;
+                var visible = (CanvasGroup)serialized.FindProperty("m_RewardSlot1CanvasGroup").objectReferenceValue;
+                var hidden = (CanvasGroup)serialized.FindProperty("m_RewardSlot2CanvasGroup").objectReferenceValue;
+                float progressDuration = serialized.FindProperty("m_ProgressAnimationDuration").floatValue;
+                float exitDuration = serialized.FindProperty("m_RewardExitDuration").floatValue;
+                float enterDuration = serialized.FindProperty("m_RewardEnterDuration").floatValue;
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                MethodInfo bind = typeof(CollectorHomeWidget).GetMethod("BindSnapshot", fields);
+                var transition = typeof(CollectorHomeWidget).GetField("m_CollectionTransition", fields);
+                UniTaskCompletionSource rewardPage = null;
+                int presentedTier = 0;
+                int milestoneCount = 0;
+                var milestone = typeof(CollectorHomeWidget).GetEvent("MilestoneReached", fields);
+                milestone.GetAddMethod(nonPublic: true).Invoke(widget, new object[] { (Action)(() => milestoneCount++) });
+                typeof(CollectorHomeWidget).GetProperty("PresentMilestoneAsync", fields).SetValue(widget,
+                    (Func<CollectorTaskSnapshot, CancellationToken, UniTask>)((task, token) =>
+                    {
+                        presentedTier = task.Tier;
+                        rewardPage = new UniTaskCompletionSource();
+                        return rewardPage.Task.AttachExternalCancellation(token);
+                    }));
+                BindSnapshot();
+                Assert.That(progress.text, Is.EqualTo("60/100"));
+                Assert.That(Fill(), Is.EqualTo(.6f).Within(.001f));
+
+                facts.Publish(Tiles("cross-tier-win", "Game", 2, clock.UtcNow, wonTiles));
+                Land(module, Pending(module));
+                BindSnapshot();
+                object activeTransition = transition.GetValue(widget);
+                Assert.That(activeTransition, Is.Not.Null);
+                UseManualUpdate();
+
+                for (int tier = 0; tier < completedTiers; tier++)
+                {
+                    float start = Fill();
+                    Step(progressDuration * .5f);
+                    Assert.That(Fill(), Is.GreaterThan(start).And.LessThan(1f));
+                    Assert.That(visible.alpha, Is.EqualTo(1f));
+                    Assert.That(milestoneCount, Is.EqualTo(tier));
+                    BindSnapshot();
+                    Assert.That(transition.GetValue(widget), Is.SameAs(activeTransition));
+
+                    Step((progressDuration + exitDuration) * .5f);
+                    Assert.That(Fill(), Is.EqualTo(1f));
+                    Assert.That(progress.text, Is.EqualTo("100/100"));
+                    Assert.That(visible.alpha, Is.InRange(.001f, .999f));
+                    Assert.That(milestoneCount, Is.EqualTo(tier + 1), "Filling a tier signals the sound before its reward page opens.");
+                    Assert.That(presentedTier, Is.EqualTo(tier), "The page must not open mid-fade.");
+
+                    Step(exitDuration * .5f + .001f);
+                    Assert.That(visible.alpha, Is.Zero);
+                    Assert.That(presentedTier, Is.EqualTo(tier + 1));
+                    Step(progressDuration);
+                    Assert.That(progress.text, Is.EqualTo("100/100"), "Progress stays full while the page is open.");
+                    Assert.That(hidden.alpha, Is.Zero);
+                    rewardPage.TrySetResult();
+
+                    if (tier == tierCount - 1) break;
+                    UseManualUpdate();
+                    Step(enterDuration * .5f);
+                    Assert.That(hidden.alpha, Is.EqualTo(1f));
+                    Assert.That(Fill(), Is.Zero);
+                    Assert.That(progress.text, Is.EqualTo("0/100"));
+                    Step(enterDuration * .5f);
+                    (visible, hidden) = (hidden, visible);
+                }
+
+                if (completedTiers < tierCount)
+                {
+                    int remaining = totalProgress % target;
+                    float finalFill = (float)remaining / target;
+                    Step(progressDuration * .5f);
+                    Assert.That(Fill(), Is.GreaterThan(0f).And.LessThan(finalFill));
+                    Step(progressDuration);
+                    Assert.That(Fill(), Is.EqualTo(finalFill).Within(.001f));
+                    Assert.That(progress.text, Is.EqualTo($"{remaining}/{target}"));
+                }
+                else
+                {
+                    Assert.That(Fill(), Is.EqualTo(1f));
+                    Assert.That(progress.text, Is.EqualTo("100/100"));
+                }
+                Assert.That(milestoneCount, Is.EqualTo(completedTiers));
+                Assert.That(transition.GetValue(widget), Is.Null);
+                Assert.That(visible.alpha, Is.EqualTo(1f));
+                Assert.That(hidden.alpha, Is.Zero);
+
+                void UseManualUpdate()
+                {
+                    var tweens = DOTween.TweensByTarget(widget);
+                    Assert.That(tweens, Has.Count.EqualTo(1));
+                    tweens[0].SetUpdate(UpdateType.Manual);
+                }
+
+                void BindSnapshot() => bind.Invoke(widget, new object[] { null, module.GetSnapshot(), "" });
+                float Fill() => fill.type == Image.Type.Filled ? fill.fillAmount : fill.rectTransform.anchorMax.x;
+                static void Step(float seconds) => DOTween.ManualUpdate(seconds, seconds);
+            }
+            finally
+            {
+                if (instance != null)
+                {
+                    var widget = instance.GetComponent<CollectorHomeWidget>();
+                    typeof(CollectorHomeWidget).GetMethod("StopCollectionTransition", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .Invoke(widget, null);
+                    UnityEngine.Object.DestroyImmediate(instance);
+                }
                 module.ShutdownAsync().GetAwaiter().GetResult();
             }
         }
@@ -190,14 +363,15 @@ namespace Lokas.Activities.Collector.Editor.Tests
         }
 
         [Test]
-        public void EntryIsVisibleAndOpensConfiguredMainPageWhileActive()
+        public void EntryUsesStartUntilPresentedThenOpensMainPage()
         {
             var ui = new UI();
             var clock = new Clock();
+            var storage = new Storage();
             var module = new CollectorActivityModule(CreateConfig(), new[] { "Game" });
             try
             {
-                module.InitializeAsync(new Context(clock, new Storage(), new Facts(), new Rewards(), ui), default)
+                module.InitializeAsync(new Context(clock, storage, new Facts(), new Rewards(), ui), default)
                     .GetAwaiter().GetResult();
 
                 ActivityEntryInfo entry = module.GetEntries()[0];
@@ -206,7 +380,18 @@ namespace Lokas.Activities.Collector.Editor.Tests
                 Assert.That(entry.CountdownEndUtc, Is.EqualTo(module.Config.EndUtc));
 
                 module.OpenEntryAsync(CollectorPageKeys.Main, default).GetAwaiter().GetResult();
+                Assert.That(ui.LastPage, Is.EqualTo(CollectorPageKeys.Start));
+                Assert.That(storage.ReadAsync("startPage").GetAwaiter().GetResult().Status,
+                    Is.EqualTo(ActivityStorageReadStatus.Missing));
+                object arguments = ui.LastArguments;
+                var confirmation = (UniTask<bool>)arguments.GetType().GetMethod("TryConfirmShownAsync")
+                    .Invoke(arguments, null);
+                Assert.That(confirmation.GetAwaiter().GetResult(), Is.True);
+
+                module.OpenEntryAsync(CollectorPageKeys.Main, default).GetAwaiter().GetResult();
                 Assert.That(ui.LastPage, Is.EqualTo(CollectorPageKeys.Main));
+                module.OpenRulesAsync().GetAwaiter().GetResult();
+                Assert.That(ui.LastPage, Is.EqualTo(CollectorPageKeys.Rules));
             }
             finally
             {
@@ -214,25 +399,25 @@ namespace Lokas.Activities.Collector.Editor.Tests
             }
         }
 
-        private CollectorActivityConfig CreateConfig(int collectionPerWin = 1)
+        private CollectorActivityConfig CreateConfig(int requiredCount = 2, int tierCount = 2)
         {
             RewardDefinitionSO resource = ScriptableObject.CreateInstance<RewardDefinitionSO>();
             resource.Configure("common", "currency.money", "Coins", null, RewardResourceKind.Currency);
 
-            CollectorRewardDefinition firstReward = CreateReward(resource, 10);
-            CollectorRewardDefinition secondReward = CreateReward(resource, 20);
+            var tasks = new CollectorTaskDefinition[tierCount];
+            for (int index = 0; index < tasks.Length; index++)
+            {
+                int tier = index + 1;
+                CollectorRewardDefinition reward = CreateReward(resource, tier * 10);
+                m_TestAssets.Add(reward);
+                tasks[index] = new CollectorTaskDefinition(tier, requiredCount, reward);
+            }
+
             var config = ScriptableObject.CreateInstance<CollectorActivityConfig>();
             config.SetInstallationData("collector-test", "Collector Test", "COLLECTOR",
                 1789430000, 1789433600, unlockLevel: 0, editorAlwaysUnlocked: false,
-                targetCount: 2, collectionPerWin: collectionPerWin, collectibleIcon: null,
-                 tasks: new[]
-                 {
-                     new CollectorTaskDefinition(1, 2, firstReward),
-                     new CollectorTaskDefinition(2, 2, secondReward)
-                 });
+                targetCount: requiredCount, collectibleIcon: null, tasks: tasks);
             m_TestAssets.Add(resource);
-            m_TestAssets.Add(firstReward);
-            m_TestAssets.Add(secondReward);
             m_TestAssets.Add(config);
             return config;
         }
@@ -258,6 +443,18 @@ namespace Lokas.Activities.Collector.Editor.Tests
                 occurredAt, sequence.ToString(), won);
         }
 
+        private static ActivityTilesClearedFact Tiles(string id, string gameId, long sequence, DateTimeOffset utc, int count) =>
+            new ActivityTilesClearedFact(Fact(id, gameId, sequence, utc, won: true), count);
+
+        private static (long Count, long Revision) Pending(CollectorActivityModule module) =>
+            ((long, long))typeof(CollectorActivityModule).GetMethod("GetPendingHomeCollection",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(module, null);
+
+        private static void Land(CollectorActivityModule module, (long Count, long Revision) flight) =>
+            ((UniTask<bool>)typeof(CollectorActivityModule).GetMethod("CompleteHomeCollectionAsync",
+                BindingFlags.Instance | BindingFlags.NonPublic)
+                .Invoke(module, new object[] { flight.Count, flight.Revision })).GetAwaiter().GetResult();
+
         private sealed class Clock : IActivityClock
         {
             public DateTimeOffset UtcNow { get; set; } = DateTimeOffset.FromUnixTimeSeconds(1789430400);
@@ -268,17 +465,19 @@ namespace Lokas.Activities.Collector.Editor.Tests
         private sealed class Storage : IActivityStorage
         {
             public string Payload;
+            private readonly Dictionary<string, ActivityStorageReadResult> m_Values =
+                new Dictionary<string, ActivityStorageReadResult>();
 
             public UniTask<ActivityStorageReadResult> ReadAsync(string key,
                 CancellationToken cancellationToken = default) =>
-                UniTask.FromResult(string.IsNullOrEmpty(Payload)
-                    ? new ActivityStorageReadResult(ActivityStorageReadStatus.Missing)
-                    : new ActivityStorageReadResult(ActivityStorageReadStatus.Found, Payload, 1));
+                UniTask.FromResult(m_Values.TryGetValue(key, out ActivityStorageReadResult value)
+                    ? value : new ActivityStorageReadResult(ActivityStorageReadStatus.Missing));
 
             public UniTask WriteAsync(string key, string payload, int schemaVersion,
                 CancellationToken cancellationToken = default)
             {
-                Payload = payload;
+                if (key == "state") Payload = payload;
+                m_Values[key] = new ActivityStorageReadResult(ActivityStorageReadStatus.Found, payload, schemaVersion);
                 return UniTask.CompletedTask;
             }
 
@@ -335,11 +534,13 @@ namespace Lokas.Activities.Collector.Editor.Tests
         private sealed class UI : IActivityUI
         {
             public string LastPage { get; private set; }
+            public object LastArguments { get; private set; }
 
             public UniTask<ActivityUiOpenResult> OpenAsync(ActivityPageRequest request,
                 CancellationToken cancellationToken = default)
             {
                 LastPage = request.PageKey;
+                LastArguments = request.Arguments;
                 return UniTask.FromResult(new ActivityUiOpenResult(ActivityUiOpenStatus.Opened,
                     new ActivityPageHandle(CollectorActivityModule.Id, 1, 1)));
             }

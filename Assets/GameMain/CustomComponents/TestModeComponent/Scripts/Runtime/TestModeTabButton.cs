@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -78,3 +79,4 @@ namespace Lokas
         }
     }
 }
+#endif

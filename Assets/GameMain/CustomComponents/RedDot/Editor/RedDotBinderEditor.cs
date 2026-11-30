@@ -1,12 +1,11 @@
 using System.Collections.Generic;
-using GF_Mahjong.RedDot;
-using GF_Mahjong.UI;
 using UnityEditor;
 using UnityEngine;
-using UnityGameFramework.Runtime.RedDot;
 
+namespace Lokas.Editor
+{
 [CustomEditor(typeof(RedDotBinder))]
-public class RedDotBinderEditor : Editor
+public class RedDotBinderEditor : UnityEditor.Editor
 {
     private SerializedProperty m_ConfigDatabase;
     private SerializedProperty m_ConfigKey;
@@ -225,4 +224,6 @@ public class RedDotBinderEditor : Editor
             EditorUtility.SetDirty(binder);
         }
     }
+}
+
 }

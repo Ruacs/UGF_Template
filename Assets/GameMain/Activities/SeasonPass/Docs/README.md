@@ -12,7 +12,7 @@
 
 ## 奖励配置
 
-在 [SchoolPass202609](../ScriptableObjects/Config/SchoolPass202609.asset) 的 Tier 上配置 Free Reward / Premium Reward，引用各自奖励包。包位于[模块 Rewards](../ScriptableObjects/Rewards/)；字段语义与显示由[通用 Reward 手册](../../../../AAA_DevAssets/Docs/Framework/Reward/README.md)说明。
+在 [SeasonPassDefault](../ScriptableObjects/Config/SeasonPassDefault.asset) 的 Tier 上配置 Free Reward / Premium Reward，引用各自奖励包。包位于[模块 Rewards](../ScriptableObjects/Rewards/)；字段语义与显示由[通用 Reward 手册](../../../../AAA_DevAssets/Docs/Framework/Reward/README.md)说明。
 
 通行证的累计充能阈值、领取状态和购买结果由业务模块计算；UI 只绑定快照并提交请求，不能在预览宝箱、切换皮肤或动画结束时自行发奖。运行中的配置更换需考虑已有领取记录。
 

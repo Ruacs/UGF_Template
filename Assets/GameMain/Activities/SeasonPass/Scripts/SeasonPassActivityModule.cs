@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -11,6 +12,8 @@ namespace Lokas.Activities.SeasonPass
     {
         public const string Main = "main";
         public const string Rules = "rules";
+        public const string Start = "start";
+        public const string End = "end";
         public const string GoldPassPurchase = "gold_pass_purchase";
     }
 
@@ -90,6 +93,7 @@ namespace Lokas.Activities.SeasonPass
     public sealed class SeasonPassSnapshot
     {
         public const int BonusBankRequiredProgress = 10;
+        internal const int CoinsPerBonusBankTier = 1000;
 
         public string PassId { get; }
         public string DisplayName { get; }
@@ -104,20 +108,22 @@ namespace Lokas.Activities.SeasonPass
         public bool IsBasePassCompleted { get; }
         public int BonusBankTier { get; }
         public int BonusBankProgress { get; }
+        public int BonusBankTokens => BonusBankProgress * ChargePerCompletedLevel;
+        public int BonusBankRequiredTokens => BonusBankRequiredProgress * ChargePerCompletedLevel;
         public bool IsBonusBankUnlocked => IsPremiumActivated;
         /// <summary>供顶部进度条显示的当前目标档位局部充能。</summary>
         public SeasonPassTierProgress CurrentTierProgress { get; }
         public int CurrentTier => CurrentTierProgress.TargetTier;
 
         internal SeasonPassSnapshot(SeasonPassActivityConfig config, int charge, int bonusBankTier,
-            int bonusBankProgress, bool isActive, bool isUnlocked, bool isPremiumActivated,
+            int bonusBankProgress, int unlockLevel, bool isActive, bool isUnlocked, bool isPremiumActivated,
             IReadOnlyList<SeasonPassTierSnapshot> tiers)
         {
             PassId = config.PassId;
             DisplayName = config.DisplayName;
             Charge = charge;
             ChargePerCompletedLevel = config.ChargePerCompletedLevel;
-            UnlockLevel = config.UnlockLevel;
+            UnlockLevel = unlockLevel;
             IsActive = isActive;
             IsUnlocked = isUnlocked;
             IsPremiumActivated = isPremiumActivated;
@@ -181,20 +187,21 @@ namespace Lokas.Activities.SeasonPass
         public int bonusBankTier;
         public int bonusBankProgress;
         public bool premiumActivated;
+        public ActivityEndPageState endPage;
         public List<int> claimedFreeTiers = new List<int>();
         public List<int> claimedPremiumTiers = new List<int>();
         public List<string> processedFactIds = new List<string>();
     }
 
-    /// <summary>通行证业务模块。它只依赖活动契约；具体页面、存档和奖励映射由宿主提供。</summary>
-    public sealed class SeasonPassActivityModule : IActivityModule, IActivityEntryProvider
+    /// <summary>通行证进度、奖励和当期 Gold Pass 权益。</summary>
+    public sealed class SeasonPassActivityModule : IActivityModule, IActivityEntryProvider, IActivityEntrySchedule
     {
         public const string Id = "season_pass";
         private const string StateKey = "state";
-        private const int StateSchemaVersion = 3;
+        private const int StateSchemaVersion = 4;
 
         private readonly SeasonPassActivityConfig m_Config;
-        private readonly IReadOnlyList<string> m_GameIds;
+        private readonly Action<string, string, Action, Action<string>> m_PurchaseProduct;
         private readonly HashSet<int> m_ClaimedFreeTiers = new HashSet<int>();
         private readonly HashSet<int> m_ClaimedPremiumTiers = new HashSet<int>();
         private readonly HashSet<string> m_ProcessedFactIds = new HashSet<string>(StringComparer.Ordinal);
@@ -202,19 +209,55 @@ namespace Lokas.Activities.SeasonPass
         private IDisposable m_LevelCompletedSubscription;
         private SeasonPassPersistedState m_State;
         private bool m_IsInitialized;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private bool m_IsPurchasingGoldPass;
+        private bool m_IsSettlingBonusBank;
+        private int m_HomeDisplayedCharge;
+        private int m_PendingHomeKeys;
+        private long m_HomeKeyRevision;
+        internal bool HasPaidGoldPassPendingSave { get; private set; }
+        internal bool CanPurchaseGoldPass => m_IsInitialized && !m_Context.LifetimeToken.IsCancellationRequested &&
+            !m_IsPurchasingGoldPass && !IsGoldPassActivated &&
+            (HasPaidGoldPassPendingSave || (IsOpen && IsUnlocked()));
+        private bool IsGoldPassActivated
+        {
+            get
+            {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
+                if (TestGoldPassActivated) return true;
+#endif
+                return m_State?.premiumActivated == true;
+            }
+        }
+        // Presentation survives pooled/recreated pages, without changing the save schema.
+        internal float DisplayedCharge { get; set; }
+        internal float DisplayedBonusProgress { get; set; }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
         private SeasonPassTestModeModule m_TestModeModule;
+        internal bool TestGoldPassActivated { get; private set; }
+        internal bool TestIgnoreUnlockLevel { get; private set; }
 #endif
 
         public string ModuleId => Id;
         public SeasonPassActivityConfig Config => m_Config;
+        internal Func<int> ServerUnlockLevel { private get; set; }
+        private int UnlockLevel => ServerUnlockLevel?.Invoke() ?? m_Config.UnlockLevel;
+        public bool IsOpen => m_Config.IsActiveAt(m_Context?.Clock.UtcNow ?? DateTimeOffset.UtcNow);
+        public DateTimeOffset? NextEntryRefreshUtc => ActivityEntrySchedule.NextBoundary(
+            m_Context?.Clock.UtcNow ?? DateTimeOffset.UtcNow, m_Config.StartUtc, m_Config.EndUtc);
         public event Action EntriesChanged;
         public event Action StateChanged;
+        internal event Action GoldPassPurchaseChanged;
 
         public SeasonPassActivityModule(SeasonPassActivityConfig config, IReadOnlyList<string> gameIds = null)
+            : this(config, gameIds, Ads.AdsManager.PurchaseProduct)
+        {
+        }
+
+        internal SeasonPassActivityModule(SeasonPassActivityConfig config, IReadOnlyList<string> gameIds,
+            Action<string, string, Action, Action<string>> purchaseProduct)
         {
             m_Config = config ?? throw new ArgumentNullException(nameof(config));
-            m_GameIds = gameIds == null ? Array.Empty<string>() : gameIds.ToArray();
+            m_PurchaseProduct = purchaseProduct ?? throw new ArgumentNullException(nameof(purchaseProduct));
         }
 
         public async UniTask InitializeAsync(IActivityContext context, CancellationToken cancellationToken)
@@ -225,9 +268,14 @@ namespace Lokas.Activities.SeasonPass
             cancellationToken.ThrowIfCancellationRequested();
 
             await LoadStateAsync(cancellationToken);
+            if (ObserveEndPage()) await SaveStateAsync(cancellationToken);
+            ResetHomeKeyPresentation(m_State.charge);
+            DisplayedCharge = m_State.charge;
+            DisplayedBonusProgress = ((float)m_State.bonusBankTier * SeasonPassSnapshot.BonusBankRequiredProgress
+                + m_State.bonusBankProgress) * m_Config.ChargePerCompletedLevel;
             m_LevelCompletedSubscription = m_Context.GameFacts.Subscribe<ActivityLevelCompletedFact>(OnLevelCompleted);
             m_IsInitialized = true;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             RegisterTestModeModule();
 #endif
             NotifyChanged();
@@ -235,29 +283,62 @@ namespace Lokas.Activities.SeasonPass
 
         public async UniTask ShutdownAsync()
         {
+            m_IsInitialized = false;
             m_LevelCompletedSubscription?.Dispose();
             m_LevelCompletedSubscription = null;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
             UnregisterTestModeModule();
+            TestGoldPassActivated = false;
+            TestIgnoreUnlockLevel = false;
 #endif
             if (m_Context != null && m_State != null)
                 await SaveStateAsync(CancellationToken.None);
-            m_IsInitialized = false;
         }
 
         public IReadOnlyList<ActivityEntryInfo> GetEntries()
         {
-            if (!m_IsInitialized) return Array.Empty<ActivityEntryInfo>();
-            DateTimeOffset now = m_Context.Clock.UtcNow;
-            bool active = m_Config.IsActiveAt(now);
-            bool unlocked = IsUnlocked();
-            string unavailableReason = !active ? "活动未开启或已结束" : !unlocked ? $"达到第 {m_Config.UnlockLevel} 关后开启" : null;
+            if (!m_IsInitialized || !IsOpen) return Array.Empty<ActivityEntryInfo>();
+            SeasonPassSnapshot snapshot = GetSnapshot();
+            SeasonPassTierProgress progress = SeasonPassTierProgress.Create(m_HomeDisplayedCharge, snapshot.Tiers);
+            bool unlocked = snapshot.IsUnlocked;
+            int claimableCount = 0;
+            int chargeRequired = 0;
+            foreach (SeasonPassTierSnapshot tier in snapshot.Tiers)
+            {
+                chargeRequired += tier.RequiredCharge;
+                if (chargeRequired > m_HomeDisplayedCharge) break;
+                if (tier.CanClaimFree) claimableCount++;
+                if (tier.CanClaimPremium) claimableCount++;
+            }
             return new[]
             {
-                new ActivityEntryInfo("main", m_Config.EntryLabel, "season-pass", visible: true,
-                    interactable: active && unlocked, unavailableReasonKey: unavailableReason,
-                    badgeCount: GetAvailableFreeClaimCount(active, unlocked), order: 100, countdownEndUtc: m_Config.EndUtc)
+                new ActivityEntryInfo("main", m_Config.EntryLabel, "season-pass", interactable: unlocked,
+                    unavailableReasonKey: unlocked ? null : $"达到第 {UnlockLevel} 关后开启",
+                    badgeCount: claimableCount, order: 100, countdownEndUtc: snapshot.EndUtc)
+                {
+                    LockedUntilLevel = unlocked ? (int?)null : UnlockLevel,
+                    HomeProgress = unlocked && progress.TargetTier > 0
+                        ? (progress.TargetTier, progress.FillAmount)
+                        : ((int Tier, float Fill)?)null
+                }
             };
+        }
+
+        internal (int Count, int Charge, long Revision) GetPendingHomeKeys() =>
+            m_IsInitialized && IsOpen && IsUnlocked() && m_PendingHomeKeys > 0
+                ? (m_PendingHomeKeys, m_State.charge, m_HomeKeyRevision)
+                : default;
+
+        internal void CompleteHomeKeyFlight(int count, int charge, long revision)
+        {
+            if (!m_IsInitialized || !IsOpen || !IsUnlocked() || revision != m_HomeKeyRevision ||
+                count <= 0 || count > m_PendingHomeKeys ||
+                charge < m_HomeDisplayedCharge || charge > m_State.charge) return;
+
+            m_PendingHomeKeys -= count;
+            m_HomeDisplayedCharge = charge;
+            m_HomeKeyRevision++;
+            EntriesChanged?.Invoke();
         }
 
         public async UniTask OpenEntryAsync(string entryId, CancellationToken cancellationToken)
@@ -265,7 +346,111 @@ namespace Lokas.Activities.SeasonPass
             if (!string.Equals(entryId, "main", StringComparison.Ordinal))
                 throw new ArgumentException("Unknown season pass entry.", nameof(entryId));
             EnsureCanOpen();
-            await OpenPageAsync(SeasonPassPageKeys.Main, this, cancellationToken);
+            ActivityUiOpenResult result = await TryOpenStartAsync(cancellationToken);
+            if (result.Status == ActivityUiOpenStatus.Unavailable)
+                await OpenMainAsync(cancellationToken);
+            else if (result.Status == ActivityUiOpenStatus.Failed)
+                throw new InvalidOperationException(result.Reason ?? "The season pass start page could not be opened.");
+        }
+
+        internal UniTask<ActivityUiOpenResult> TryOpenStartAsync(CancellationToken cancellationToken) =>
+            ActivityStartPage.OpenAsync(m_Context, SeasonPassPageKeys.Start, this, GetOpenStartPeriod, cancellationToken);
+
+        private ActivityPeriod? GetOpenStartPeriod() =>
+            m_IsInitialized && IsOpen && IsUnlocked()
+                ? new ActivityPeriod(m_Config.PassId, m_Config.StartUtc, m_Config.EndUtc, m_Config.EndUtc)
+                : (ActivityPeriod?)null;
+
+        internal bool HasPendingEnd
+        {
+            get
+            {
+                if (!m_IsInitialized || m_IsPurchasingGoldPass) return false;
+                ObserveEndPage();
+                return m_State.endPage.pending.Count > 0;
+            }
+        }
+
+        internal async UniTask<ActivityUiOpenResult> OpenPendingEndAsync(CancellationToken cancellationToken)
+        {
+            if (!HasPendingEnd) return new ActivityUiOpenResult(ActivityUiOpenStatus.Unavailable);
+            await SaveStateAsync(cancellationToken);
+            return await m_State.endPage.OpenAsync(m_Context, this,
+                () => SaveStateAsync(CancellationToken.None), cancellationToken);
+        }
+
+        // Null leaves the notice pending. A completed notice reports only newly granted coins.
+        internal async UniTask<long?> SettleBonusBankAsync(ActivityEndPageArguments arguments)
+        {
+            ActivityEndPageNotice notice = arguments.Notice;
+            if (!m_IsInitialized || m_IsSettlingBonusBank || !ReferenceEquals(arguments.Module, this) ||
+                !m_State.endPage.pending.Contains(notice)) return null;
+
+            m_IsSettlingBonusBank = true;
+            try
+            {
+                CancellationToken token = m_Context.LifetimeToken;
+                token.ThrowIfCancellationRequested();
+                long coins = long.Parse(notice.summary, CultureInfo.InvariantCulture);
+                long grantedCoins = 0;
+                if (coins > 0)
+                {
+                    var request = new ActivityRewardRequest($"{Id}/{notice.periodKey}/bonus_bank", notice.periodKey,
+                        "profile", new[] { new ActivityRewardItem("currency.money", "count", coins) });
+                    ActivityRewardReceipt receipt = await m_Context.Rewards.GrantAsync(request, token);
+                    if (receipt.Status != ActivityRewardStatus.Granted && receipt.Status != ActivityRewardStatus.AlreadyGranted)
+                    {
+                        Debug.LogWarning($"[SeasonPass] Bonus Bank settlement failed: {receipt.Status} ({receipt.Reason}).");
+                        return null;
+                    }
+                    if (receipt.Status == ActivityRewardStatus.Granted) grantedCoins = coins;
+                }
+
+                await arguments.ConfirmShownAsync();
+                return m_State.endPage.pending.Contains(notice) ? (long?)null : grantedCoins;
+            }
+            finally
+            {
+                m_IsSettlingBonusBank = false;
+            }
+        }
+
+        private bool ObserveEndPage()
+        {
+            DateTimeOffset now = m_Context.Clock.UtcNow;
+            var period = new ActivityPeriod(m_Config.PassId, m_Config.StartUtc, m_Config.EndUtc, m_Config.EndUtc);
+            m_State.endPage ??= new ActivityEndPageState();
+            bool paid = m_State.premiumActivated || HasPaidGoldPassPendingSave;
+            // A checkout started while open may finish just after the deadline.
+            if (now >= period.EndUtc && m_IsPurchasingGoldPass && !paid) return false;
+
+            long coins = paid ? (long)m_State.bonusBankTier * SeasonPassSnapshot.CoinsPerBonusBankTier : 0;
+            string summary = coins.ToString(CultureInfo.InvariantCulture);
+            ActivityEndPageNotice notice = m_State.endPage.observed;
+            bool updated = false;
+            if (!m_State.endPage.observedEnded && notice?.periodKey == period.Key)
+            {
+                long end = period.EndUtc.ToUnixTimeSeconds();
+                updated = notice.endUtcUnixSeconds != end || notice.summary != summary;
+                notice.endUtcUnixSeconds = end;
+                notice.summary = summary;
+            }
+
+            string legacyPeriodKey = paid || m_State.charge > 0 ? period.Key : null;
+            return m_State.endPage.Observe(period, now, IsUnlocked() || legacyPeriodKey != null, summary,
+                legacyPeriodKey, _ => period) || updated;
+        }
+
+        public UniTask OpenMainAsync(CancellationToken cancellationToken = default)
+        {
+            EnsureCanOpen();
+            return OpenPageAsync(SeasonPassPageKeys.Main, this, cancellationToken);
+        }
+
+        public UniTask OpenStartAsync(CancellationToken cancellationToken = default)
+        {
+            EnsureCanOpen();
+            return OpenPageAsync(SeasonPassPageKeys.Start, this, cancellationToken);
         }
 
         public SeasonPassSnapshot GetSnapshot()
@@ -273,6 +458,7 @@ namespace Lokas.Activities.SeasonPass
             DateTimeOffset now = m_Context?.Clock.UtcNow ?? DateTimeOffset.UtcNow;
             bool active = m_Config.IsActiveAt(now);
             bool unlocked = IsUnlocked();
+            bool premiumActivated = IsGoldPassActivated;
             var tiers = new List<SeasonPassTierSnapshot>(m_Config.Tiers.Count);
             foreach (SeasonPassTierDefinition tier in m_Config.Tiers)
             {
@@ -280,13 +466,13 @@ namespace Lokas.Activities.SeasonPass
                 bool premiumClaimed = m_ClaimedPremiumTiers.Contains(tier.Tier);
                 bool reached = HasReachedTier(tier.Tier);
                 bool canClaimFree = active && unlocked && !freeClaimed && reached && CanGrantAll(tier.FreeRewards);
-                bool canClaimPremium = active && unlocked && m_State != null && m_State.premiumActivated
+                bool canClaimPremium = active && unlocked && premiumActivated
                     && !premiumClaimed && reached && CanGrantAll(tier.PremiumRewards);
                 tiers.Add(new SeasonPassTierSnapshot(tier, freeClaimed, premiumClaimed, canClaimFree, canClaimPremium));
             }
             return new SeasonPassSnapshot(m_Config, m_State?.charge ?? 0, m_State?.bonusBankTier ?? 0,
-                m_State?.bonusBankProgress ?? 0, active, unlocked,
-                m_State != null && m_State.premiumActivated, tiers.AsReadOnly());
+                m_State?.bonusBankProgress ?? 0, UnlockLevel, active, unlocked,
+                premiumActivated, tiers.AsReadOnly());
         }
 
         public async UniTask<ActivityRewardReceipt> ClaimFreeAsync(int tier, CancellationToken cancellationToken = default)
@@ -321,7 +507,7 @@ namespace Lokas.Activities.SeasonPass
             EnsureCanOpen();
             SeasonPassTierDefinition definition = m_Config.GetTier(tier);
             if (definition == null) throw new ArgumentOutOfRangeException(nameof(tier));
-            if (!m_State.premiumActivated)
+            if (!IsGoldPassActivated)
                 return new ActivityRewardReceipt(BuildGrantId(SeasonPassTrack.Premium, tier), ActivityRewardStatus.Failed,
                     reason: "Gold Pass is not activated.");
             if (m_ClaimedPremiumTiers.Contains(tier))
@@ -355,34 +541,89 @@ namespace Lokas.Activities.SeasonPass
 
         public UniTask OpenGoldPassPurchaseAsync(CancellationToken cancellationToken = default)
         {
+            if (!Ads.AdsManager.IsIapEnabled && !HasPaidGoldPassPendingSave) return UniTask.CompletedTask;
             EnsureCanOpen();
             return OpenPageAsync(SeasonPassPageKeys.GoldPassPurchase, this, cancellationToken);
         }
 
-        /// <summary>Temporary purchase seam. Replace the successful branch with a store receipt validation later.</summary>
-        public async UniTask<bool> ActivatePremiumAsync(CancellationToken cancellationToken = default)
+        internal async UniTask<(ShopBuyResult Result, string Message)> PurchaseGoldPassAsync(ShopProductConfigSO product)
         {
-            EnsureCanOpen();
-            if (m_State.premiumActivated) return true;
+            if (m_IsPurchasingGoldPass) return (ShopBuyResult.Pending, null);
+            if (!CanPurchaseGoldPass) return (ShopBuyResult.NotVisible, null);
+            if (product == null || string.IsNullOrWhiteSpace(product.productId))
+                return (ShopBuyResult.InvalidItem, "Gold Pass SKU is missing.");
 
-            // TODO: Replace this mock success with the game's store purchase and receipt validation.
-            m_State.premiumActivated = true;
-            await SaveStateAsync(cancellationToken);
-            NotifyChanged();
-            Debug.Log($"[SeasonPass] Gold Pass activation simulated successfully: {m_Config.PassId}");
-            return true;
+            IActivityContext context = m_Context;
+            m_IsPurchasingGoldPass = true;
+            try
+            {
+                GoldPassPurchaseChanged?.Invoke();
+                if (!HasPaidGoldPassPendingSave)
+                {
+                    var checkout = new UniTaskCompletionSource<(bool Success, string Message)>();
+                    string productName = string.IsNullOrWhiteSpace(product.productName) ? product.productId : product.productName;
+                    try
+                    {
+                        m_PurchaseProduct(product.productId, productName,
+                            () => checkout.TrySetResult((true, null)),
+                            message => checkout.TrySetResult((false, message)));
+                    }
+                    catch (Exception error)
+                    {
+                        checkout.TrySetResult((false, error.Message));
+                    }
+
+                    var result = await checkout.Task;
+                    if (!result.Success) return (ShopBuyResult.PaymentUnavailable, result.Message);
+                    if (!m_IsInitialized || !ReferenceEquals(context, m_Context))
+                    {
+                        Debug.LogError($"[SeasonPass] Gold Pass payment succeeded after the activity shut down ({m_Config.PassId}).");
+                        return (ShopBuyResult.RewardDeliveryFailed, null);
+                    }
+
+                    HasPaidGoldPassPendingSave = true;
+                }
+
+                try
+                {
+                    await SaveStateAsync(CancellationToken.None);
+                }
+                catch (Exception error)
+                {
+                    return (ShopBuyResult.RewardDeliveryFailed, error.Message);
+                }
+
+                m_State.premiumActivated = true;
+                HasPaidGoldPassPendingSave = false;
+                NotifyChanged();
+                return (ShopBuyResult.Success, null);
+            }
+            finally
+            {
+                m_IsPurchasingGoldPass = false;
+                GoldPassPurchaseChanged?.Invoke();
+            }
         }
 
         private void OnLevelCompleted(ActivityLevelCompletedFact fact)
         {
-            if (!m_IsInitialized || fact == null || !fact.Won || !m_Config.IsActiveAt(m_Context.Clock.UtcNow)) return;
+            if (!m_IsInitialized || fact == null || !fact.Won || !IsOpen || !IsUnlocked()) return;
             if (!m_ProcessedFactIds.Add(fact.FactId)) return;
 
-            int totalRequiredCharge = GetTotalRequiredCharge();
+            ApplyWinProgress(GetTotalRequiredCharge());
+            SaveStateAsync(m_Context.LifetimeToken).Forget(Debug.LogException);
+            NotifyChanged();
+        }
+
+        private void ApplyWinProgress(int totalRequiredCharge)
+        {
+            int earnedKeys = m_Config.ChargePerCompletedLevel;
             if (m_State.charge < totalRequiredCharge)
             {
+                int previousCharge = m_State.charge;
                 long updatedCharge = (long)m_State.charge + m_Config.ChargePerCompletedLevel;
                 m_State.charge = (int)Math.Min(totalRequiredCharge, updatedCharge);
+                earnedKeys = m_State.charge - previousCharge;
             }
             else
             {
@@ -393,24 +634,79 @@ namespace Lokas.Activities.SeasonPass
                     if (m_State.bonusBankTier < int.MaxValue) m_State.bonusBankTier++;
                 }
             }
-            SaveStateAsync(m_Context.LifetimeToken).Forget(Debug.LogException);
-            NotifyChanged();
+            // The home entry presents the earned progress when the keys land.
+            m_PendingHomeKeys = (int)Math.Min(int.MaxValue, (long)m_PendingHomeKeys + earnedKeys);
         }
 
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        internal string GetTestModeGameId()
-        {
-            foreach (string gameId in m_GameIds)
-                if (!string.IsNullOrWhiteSpace(gameId)) return gameId;
-            return null;
-        }
-
-        internal async UniTask ResetTestStateAsync()
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
+        internal async UniTask CompleteTestTiersAsync(CancellationToken cancellationToken)
         {
             if (!m_IsInitialized) return;
-            ResetState();
-            await SaveStateAsync(CancellationToken.None);
+            cancellationToken.ThrowIfCancellationRequested();
+            int totalRequiredCharge = GetTotalRequiredCharge();
+            if (m_State.charge < totalRequiredCharge)
+            {
+                m_State.charge = totalRequiredCharge;
+                ResetHomeKeyPresentation(totalRequiredCharge);
+                DisplayedCharge = totalRequiredCharge;
+            }
+            await SaveTestChangeAsync(cancellationToken);
+        }
+
+        internal async UniTask SimulateTestWinsAsync(int count, bool bankOnly, CancellationToken cancellationToken)
+        {
+            EnsureCanOpen();
+            cancellationToken.ThrowIfCancellationRequested();
+            int totalRequiredCharge = GetTotalRequiredCharge();
+            if (bankOnly && m_State.charge < totalRequiredCharge)
+            {
+                Debug.LogWarning("[SeasonPassTestMode] 请先解锁全部档位，再增加金库进度。");
+                return;
+            }
+            for (int i = 0; i < count; i++) ApplyWinProgress(totalRequiredCharge);
+            await SaveTestChangeAsync(cancellationToken);
+        }
+
+        internal async UniTask ClearTestBankAsync(CancellationToken cancellationToken)
+        {
+            if (!m_IsInitialized) return;
+            cancellationToken.ThrowIfCancellationRequested();
+            SetBonusBankProgressFromWins(0);
+            ResetHomeKeyPresentation(m_State.charge);
+            DisplayedBonusProgress = 0f;
+            await SaveTestChangeAsync(cancellationToken);
+        }
+
+        internal void SetTestGoldPassActivated(bool value)
+        {
+            if (!m_IsInitialized || m_IsPurchasingGoldPass || HasPaidGoldPassPendingSave) return;
+            TestGoldPassActivated = value;
             NotifyChanged();
+            GoldPassPurchaseChanged?.Invoke();
+        }
+
+        internal void SetTestIgnoreUnlockLevel(bool value)
+        {
+            if (!m_IsInitialized) return;
+            TestIgnoreUnlockLevel = value;
+            NotifyChanged();
+            GoldPassPurchaseChanged?.Invoke();
+        }
+
+        internal async UniTask ResetTestStateAsync(CancellationToken cancellationToken)
+        {
+            if (!m_IsInitialized || m_IsPurchasingGoldPass || HasPaidGoldPassPendingSave) return;
+            cancellationToken.ThrowIfCancellationRequested();
+            TestGoldPassActivated = false;
+            ResetState();
+            await SaveTestChangeAsync(cancellationToken);
+            if (m_IsInitialized) GoldPassPurchaseChanged?.Invoke();
+        }
+
+        private async UniTask SaveTestChangeAsync(CancellationToken cancellationToken)
+        {
+            await SaveStateAsync(cancellationToken);
+            if (m_IsInitialized) NotifyChanged();
         }
 
         private void RegisterTestModeModule()
@@ -439,44 +735,31 @@ namespace Lokas.Activities.SeasonPass
                 return;
             }
 
-            m_State = JsonUtility.FromJson<SeasonPassPersistedState>(read.Payload);
-            if (m_State == null) throw new InvalidOperationException("Season pass save data is invalid.");
-            if (!string.Equals(m_State.passId, m_Config.PassId, StringComparison.Ordinal))
+            if (read.SchemaVersion < StateSchemaVersion)
             {
                 ResetState();
                 await SaveStateAsync(cancellationToken);
                 return;
             }
+            if (read.SchemaVersion > StateSchemaVersion)
+                throw new InvalidOperationException("Season pass save schema is newer than supported.");
 
-            m_State.charge = Math.Max(0, m_State.charge);
+            m_State = JsonUtility.FromJson<SeasonPassPersistedState>(read.Payload);
+            if (m_State == null) throw new InvalidOperationException("Season pass save data is invalid.");
+            if (!string.Equals(m_State.passId, m_Config.PassId, StringComparison.Ordinal))
+            {
+                ActivityEndPageState endPage = m_State.endPage;
+                ResetState();
+                m_State.endPage = endPage;
+                await SaveStateAsync(cancellationToken);
+                return;
+            }
+
             int totalRequiredCharge = GetTotalRequiredCharge();
-            bool migrateLegacyState = read.SchemaVersion < StateSchemaVersion;
-            if (read.SchemaVersion < 2)
-            {
-                long overflowCharge = Math.Max(0L, (long)m_State.charge - totalRequiredCharge);
-                m_State.charge = Math.Min(m_State.charge, totalRequiredCharge);
-                long overflowWins = overflowCharge / m_Config.ChargePerCompletedLevel;
-                SetBonusBankProgressFromWins(overflowWins);
-            }
-            else
-            {
-                m_State.charge = Math.Min(m_State.charge, totalRequiredCharge);
-                if (read.SchemaVersion < StateSchemaVersion)
-                {
-                    // Schema 2 stored charge units (capped at 10), not won-level count or bank tier.
-                    int legacyProgress = Mathf.Clamp(m_State.bonusBankProgress, 0,
-                        SeasonPassSnapshot.BonusBankRequiredProgress);
-                    long legacyWins = (legacyProgress + (long)m_Config.ChargePerCompletedLevel - 1)
-                        / m_Config.ChargePerCompletedLevel;
-                    SetBonusBankProgressFromWins(legacyWins);
-                }
-                else
-                {
-                    m_State.bonusBankTier = Math.Max(0, m_State.bonusBankTier);
-                    m_State.bonusBankProgress = Mathf.Clamp(m_State.bonusBankProgress, 0,
-                        SeasonPassSnapshot.BonusBankRequiredProgress - 1);
-                }
-            }
+            m_State.charge = Mathf.Clamp(m_State.charge, 0, totalRequiredCharge);
+            m_State.bonusBankTier = Math.Max(0, m_State.bonusBankTier);
+            m_State.bonusBankProgress = Mathf.Clamp(m_State.bonusBankProgress, 0,
+                SeasonPassSnapshot.BonusBankRequiredProgress - 1);
             if (m_State.charge < totalRequiredCharge)
             {
                 m_State.bonusBankTier = 0;
@@ -488,7 +771,6 @@ namespace Lokas.Activities.SeasonPass
             foreach (int tier in m_State.claimedFreeTiers.Where(IsKnownTier)) m_ClaimedFreeTiers.Add(tier);
             foreach (int tier in m_State.claimedPremiumTiers.Where(IsKnownTier)) m_ClaimedPremiumTiers.Add(tier);
             foreach (string factId in m_State.processedFactIds.Where(id => !string.IsNullOrWhiteSpace(id))) m_ProcessedFactIds.Add(factId);
-            if (migrateLegacyState) await SaveStateAsync(cancellationToken);
         }
 
         private void ResetState()
@@ -497,52 +779,61 @@ namespace Lokas.Activities.SeasonPass
             m_ClaimedPremiumTiers.Clear();
             m_ProcessedFactIds.Clear();
             m_State = new SeasonPassPersistedState { passId = m_Config.PassId, charge = 0 };
+            ResetHomeKeyPresentation(0);
+            DisplayedCharge = 0f;
+            DisplayedBonusProgress = 0f;
+        }
+
+        private void ResetHomeKeyPresentation(int charge)
+        {
+            m_HomeDisplayedCharge = charge;
+            m_PendingHomeKeys = 0;
+            m_HomeKeyRevision++;
         }
 
         private async UniTask SaveStateAsync(CancellationToken cancellationToken)
         {
             if (m_Context == null || m_State == null) return;
+            ObserveEndPage();
             m_State.passId = m_Config.PassId;
             m_State.claimedFreeTiers = m_ClaimedFreeTiers.OrderBy(tier => tier).ToList();
             m_State.claimedPremiumTiers = m_ClaimedPremiumTiers.OrderBy(tier => tier).ToList();
             m_State.processedFactIds = m_ProcessedFactIds.OrderBy(id => id, StringComparer.Ordinal).ToList();
-            await m_Context.Storage.WriteAsync(StateKey, JsonUtility.ToJson(m_State), StateSchemaVersion, cancellationToken);
+            // Save a confirmed purchase even if another state update saves before delivery finishes.
+            bool premiumActivated = m_State.premiumActivated;
+            string payload;
+            try
+            {
+                m_State.premiumActivated |= HasPaidGoldPassPendingSave;
+                payload = JsonUtility.ToJson(m_State);
+            }
+            finally
+            {
+                m_State.premiumActivated = premiumActivated;
+            }
+            await m_Context.Storage.WriteAsync(StateKey, payload, StateSchemaVersion, cancellationToken);
             await m_Context.Storage.FlushAsync(cancellationToken);
         }
 
         private bool IsUnlocked()
         {
-#if UNITY_EDITOR
-            if (m_Config.EditorAlwaysUnlocked) return true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || ENABLE_TEST_MODE
+            if (TestIgnoreUnlockLevel) return true;
 #endif
-            if (m_Config.UnlockLevel <= 0) return true;
-            GameMode primaryMode = GameEntry.GameManager?.PrimaryGameMode ?? GameMode.None;
-            return GameEntry.SubGames?.Get(primaryMode)?.CurrentLevel >= m_Config.UnlockLevel;
+#if UNITY_EDITOR
+            if (m_Config.EditorAlwaysUnlocked && (ServerUnlockLevel == null || !Application.isPlaying)) return true;
+#endif
+            return Ads.AdsServerConfig.IsPrimaryStageUnlocked(UnlockLevel);
         }
 
         private bool CanGrantAll(IReadOnlyList<RewardEntry> rewards)
         {
-            if (rewards == null || rewards.Count == 0) return false;
+            if (rewards.Count == 0) return false;
             foreach (RewardEntry reward in rewards)
             {
-                if (reward == null || reward.RequestAmount <= 0) return false;
-                try { reward.Validate(); }
-                catch (InvalidOperationException) { return false; }
                 if (!m_Context.Rewards.CanGrant(reward.ResourceKey, "profile")) return false;
             }
             return true;
-        }
-
-        private int GetAvailableFreeClaimCount(bool active, bool unlocked)
-        {
-            if (!active || !unlocked) return 0;
-            int result = 0;
-            foreach (SeasonPassTierDefinition tier in m_Config.Tiers)
-            {
-                if (!m_ClaimedFreeTiers.Contains(tier.Tier) && HasReachedTier(tier.Tier) && CanGrantAll(tier.FreeRewards))
-                    result++;
-            }
-            return result;
         }
 
         private bool HasReachedTier(int tier)
@@ -583,7 +874,7 @@ namespace Lokas.Activities.SeasonPass
         {
             if (!m_IsInitialized) throw new InvalidOperationException("Season pass is not initialized.");
             if (!m_Config.IsActiveAt(m_Context.Clock.UtcNow)) throw new InvalidOperationException("Season pass is not active.");
-            if (!IsUnlocked()) throw new InvalidOperationException($"Season pass unlocks at level {m_Config.UnlockLevel}.");
+            if (!IsUnlocked()) throw new InvalidOperationException($"Season pass unlocks at level {UnlockLevel}.");
         }
 
         private bool IsKnownTier(int tier) => m_Config.GetTier(tier) != null;

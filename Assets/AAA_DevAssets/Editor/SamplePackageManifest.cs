@@ -116,7 +116,7 @@ namespace Lokas.Editor
         public static string Workspace => Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
         public static string Full(string relative)
         {
-            if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative) || relative.Contains('\\') ||
+            if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative) || relative.Contains(':') || relative.Contains('\\') ||
                 relative.Split('/').Any(segment => segment == ".." || segment == "." || segment.Length == 0 ||
                     segment.EndsWith(".", StringComparison.Ordinal) || segment.EndsWith(" ", StringComparison.Ordinal) ||
                     segment.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0))

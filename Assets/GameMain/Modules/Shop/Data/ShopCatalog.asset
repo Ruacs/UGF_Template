@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7707c3b26efb7ed40b931cc7b02217a2, type: 3}
+  m_Name: ShopCatalog
+  m_EditorClassIdentifier: 
+  bundles:
+  - {fileID: 11400000, guid: b89b1952fb7982244a7fcae89795de7d, type: 2}
+  - {fileID: 11400000, guid: c1f51af54cca01c44a033e0d2606867a, type: 2}
+  - {fileID: 11400000, guid: febc87895ee3338449582e87e1103ad5, type: 2}
+  - {fileID: 11400000, guid: 8e543fe2292183e48ac4824ae554b347, type: 2}
+  welcomePack: {fileID: 11400000, guid: 72ec0d2232693ae40b7682adaefa18bb, type: 2}
+  singleSections:
+  - sectionId: Claims
+    title: Claims
+    titleLocalizationKey: 
+    items:
+    - {fileID: 11400000, guid: 5331479eebfc3214b937957f73b5062c, type: 2}
+    - {fileID: 11400000, guid: a51178c5ecd063a4e9bee93fcaa5b23e, type: 2}
+  - sectionId: Coins
+    title: Coins
+    titleLocalizationKey: 
+    items:
+    - {fileID: 11400000, guid: 6206459ae84f4524ba91b794b4e1ff42, type: 2}
+    - {fileID: 11400000, guid: 918b29da5bfabf8458d4cd948cd6f25d, type: 2}
+    - {fileID: 11400000, guid: affce12cd567b454da8fd12fbe5c2e03, type: 2}
+    - {fileID: 11400000, guid: 6c48fd7576f9be6408e5579c31b493c3, type: 2}
+    - {fileID: 11400000, guid: 23dd2c67c313aec4d9b9a36b2c06646a, type: 2}
+    - {fileID: 11400000, guid: 63731a52e138de1429b0f0ba47a3dcfb, type: 2}

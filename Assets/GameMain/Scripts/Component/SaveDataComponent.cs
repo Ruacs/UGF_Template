@@ -21,7 +21,6 @@ namespace Lokas
                 return;
             }
 
-            Store ??= new SaveDataStore();
             Store.Load();
             IsInitialized = true;
         }

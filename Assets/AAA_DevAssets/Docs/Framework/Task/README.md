@@ -2,25 +2,26 @@
 
 [文档导航](../../README.md) · [框架模块](../README.md)
 
-职责、接入与限制依据当前实现；本文的验收项不代表本轮已执行运行验证。
+任务采用 HexaAway 的每日轮换规则。SO 任务池每天选一套任务，同日重启和设备日期回拨沿用仍在池中的已选组。池里至少有两组时，次日选组会排除上一组。任务自动开始，达成后一次性结算配置积分。积分达到礼盒门槛后可领取，领取不扣积分。
 
-## 1. TaskComponent 任务系统
+## 配置与接入
 
-**功能**：从 Provider 读取任务，推进条件并领取奖励；监听消除、通关和道具使用三个 GF 事件。
+在 `Modules/Task/ScriptableObjects/` 下，`Pools` 存放任务池，`Groups` 存放轮换组，`Tasks` 存放单条任务。启用时可直接把 `Pools/TaskSOProvider` 绑定给启动场景中的 `TaskComponent`。
 
-**配置/新增**：
+1. 用 `Tasks/TaskDataSO` 创建任务，填写唯一 ID、条件和 `完成积分`。同一组内的前置任务必须存在且无环。
+2. 用 `GF/Common/Tasks/Group` 创建多套 `TaskGroupSO`，按展示顺序引用 Daily 任务。用 `GF/Common/Tasks/Pool` 创建任务池，把任务组加到 `taskGroups`。模板的可选任务池附有消除、通关和使用道具三组配置，沿用原任务 ID、要求数量、前置关系和奖励数值。
+3. 需要启用时，在 `GameLauncher` 场景挂载 `TaskComponent`，为 ScriptableObject 模式指定任务池。预加载结束后组件初始化。任务进度使用已注册主玩法及公共 `TaskUnlockLevel` 判断是否开放。通关、消除和道具使用分别通过对应的 GF 事件上报。玩法也可以通过 `TaskComponent.BroadcastEvent` 上报条件识别的事实。
+4. 需要积分礼盒时，在现有 `RewardDataBaseSO` 中填写 `TaskRewardDataList` 和 `TaskRewardPoints`。默认两列为空。两列按序对应，门槛为严格递增的正数。项目可以从 `TaskComponent.Daily` 查询积分和档位，并调用 `ClaimChest(index, out reason)`。礼盒中金币和道具沿用奖励目录及子游戏接收器，整批通过校验后发放。
+5. JSON 和 Remote 接收一套任务配置。每个任务用 `rewardPoints` 表示完成积分。需要自定义轮换时，宿主可注入实现 `ITaskDailyDataProvider` 的 `CustomProvider`。模板的启动场景默认保持任务组件未挂载。
 
-1. 在 TaskComponent Inspector 选择数据源。SO 模式绑定 TaskSOProvider，并把 TaskDataSO 加入它的任务列表。
-2. JSON 模式使用 StreamingAssets 下 `_jsonRelativePath`；Remote 模式配置 `_remoteApiUrl`，请求使用当前 Provider 的鉴权逻辑。
-3. 检查 taskId 唯一、条件与奖励类型可由现有工厂识别。新增类型应参考所属条件/奖励的注册方式，不能只在 JSON 中发明类型名。
-4. 从真实玩法事实点发送对应事件，UI 通过 TaskComponent 查询/领取，不自行修改任务进度。
+## 任务页
 
-**当前行为**：组件 Start 异步初始化 Provider，随后接受所有 Available 任务并订阅事件。可用 API 为 `GetTask(taskId)`、`GetByStatus(status)`、`AcceptTask(taskId)`、`ClaimTask(taskId)`；在初始化完成之前不要抢先依赖任务列表。
+任务组件完成初始化且主玩法达到解锁关卡后，首页显示「每日任务」。页面展示当前积分、任务状态和配置的积分礼盒，通过 `TaskComponent.Daily` 领取，关闭页面时解除订阅。页面以 `UIForm` 112 注册，`Module=Task`。页面脚本在 `Modules/Task/Scripts/UI/Panels`，Prefab 在 `Modules/Task/UI/Panels`。
 
-**实现限制**：`DataSourceMode.Custom` 当前仍回落 `_soProvider`，不是通用自定义 Provider 注入入口；`IsUnlocked` 实际仅判断 SaveData 非空，与源码中“按关卡解锁”的注释不同；`ShowTaskPopup` 当前没有执行显示逻辑。远程 Provider 直接使用 UnityWebRequest，并非 GameEntry.WebRequest。以上按代码说明，不在本次文档整理中改实现。
+页面复用 HexaAway 的布局、礼盒和任务卡片表现，素材与条目 Prefab 保存在 Task 模块内。礼盒未达门槛或已领取时，点击可预览奖励；达到门槛时点击领取。顶部显示每日刷新倒计时，任务列表可滚动。
 
-领取会调用各奖励的 `Grant()`，但具体落地程度不同：GoldReward 写 SaveData.Money；ItemReward 和 UnlockReward 当前只记录日志；ExpReward 调用可选的 OnGrantExp 委托，是否到账取决于业务接入。不能把 ClaimTask 返回成功等同于所有类型奖励都已入账。依据：[奖励实现目录](../../../../GameMain/CustomComponents/TaskSystem/Scripts/Rewards)。
+## 存档
 
-**验收**：任务加载、一次事件推进一次、达成/领取/重复领取、重启与每日刷新；分别测试实际启用的数据源。不要以调用 ShowTaskPopup 成功作为弹窗验收。
+任务组、日期、进度、积分和礼盒记录使用 `task_progress` 同一份快照。任务积分写入后才通知。礼盒批次使用当前任务周期和档位生成固定回执 ID，中断后同一档位可以凭回执补记领取状态。旧版无任务组归属的记录从新周期开始，旧经验不会折算成存档积分。
 
-依据：[TaskComponent](../../../../GameMain/CustomComponents/TaskSystem/Scripts/Runtime/TaskComponent.cs)、[TaskSOProvider](../../../../GameMain/CustomComponents/TaskSystem/Scripts/Providers/TaskSOProvider.cs)、[TaskJsonProvider](../../../../GameMain/CustomComponents/TaskSystem/Scripts/Providers/TaskJsonProvider.cs)、[TaskRemoteProvider](../../../../GameMain/CustomComponents/TaskSystem/Scripts/Providers/TaskRemoteProvider.cs)。
+实现入口 [TaskComponent](../../../../GameMain/Modules/Task/Scripts/Runtime/TaskComponent.cs) · [TaskSOProvider](../../../../GameMain/Modules/Task/Scripts/Providers/TaskSOProvider.cs) · [DailyTaskService](../../../../GameMain/Modules/Task/Scripts/Runtime/DailyTaskService.cs)。

@@ -54,7 +54,7 @@
 | 候选 | 当前可确认的用途与限制 |
 | --- | --- |
 | [GameOverUIPanel](../../../../GameMain/Scripts/UI/Panel/GameOverUIPanel.cs) / [Prefab](../../../../GameMain/UI/UIPanel/GameOverUIPanel.prefab) | 使用 ProcedureGame 参数，含下一关、宝箱和关闭时广告判断；不能当作纯视觉模板复制 |
-| [SettlementRankUIPanel](../../../../GameMain/Scripts/UI/Panel/SettlementRankUIPanel.cs) / [Prefab](../../../../GameMain/UI/UIPanel/SettlementRankUIPanel.prefab) | 带 ScrollRect、排行榜数据、虚拟列表和结算表现；适用于调查排行区域，不能假定适用于所有结算页 |
+| [SettlementRankUIPanel](../../../../GameMain/Modules/Rank/Scripts/UI/Panels/SettlementRankUIPanel.cs) / [Prefab](../../../../GameMain/Modules/Rank/UI/Panels/SettlementRankUIPanel.prefab) | 带 ScrollRect、排行榜数据、虚拟列表和结算表现；适用于调查排行区域，不能假定适用于所有结算页 |
 | [ClaimRewardsUIPanel](../../../../GameMain/Scripts/UI/Panel/ClaimRewardsUIPanel.cs) / [Prefab](../../../../GameMain/UI/UIPanel/ClaimRewardsUIPanel.prefab) | 使用奖励/宝箱参数，含领取相关行为；复用前明确谁实际发奖 |
 | [RewardItemView](../../../../GameMain/UI/UIPrefabs/Reward/RewardItemView.prefab)、[RewardSlotView](../../../../GameMain/UI/UIPrefabs/Reward/RewardSlotView.prefab) | 奖励展示候选；是否直接复用需核对图中尺寸、样式及绑定契约 |
 | [RewardChestView](../../../../GameMain/UI/UIPrefabs/Reward/RewardChestView.prefab) | 宝箱图标与奖励预览候选；不是 GameOverUIPanel 内旧 UI_Chest 业务的自动替代 |

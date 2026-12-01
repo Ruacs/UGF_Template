@@ -22,13 +22,12 @@ namespace Lokas
         [SerializeField] private UI_AvatarBox m_avatarBox;
         [SerializeField] private TMP_Text m_playerName;
 
-        [SerializeField] private UIGraphicColorGroup m_taskBtnGraphicGroup;
+        [SerializeField] private Button m_TaskBtn;
         [SerializeField] private UIGraphicColorGroup m_rankingBtnGraphicGroup;
         [SerializeField] private UIGraphicColorGroup m_dailyBtnGraphicGroup;
         [SerializeField] private UIGraphicColorGroup m_shopBtnGraphicGroup;
 
 
-        [SerializeField] private TMP_Text m_taskLockTips;
         [SerializeField] private TMP_Text m_rankingLockTips;
         [SerializeField] private TMP_Text m_dailyLockTips;
         [SerializeField] private TMP_Text m_shopLockTips;
@@ -88,6 +87,7 @@ namespace Lokas
         [SerializeField] private GameMode m_SecondaryGameMode = GameMode.None;
         private SubGameManagerComponent m_BoundPrimary;
         private SubGameManagerComponent m_BoundSecondary;
+        private TaskComponent m_BoundTask;
         private ActivityEntryLauncher m_ActivityEntryLauncher;
         private ActivityModuleHost m_BoundActivityHost;
         private CollectorActivityModule m_CollectorModule;
@@ -103,6 +103,7 @@ namespace Lokas
             m_RectMatchStateBtn.OnClick.AddListener(OnClickStartRectMatch);
             m_ProfileBtn.AddSafeClick(OnClickProfile);
             m_RankingBtn.AddSafeClick(OnClickRanking);
+            m_TaskBtn.AddSafeClick(OnClickTask);
             if (m_CollectorHomeWidget != null)
                 m_CollectorHomeWidget.MainPanelRequested += OnClickCollectorMainPanel;
             m_ActivityEntryLauncher = GetComponent<ActivityEntryLauncher>() ?? gameObject.AddComponent<ActivityEntryLauncher>();
@@ -270,6 +271,8 @@ namespace Lokas
         protected override void SubscribeEvents()
         {
             base.SubscribeEvents();
+            m_BoundTask = GameEntry.Task;
+            if (m_BoundTask != null) m_BoundTask.Initialized += RefreshTaskEntry;
             m_BoundPrimary = GameEntry.SubGames?.Get(GameEntry.GameManager.PrimaryGameMode);
             m_BoundSecondary = GameEntry.SubGames?.Get(m_SecondaryGameMode);
             if (m_BoundPrimary != null) m_BoundPrimary.ProgressChanged += OnCurrentLevelChanged;
@@ -280,6 +283,8 @@ namespace Lokas
         protected override void UnsubscribeEvents()
         {
             base.UnsubscribeEvents();
+            if (m_BoundTask != null) m_BoundTask.Initialized -= RefreshTaskEntry;
+            m_BoundTask = null;
             if (m_BoundPrimary != null) m_BoundPrimary.ProgressChanged -= OnCurrentLevelChanged;
             if (m_BoundSecondary != null && m_BoundSecondary != m_BoundPrimary) m_BoundSecondary.ProgressChanged -= OnRectMatchCurrentLevelChanged;
             m_BoundPrimary = null;
@@ -303,17 +308,27 @@ namespace Lokas
         {
             var config = AdsServerConfig.Common;
             bool hasProgress = AdsServerConfig.TryGetPrimaryLevel(out int level);
-            // Task 当前没有关卡门槛，此次只迁移配置提示，不激活旧的未接入规则。
-            m_taskBtnGraphicGroup?.SetInteractable(GameEntry.Task.IsUnlocked);
+            RefreshTaskEntry();
             m_rankingBtnGraphicGroup?.SetInteractable(GameEntry.Rank.IsUnlocked);
             m_dailyBtnGraphicGroup?.SetInteractable(hasProgress && level >= config.FirstWinUnlockLevel);
 
-            m_taskLockTips?.SetText(Utility.Text.Format("Lv.{0}", config.TaskUnlockLevel));
             m_rankingLockTips?.SetText(Utility.Text.Format("Lv.{0}", config.RankUnlockLevel));
             m_dailyLockTips?.SetText(Utility.Text.Format("Lv.{0}", config.FirstWinUnlockLevel));
         }
 
         #region 按钮点击事件绑定
+
+        private void RefreshTaskEntry()
+        {
+            m_TaskBtn.gameObject.SetActive(GameEntry.Task is { IsUnlocked: true });
+        }
+
+        private void OnClickTask()
+        {
+            if (GameEntry.Task is not { IsUnlocked: true }) return;
+            PlayUISound(SoundId.UI_Click);
+            GameEntry.UI.OpenUIForm(UIFormId.TaskUIPanel);
+        }
 
         /// <summary>
         /// 点击设置按钮

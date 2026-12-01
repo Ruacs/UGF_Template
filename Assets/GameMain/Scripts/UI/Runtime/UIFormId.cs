@@ -164,6 +164,10 @@
         /// </summary>
         ShopUIPanel = 109,
         /// <summary>
+        /// 每日任务
+        /// </summary>
+        TaskUIPanel = 112,
+        /// <summary>
         /// 新手礼包
         /// </summary>
         BeginnerPackUIPanel = 114,

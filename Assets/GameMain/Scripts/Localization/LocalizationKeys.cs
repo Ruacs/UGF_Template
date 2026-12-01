@@ -190,4 +190,14 @@ public static partial class LocalizationKeys
     public const string AddPower_GetNum = "AddPower.GetNum";
     public const string SeasonPass_Title = "SeasonPass.Title";
     public const string Activity_Entry_Mining = "Activity.Entry.Mining";
+    public const string Task_Title = "Task.Title";
+    public const string Task_PassLevel = "Task.PassLevel";
+    public const string Task_UseItem = "Task.UseItem";
+    public const string Task_EliminateTile = "Task.EliminateTile";
+    public const string Task_Points = "Task.Points";
+    public const string Task_Rewards = "Task.Rewards";
+    public const string Task_Threshold = "Task.Threshold";
+    public const string Task_NoRewards = "Task.NoRewards";
+    public const string Task_Done = "Task.Done";
+    public const string Task_Locked = "Task.Locked";
 }

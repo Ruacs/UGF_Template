@@ -64,7 +64,7 @@ Assets/
 | `SubGame/` | 原位 | 玩法专属代码、Prefab、UI 和注册清单。HexaAway 继续按需导入 |
 | `Scenes/` | 原位 | GameLauncher、MainScene、GameScene 和 `SubGame/{玩法}`。保留示例工具识别的第二个资产根；零示例 Build Settings 只启用 Launcher 和 MainScene |
 | `Scripts/` | 按后表拆至 App、Framework、Modules、Shared | 撤销业务代码统一放 Scripts 的入口 |
-| `CustomComponents/` | 大部分归 `Modules/{功能}` | 11 个现有子目录逐项见下表 |
+| `CustomComponents/` | 按功能与职责拆分 | Shop、Task 和 Rank 已归 `Modules`，其余目录见下表 |
 | `UI/` | 按页面归属进入 `App/UI`、`Modules/{功能}/UI` 或 `Shared/UI` | 收齐同一页的脚本、Prefab 和私有素材 |
 | `ScriptableObjects/` | 模块配置归 `Modules/{功能}/Data`；全局装配归 `App/Config` | 全局 Catalog 和玩法聚合索引由 App 持有 |
 | `Configs/` | `DefaultConfig.txt → App/Config`；三个 GF 工具 XML → `AAA_DevAssets/Editor/Build/Config` | 同步 GF 的编辑器配置路径和默认配置的运行时加载路径 |
@@ -103,7 +103,8 @@ Assets/
 
 | 现有 CustomComponents 子目录 | 拟迁移位置 |
 | --- | --- |
-| `ActivitySystem、ComboSystem、FloatingText、FlyItemUI、Rank、RedDot、Shop、TaskSystem、TestModeComponent` | 各自移到 `Modules/{原名}`。保留模块现有子目录；公共活动宿主归 ActivitySystem，六个具体活动继续在 Activities |
+| `Shop、TaskSystem、Rank` | 已归 `Modules/Shop`、`Modules/Task`、`Modules/Rank`。公共通关事件位于 `Scripts/CustomEvent` |
+| `ActivitySystem、ComboSystem、FloatingText、FlyItemUI、RedDot、TestModeComponent` | 待分批整理。六个具体活动继续在 `Activities` |
 | `BuiltinView` | `App/BuiltinView`，启动内置视图、Prefab 和字体一起移动 |
 | `TMPFontSystem` | 当前为空；TMPFont 项目适配归 App/Integrations，字体资源归 Shared/Fonts |
 
@@ -111,7 +112,7 @@ Assets/
 | --- | --- |
 | 首页、设置、语言、通用游戏流程页（Game、Fail、Revive、GameOver）、Loading、NewClue | `App/UI/{页面}/`；同一页面的 partial 脚本和 Prefab 一起放。当前只有脚本的页面保留现状 |
 | Shop、BeginnerPack、NoAdsPack、WelcomePack、GiftPack 基类；商城布局、图集、商城配置 | `Modules/Shop/Scripts/UI/Panels` 放页面脚本，`Modules/Shop/UI/Panels` 放页面 Prefab。其他商城布局、图集和配置分别归 `UI`、`Art`、`Data`。Shop 专用 Editor 随模块进 `Modules/Shop/Editor` |
-| Ranking、RankTips、SettlementRank、排行专用 Widget 和 RankTargetConfig | `Modules/Rank/UI`、`Art`、`Data` |
+| Ranking、RankTips、SettlementRank、排行专用 Widget 和 RankTargetConfig | 页面和 Widget 已归 `Modules/Rank` 中的脚本及 UI 目录。`RankTargetConfig.asset` 继续从全局配置目录预加载 |
 | ClaimRewards、奖励控件、通用奖励配置和宝箱配置 | `Modules/Reward/UI`、`Data`；仅供排行发奖的配置归 `Modules/Rank/Data` |
 | AdsUnavailable、AddPower、Profile、GetProps、ItemsTween | 分别归 `Modules/Ads`、`Modules/Power`、`Modules/Avatar`、`Modules/Prop`、`Modules/FlyItemUI` 下的 UI；对应的 Avatar、Prop 配置资产也随模块 |
 | Prompt、Selection、通用 Rules 脚本，按钮、Toggle 和多处共用的 Widget | `Shared/UI`。活动专用 Widget 随活动；跨活动素材保留 `Shared/UI/Art/ActivityShared` |

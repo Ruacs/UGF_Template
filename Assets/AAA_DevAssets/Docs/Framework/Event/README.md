@@ -25,4 +25,4 @@ GameEntry.Event.Unsubscribe(LevelPassedEventArgs.EventId, OnLevelPassed);
 
 **验收**：一次动作只推进一次；关闭页面/退出游戏后不再收到旧订阅；重复进入不会增长回调数。跨游戏事件必须能确定事实来源，活动事实协议见 [活动接入 §5](../Activity/Integration.md#5-游戏事实)。
 
-依据：[GF EventComponent](../../../../Plugins/UnityGameFramework/Scripts/Runtime/Event/EventComponent.cs)、[LevelPassedEventArgs](../../../../GameMain/CustomComponents/TaskSystem/Scripts/Events/LevelPassedEventArgs.cs)。
+实现见 [GF EventComponent](../../../../Plugins/UnityGameFramework/Scripts/Runtime/Event/EventComponent.cs) 和 [LevelPassedEventArgs](../../../../GameMain/Scripts/CustomEvent/LevelPassedEventArgs.cs)。

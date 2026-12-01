@@ -358,6 +358,7 @@ namespace Lokas
             procedureOwner.SetData<VarInt32>("NextSceneId", sceneId);
             procedureOwner.SetData<VarBoolean>(ProcedureChangeScene.ReuseLoadingProgressKey, GameEntry.BuiltinView != null);
             GameEntry.Shop?.StartAfterPreload();
+            if (GameEntry.Task != null) GameEntry.Task.StartAfterPreload().Forget();
             ChangeState<ProcedureChangeScene>(procedureOwner);
         }
 

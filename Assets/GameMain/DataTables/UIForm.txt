@@ -11,15 +11,15 @@
 	201	提示页面	PromptUIPanel	SystemOverlay	FALSE	FALSE
 	202	奖励飞行动画	RewardFlightUIPanel	Dialog	FALSE	FALSE
 	204	失败页面	FailUIPanel	Default	FALSE	FALSE
-	205	排行榜页面	RankingUIPanel	Default	FALSE	FALSE
-	206	排行榜提示页面	RankTipsUIPanel	Default	FALSE	FALSE
+	205	排行榜页面	RankingUIPanel	Default	FALSE	FALSE	Rank
+	206	排行榜提示页面	RankTipsUIPanel	Default	FALSE	FALSE	Rank
 	207	个人信息页面	ProfileUIPanel	Default	FALSE	FALSE
 	208	广告不可用页面	AdsUnavailableUIPanel	Default	FALSE	FALSE
 	209	获取道具页面	GetPropsUIPanel	Default	FALSE	FALSE
 	211	新线索提示	NewClueUIPanel	Default	FALSE	FALSE
 	212	奖励领取页面	ClaimRewardsUIPanel	Dialog	FALSE	FALSE
 	213	语言选择页	LanguageUIPanel	Default	FALSE	FALSE
-	214	结算排行榜页	SettlementRankUIPanel	Default	FALSE	FALSE
+	214	结算排行榜页	SettlementRankUIPanel	Default	FALSE	FALSE	Rank
 	215	复活页面	ReviveUIPanel	Default	FALSE	FALSE
 	300	通行证主页面	SeasonPassMainPanel	Default	FALSE	FALSE
 	301	通行证规则页面	SeasonPassRulesPanel	Dialog	FALSE	FALSE
@@ -42,6 +42,7 @@
 	403	闯关挑战结束页面	StageChallengeEndUIPanel	Dialog	FALSE	FALSE
 	404	闯关挑战间隔页面	StageChallengeIntervalUIPanel	Dialog	FALSE	FALSE
 	109	商店页面	ShopUIPanel	Default	FALSE	FALSE	Shop
+	112	每日任务	TaskUIPanel	Default	FALSE	FALSE	Task
 	114	新手礼包	BeginnerPackUIPanel	Dialog	FALSE	FALSE	Shop
 	115	免广告礼包	NoAdsPackUIPanel	Dialog	FALSE	FALSE	Shop
 	116	回归礼包	WelcomePackUIPanel	Dialog	FALSE	FALSE	Shop

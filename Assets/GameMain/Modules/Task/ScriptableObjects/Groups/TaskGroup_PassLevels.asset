@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ce9f8349cde2b840924d42b64254cbd, type: 3}
+  m_Name: TaskGroup_PassLevels
+  m_EditorClassIdentifier: 
+  id: 2
+  m_GroupId: 0243a69961d048f7bdd6938545cf7b61
+  m_Tasks:
+  - {fileID: 11400000, guid: 7762cc5eaa5084243a571fc02421620d, type: 2}
+  - {fileID: 11400000, guid: cc7f57658dd792144a04a5574e460c6f, type: 2}
+  - {fileID: 11400000, guid: aeffae9a1fa605f439ce9326185bdb6c, type: 2}

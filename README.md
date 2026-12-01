@@ -48,8 +48,8 @@
 
 ```text
 Assets/GameMain/Scripts/                 公共入口、契约、流程和路径工具
-Assets/GameMain/Modules/Shop/            商城页面、组件、商品配置和专用工具
-Assets/GameMain/CustomComponents/        其他可复用功能模块及内部组件
+Assets/GameMain/Modules/{Shop,Task,Rank}/ 功能实现、页面及模块专用资源
+Assets/GameMain/CustomComponents/        活动宿主、启动视图、公共表现组件等
 Assets/GameMain/Activities/              具体活动、页面及私有配置
 Assets/GameMain/SubGame/{GameName}/      子游戏脚本和专用资源域
 Assets/GameMain/Scenes/SubGame/          子游戏场景
